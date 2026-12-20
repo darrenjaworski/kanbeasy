@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
 import { tc } from "../theme/classNames";
+import type { ActiveModal } from "./Header";
 
 type Action = Readonly<{
   id: string;
@@ -14,10 +15,11 @@ type Action = Readonly<{
 type Props = Readonly<{
   open: boolean;
   onClose: () => void;
+  onOpenModal: (modal: Exclude<ActiveModal, null>) => void;
 }>;
 
-export function CommandPalette({ open, onClose }: Props) {
-  const { columns, addCard, addColumn } = useBoard();
+export function CommandPalette({ open, onClose, onOpenModal }: Props) {
+  const { columns, archive, addCard, addColumn } = useBoard();
   const { viewMode, setViewMode, defaultCardTypeId, cardTypes } = useTheme();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -62,10 +64,14 @@ export function CommandPalette({ open, onClose }: Props) {
         disabled: viewMode === "calendar" || !hasDueDates,
       },
       { id: "open-analytics", label: "Open analytics", disabled: !hasCards },
-      { id: "open-archive", label: "Open archive" },
+      {
+        id: "open-archive",
+        label: "Open archive",
+        disabled: archive.length === 0,
+      },
       { id: "open-settings", label: "Open settings" },
     ],
-    [columns.length, hasCards, hasDueDates, viewMode],
+    [columns.length, archive.length, hasCards, hasDueDates, viewMode],
   );
 
   const filtered = useMemo(() => {
@@ -136,19 +142,13 @@ export function CommandPalette({ open, onClose }: Props) {
           setViewMode("calendar");
           break;
         case "open-analytics":
-          document
-            .querySelector<HTMLButtonElement>('[aria-label="Open analytics"]')
-            ?.click();
+          onOpenModal("analytics");
           break;
         case "open-archive":
-          document
-            .querySelector<HTMLButtonElement>('[aria-label="Open archive"]')
-            ?.click();
+          onOpenModal("archive");
           break;
         case "open-settings":
-          document
-            .querySelector<HTMLButtonElement>('[aria-label="Open settings"]')
-            ?.click();
+          onOpenModal("settings");
           break;
       }
       onClose();
@@ -160,6 +160,7 @@ export function CommandPalette({ open, onClose }: Props) {
       defaultCardTypeId,
       cardTypes,
       setViewMode,
+      onOpenModal,
       onClose,
     ],
   );

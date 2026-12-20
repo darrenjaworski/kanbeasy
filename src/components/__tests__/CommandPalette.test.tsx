@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CommandPalette } from "../CommandPalette";
-import { makeColumn, makeCard } from "../../test/builders";
+import { makeArchivedCard, makeColumn, makeCard } from "../../test/builders";
 import {
   makeBoardContext,
   makeThemeContext,
@@ -19,6 +19,7 @@ function renderPalette(
   onClose = vi.fn(),
   boardOverrides: Partial<BoardContextValue> = {},
   themeOverrides: Partial<ThemeContextValue> = {},
+  onOpenModal = vi.fn(),
 ) {
   const board = makeBoardContext(boardOverrides);
   const theme = makeThemeContext(themeOverrides);
@@ -28,12 +29,20 @@ function renderPalette(
     </BoardContext.Provider>
   );
   return {
-    ...render(<CommandPalette open={open} onClose={onClose} />, {
-      wrapper: Wrapper,
-    }),
+    ...render(
+      <CommandPalette
+        open={open}
+        onClose={onClose}
+        onOpenModal={onOpenModal}
+      />,
+      {
+        wrapper: Wrapper,
+      },
+    ),
     board,
     theme,
     onClose,
+    onOpenModal,
   };
 }
 
@@ -294,22 +303,40 @@ describe("CommandPalette", () => {
     expect(items[0]).toHaveAttribute("aria-selected", "true");
   });
 
-  it("opens settings via header button click", async () => {
+  it("hides 'Open archive' when archive is empty", () => {
+    renderPalette(true, vi.fn(), { archive: [] });
+    expect(
+      screen.queryByTestId("command-open-archive"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("calls onOpenModal with the right key for settings, analytics and archive", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
+    const onOpenModal = vi.fn();
+    const col = makeColumn({
+      id: "col-1",
+      cards: [makeCard({ id: "c1" })],
+    });
+    const archived = makeArchivedCard({ id: "arch-1" });
 
-    // Add a button with the aria-label the command palette looks for
-    const settingsButton = document.createElement("button");
-    settingsButton.setAttribute("aria-label", "Open settings");
-    const clicked = vi.fn();
-    settingsButton.addEventListener("click", clicked);
-    document.body.appendChild(settingsButton);
+    renderPalette(
+      true,
+      onClose,
+      { columns: [col], archive: [archived] },
+      {},
+      onOpenModal,
+    );
 
-    renderPalette(true, onClose);
     await user.click(screen.getByTestId("command-open-settings"));
+    expect(onOpenModal).toHaveBeenCalledWith("settings");
 
-    expect(clicked).toHaveBeenCalledOnce();
-    expect(onClose).toHaveBeenCalledOnce();
-    document.body.removeChild(settingsButton);
+    await user.click(screen.getByTestId("command-open-analytics"));
+    expect(onOpenModal).toHaveBeenCalledWith("analytics");
+
+    await user.click(screen.getByTestId("command-open-archive"));
+    expect(onOpenModal).toHaveBeenCalledWith("archive");
+
+    expect(onClose).toHaveBeenCalledTimes(3);
   });
 });

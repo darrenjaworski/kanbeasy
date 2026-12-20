@@ -22,3 +22,13 @@ test("command palette closes when backdrop is clicked", async ({ page }) => {
   await page.getByTestId("command-palette-backdrop").click();
   await expect(page.getByTestId("command-palette")).not.toBeVisible();
 });
+
+test("command palette opens settings modal directly", async ({ page }) => {
+  const modifier = process.platform === "darwin" ? "Meta" : "Control";
+  await page.keyboard.press(`${modifier}+k`);
+
+  await expect(page.getByTestId("command-palette")).toBeVisible();
+  await page.getByTestId("command-open-settings").click();
+
+  await expect(page.getByRole("dialog", { name: /settings/i })).toBeVisible();
+});

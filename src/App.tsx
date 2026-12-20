@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Board } from "./components/board/Board";
 import { BottomBar } from "./components/BottomBar";
 import { CommandPalette } from "./components/CommandPalette";
-import { Header } from "./components/Header";
+import { Header, type ActiveModal } from "./components/Header";
 import { HostClipboardBridge } from "./components/HostClipboardBridge";
 import { WelcomeModal } from "./components/WelcomeModal";
 import { OwlBuddy } from "./components/OwlBuddy";
@@ -14,6 +14,7 @@ import { useCommandPaletteShortcut } from "./hooks";
 function App() {
   const { viewMode, keyboardShortcutsEnabled } = useTheme();
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
   useCommandPaletteShortcut(
     useCallback(() => {
@@ -25,7 +26,11 @@ function App() {
   return (
     <div className="min-h-screen text-text transition-colors">
       <WelcomeModal />
-      <Header />
+      <Header
+        activeModal={activeModal}
+        onOpenModal={setActiveModal}
+        onCloseModal={() => setActiveModal(null)}
+      />
       {viewMode === "board" && <Board />}
       {viewMode === "list" && <ListView />}
       {viewMode === "calendar" && <CalendarView />}
@@ -35,6 +40,7 @@ function App() {
       <CommandPalette
         open={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
+        onOpenModal={setActiveModal}
       />
     </div>
   );

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Command palette now opens Settings, Analytics, and Archive via lifted modal state instead of querying and clicking header buttons, and hides "Open archive" when the archive is empty.
 - Switching the card type preset to "Custom" now preserves existing card types and opens the type editor automatically instead of wiping all types.
 - Settings → Data clear actions ("Clear board data", "Clear settings", and "Clear all data") now require confirmation via a dialog before wiping data.
 - Pressing Escape while editing a card's title or description now reverts the edit without closing the card detail modal; stacked modals now close only the topmost modal on Escape, and open modals trap keyboard focus and restore it on close.

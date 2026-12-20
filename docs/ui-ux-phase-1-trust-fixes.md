@@ -136,16 +136,16 @@
 
 **Steps:**
 
-- [ ] Export `type ActiveModal = "settings" | "analytics" | "archive" | null` from `Header.tsx` (or a small `src/types/ui.ts`).
-- [ ] Move `const [activeModal, setActiveModal] = useState<ActiveModal>(null)` from `Header` to `App`. Pass `activeModal` and `onOpenModal`/`onCloseModal` props to `Header`. `Header` keeps rendering the three modals, driven by props.
-- [ ] Pass `onOpenModal` to `CommandPalette`. Replace the three `querySelector(...).click()` branches with `onOpenModal("analytics" | "archive" | "settings")`.
-- [ ] In the `actions` list, set `disabled: archive.length === 0` for `open-archive` (get `archive` from `useBoard()`), and add `archive.length` to the memo dependencies.
+- [x] Export `type ActiveModal = "settings" | "analytics" | "archive" | null` from `Header.tsx` (or a small `src/types/ui.ts`).
+- [x] Move `const [activeModal, setActiveModal] = useState<ActiveModal>(null)` from `Header` to `App`. Pass `activeModal` and `onOpenModal`/`onCloseModal` props to `Header`. `Header` keeps rendering the three modals, driven by props.
+- [x] Pass `onOpenModal` to `CommandPalette`. Replace the three `querySelector(...).click()` branches with `onOpenModal("analytics" | "archive" | "settings")`.
+- [x] In the `actions` list, set `disabled: archive.length === 0` for `open-archive` (get `archive` from `useBoard()`), and add `archive.length` to the memo dependencies.
 
 **Tests:**
 
-- [ ] `src/components/__tests__/CommandPalette.test.tsx`: selecting each "Open …" action calls `onOpenModal` with the right key; "Open archive" isn't listed when the archive is empty.
-- [ ] `src/__tests__/modal-exclusivity.test.tsx` still passes; update its render if the props changed.
-- [ ] `tests-e2e/command-palette.spec.ts`: ⌘K → "Open settings" → the Settings modal is visible.
+- [x] `src/components/__tests__/CommandPalette.test.tsx`: selecting each "Open …" action calls `onOpenModal` with the right key; "Open archive" isn't listed when the archive is empty.
+- [x] `src/__tests__/modal-exclusivity.test.tsx` still passes; update its render if the props changed.
+- [x] `tests-e2e/command-palette.spec.ts`: ⌘K → "Open settings" → the Settings modal is visible.
 
 **Acceptance criteria:** No `querySelector(...).click()` remains in `CommandPalette.tsx`, and every listed action does something.
 
