@@ -9,9 +9,11 @@ import { Tooltip } from "./shared/Tooltip";
 import { MoreIcon, AnalyticsIcon, ArchiveIcon } from "./icons";
 import { tc } from "../theme/classNames";
 
+type MenuModal = "analytics" | "archive";
+
 type HeaderMenuProps = Readonly<{
   archiveCount: number;
-  onOpenModal: (modal: "analytics" | "archive") => void;
+  onOpenModal: (modal: MenuModal) => void;
 }>;
 
 const menuItemClass = `flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm ${tc.text} ${tc.textHover} ${tc.bgHover} transition-colors ${tc.focusRing}`;
@@ -19,55 +21,51 @@ const menuItemClass = `flex w-full items-center gap-2 rounded-md px-2 py-2 text-
 export function HeaderMenu({ archiveCount, onOpenModal }: HeaderMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Read the items from the DOM so the list always matches what's rendered
+  // (Archive comes and goes with the archive count).
+  const getItems = () =>
+    Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+    );
 
   useLayoutEffect(() => {
-    if (open) itemRefs.current[0]?.focus();
+    if (open) getItems()[0]?.focus();
   }, [open]);
 
   const close = () => setOpen(false);
 
-  // Keep a live list of the mounted menu items so arrow keys work whether or
-  // not the Archive entry is rendered.
-  const registerItem = (el: HTMLButtonElement | null) => {
-    if (el) {
-      if (!itemRefs.current.includes(el)) itemRefs.current.push(el);
-    } else {
-      itemRefs.current = itemRefs.current.filter((item) => item !== el);
-    }
+  const choose = (modal: MenuModal) => {
+    // Park focus on the trigger before the menu unmounts, so the modal's
+    // focus trap restores it there when the modal closes.
+    triggerRef.current?.focus();
+    close();
+    onOpenModal(modal);
   };
 
   const handleMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const items = itemRefs.current.filter(
-      (el): el is HTMLButtonElement => el !== null,
-    );
-    if (items.length === 0) return;
-
-    const index = items.indexOf(document.activeElement as HTMLButtonElement);
-
-    switch (event.key) {
-      case "ArrowDown":
-        event.preventDefault();
-        items[(index + 1) % items.length].focus();
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        items[(index - 1 + items.length) % items.length].focus();
-        break;
-      case "Home":
-        event.preventDefault();
-        items[0].focus();
-        break;
-      case "End":
-        event.preventDefault();
-        items[items.length - 1].focus();
-        break;
-      case "Tab":
-        close();
-        break;
-      default:
-        break;
+    if (event.key === "Tab") {
+      // Leave the menu from where it was opened, not from the end of <body>
+      // where the popover is portalled.
+      event.preventDefault();
+      close();
+      triggerRef.current?.focus();
+      return;
     }
+
+    const items = getItems();
+    if (items.length === 0) return;
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const targets: Record<string, number> = {
+      ArrowDown: (index + 1) % items.length,
+      ArrowUp: (index - 1 + items.length) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    };
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    items[targets[event.key]].focus();
   };
 
   return (
@@ -94,6 +92,7 @@ export function HeaderMenu({ archiveCount, onOpenModal }: HeaderMenuProps) {
         data-testid="header-menu-popover"
       >
         <div
+          ref={menuRef}
           role="menu"
           aria-label="More"
           tabIndex={-1}
@@ -101,13 +100,9 @@ export function HeaderMenu({ archiveCount, onOpenModal }: HeaderMenuProps) {
           onKeyDown={handleMenuKeyDown}
         >
           <button
-            ref={registerItem}
             type="button"
             role="menuitem"
-            onClick={() => {
-              close();
-              onOpenModal("analytics");
-            }}
+            onClick={() => choose("analytics")}
             className={menuItemClass}
           >
             <AnalyticsIcon className="size-4" />
@@ -116,13 +111,9 @@ export function HeaderMenu({ archiveCount, onOpenModal }: HeaderMenuProps) {
 
           {archiveCount > 0 && (
             <button
-              ref={registerItem}
               type="button"
               role="menuitem"
-              onClick={() => {
-                close();
-                onOpenModal("archive");
-              }}
+              onClick={() => choose("archive")}
               className={menuItemClass}
             >
               <ArchiveIcon className="size-4" />

@@ -48,6 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Columns can be reordered by dragging their handle again. Removing hold-to-drag had also removed the drag listeners, so column drag silently stopped working.
 - Card titles that change while the card is open in another view are synced into the card's text field without a render-time ref write, which React Doctor flagged as an error in CI.
 - Tab from the last control in a modal now reaches an open toast's Undo. The toast region sits before modals in the DOM, so the trap relied on the browser's next-in-document order and focus left the page instead. The trap now moves focus itself on every Tab, and with stacked dialogs only the topmost one responds.
+- The header's More menu kept stale entries after closing, so reopening it left focus nowhere and arrow keys stopped wrapping. Items are now read from the rendered menu. Tab closes the menu and returns focus to More, and closing Analytics or Archive opened from the menu returns focus to More instead of `<body>`.
+- Popovers no longer call `onClose` twice per outside click (they listened to both `pointerdown` and `mousedown`), and only Escape moves focus back to the anchor, so a menu choice that opens a modal can't pull focus back out of it. `onClose` is read through `useEffectEvent`, so the document listeners no longer re-subscribe on every render.
 
 ### Tests
 
@@ -55,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - E2E specs open Analytics and Archive through the More menu, and visual baselines are refreshed for the Phase 2 header, List view, Settings and welcome changes.
 - Export/import e2e tests write their fixture files into each test's own output directory, so parallel browser projects no longer delete each other's files.
 - Added an e2e test that moves between Settings and the toast with Tab and Shift+Tab and presses Enter on Undo, plus focus-trap unit tests for a toast that precedes the dialog in the DOM and for stacked dialogs.
+- Added `Popover` unit tests (portal, outside press, Escape inside a modal, focus return, viewport clamping, listener cleanup), More menu tests for reopening, a shrinking archive, Tab and toggling, and a keyboard e2e for opening Analytics from the More menu.
 
 ### Changed
 

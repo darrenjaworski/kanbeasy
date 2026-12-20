@@ -86,6 +86,85 @@ describe("HeaderMenu", () => {
     expect(archive).toHaveFocus();
   });
 
+  it("focuses and cycles the live items after the menu is reopened", async () => {
+    const user = userEvent.setup();
+    renderMenu(2);
+    const trigger = screen.getByRole("button", { name: "More" });
+
+    await user.click(trigger);
+    await user.keyboard("{Escape}");
+    await user.click(trigger);
+
+    const analytics = screen.getByRole("menuitem", { name: /analytics/i });
+    const archive = screen.getByRole("menuitem", { name: /archive/i });
+    expect(analytics).toHaveFocus();
+
+    await user.keyboard("{End}");
+    expect(archive).toHaveFocus();
+
+    await user.keyboard("{ArrowDown}");
+    expect(analytics).toHaveFocus();
+  });
+
+  it("skips Archive once the archive empties", async () => {
+    const user = userEvent.setup();
+    const onOpenModal = vi.fn();
+    const { rerender } = render(
+      <HeaderMenu archiveCount={1} onOpenModal={onOpenModal} />,
+    );
+    await user.click(screen.getByRole("button", { name: "More" }));
+
+    rerender(<HeaderMenu archiveCount={0} onOpenModal={onOpenModal} />);
+
+    const analytics = screen.getByRole("menuitem", { name: /analytics/i });
+    expect(analytics).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(analytics).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(analytics).toHaveFocus();
+  });
+
+  it("closes on Tab and returns focus to the trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Before</button>
+        <HeaderMenu archiveCount={1} onOpenModal={vi.fn()} />
+        <button type="button">Settings</button>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "More" });
+
+    await user.click(trigger);
+    await user.tab();
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("opens Archive when the item is clicked", async () => {
+    const user = userEvent.setup();
+    const { onOpenModal } = renderMenu(1);
+
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("menuitem", { name: /archive/i }));
+
+    expect(onOpenModal).toHaveBeenCalledWith("archive");
+  });
+
+  it("toggles closed when the trigger is clicked again", async () => {
+    const user = userEvent.setup();
+    renderMenu(0);
+    const trigger = screen.getByRole("button", { name: "More" });
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.click(trigger);
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("opens Analytics when the item is clicked", async () => {
     const user = userEvent.setup();
     const { onOpenModal } = renderMenu(0);

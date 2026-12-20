@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -24,8 +25,9 @@ const EDGE = 8;
 /**
  * Fixed-position popover portalled to document.body, anchored to `anchorRef`.
  * Closes on Escape (without letting the event reach a surrounding modal) and
- * on pointer-down outside the popover or its anchor, and returns focus to the
- * anchor when it closes while focus is inside.
+ * on pointer-down outside the popover or its anchor. Escape returns focus to
+ * the anchor if it was inside. A consumer that closes the popover from inside
+ * (e.g. a chosen menu item) decides where focus goes.
  */
 export function Popover({
   open,
@@ -37,8 +39,6 @@ export function Popover({
   "data-testid": testId,
 }: PopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
-  const wasOpen = useRef(false);
-  const returnFocusRef = useRef(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
   useLayoutEffect(() => {
@@ -66,47 +66,44 @@ export function Popover({
     return () => window.removeEventListener("resize", place);
   }, [open, align, anchorRef]);
 
+  // Consumers pass inline callbacks; read the latest one without
+  // re-subscribing the document listeners on every render.
+  const close = useEffectEvent(() => onClose());
+
   useEffect(() => {
-    if (!open) {
-      if (wasOpen.current) {
-        wasOpen.current = false;
-        if (returnFocusRef.current) anchorRef.current?.focus();
-        returnFocusRef.current = false;
-      }
-      return;
-    }
-    wasOpen.current = true;
+    if (!open) return;
 
     // Capture phase so a surrounding modal's own Escape handler never sees it
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.stopPropagation();
       event.preventDefault();
-      returnFocusRef.current =
-        popoverRef.current?.contains(document.activeElement) ?? false;
-      onClose();
+      // Focus would otherwise fall to <body> when the popover unmounts
+      if (popoverRef.current?.contains(document.activeElement)) {
+        anchorRef.current?.focus();
+      }
+      close();
     };
+    // A press elsewhere closes it and leaves focus wherever the press put it.
+    // The anchor is left alone: it usually toggles the popover itself.
     const onPointerDown = (event: Event) => {
       const target = event.target as Node;
-      if (popoverRef.current?.contains(target)) {
-        // Interacting with the popover: if it closes, put focus back on the anchor
-        returnFocusRef.current = true;
+      if (
+        popoverRef.current?.contains(target) ||
+        anchorRef.current?.contains(target)
+      ) {
         return;
       }
-      if (anchorRef.current?.contains(target)) return;
-      returnFocusRef.current = false;
-      onClose();
+      close();
     };
 
     document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("mousedown", onPointerDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("mousedown", onPointerDown);
     };
-  }, [open, onClose, anchorRef]);
+  }, [open, anchorRef]);
 
   if (!open) return null;
 

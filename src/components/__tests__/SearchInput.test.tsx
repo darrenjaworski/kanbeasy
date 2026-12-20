@@ -156,17 +156,28 @@ describe("SearchInput — card type filter popover", () => {
     ).not.toBeChecked();
   });
 
-  it("mousedown outside the popover closes it (click-away handler)", async () => {
+  it("pointerdown outside the popover closes it (click-away handler)", async () => {
     const user = userEvent.setup();
     renderApp();
     await user.click(
       screen.getByRole("button", { name: /filter by card type/i }),
     );
     expect(screen.getByTestId("card-type-filter-popover")).toBeInTheDocument();
-    // Fire mousedown outside — the document listener closes the popover
-    fireEvent.mouseDown(document.body);
+    // Fire pointerdown outside — the document listener closes the popover
+    fireEvent.pointerDown(document.body);
     expect(
       screen.queryByTestId("card-type-filter-popover"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("SearchInput — placeholder", () => {
+  it("advertises the command palette shortcut on desktop", () => {
+    seedBoardWithCards();
+    renderApp();
+    // jsdom's user agent is neither Mac nor iOS
+    expect(
+      screen.getByPlaceholderText("Search cards (Ctrl+K for commands)"),
+    ).toBeInTheDocument();
   });
 });

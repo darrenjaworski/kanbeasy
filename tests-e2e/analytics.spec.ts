@@ -18,6 +18,10 @@ test("can open and close the analytics modal", async ({ page }) => {
   await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
+  // Focus moves into the dialog, not left behind on the header
+  await expect
+    .poll(() => dlg.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
 
   // Verify the title is present
   await expect(dlg.getByText("Analytics")).toBeVisible();
@@ -25,6 +29,29 @@ test("can open and close the analytics modal", async ({ page }) => {
   // Close via close button
   await dlg.getByRole("button", { name: /close analytics/i }).click();
   await expect(dlg).not.toBeVisible();
+});
+
+test("opens analytics from the More menu by keyboard and returns focus to it", async ({
+  page,
+}) => {
+  const more = page.getByRole("button", { name: "More", exact: true });
+  await more.focus();
+  await page.keyboard.press("Enter");
+
+  const analyticsItem = page.getByRole("menuitem", { name: /analytics/i });
+  await expect(analyticsItem).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  const dlg = page.getByRole("dialog", { name: /analytics/i });
+  await expect(dlg).toBeVisible();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect
+    .poll(() => dlg.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(dlg).not.toBeVisible();
+  await expect(more).toBeFocused();
 });
 
 test("shows metric cards with a single card", async ({ page }) => {
