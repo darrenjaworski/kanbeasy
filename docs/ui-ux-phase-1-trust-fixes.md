@@ -84,9 +84,9 @@
 
 **Steps:**
 
-- [ ] Add `const [pendingClear, setPendingClear] = useState<"board" | "settings" | "all" | null>(null)`.
-- [ ] The three buttons set `pendingClear` instead of acting.
-- [ ] Render one `ConfirmDialog` (`src/components/shared/ConfirmDialog.tsx`) with `open={pendingClear !== null}`, `confirmLabel="Clear"`, and copy chosen by key:
+- [x] Add `const [pendingClear, setPendingClear] = useState<"board" | "settings" | "all" | null>(null)`.
+- [x] The three buttons set `pendingClear` instead of acting.
+- [x] Render one `ConfirmDialog` (`src/components/shared/ConfirmDialog.tsx`) with `open={pendingClear !== null}`, `confirmLabel="Clear"`, and copy chosen by key:
 
 | Key        | Title             | Message                                                          |
 | ---------- | ----------------- | ---------------------------------------------------------------- |
@@ -94,12 +94,12 @@
 | `settings` | Clear settings?   | Resets appearance and preferences to their defaults.             |
 | `all`      | Clear all data?   | Removes everything stored on this device. This can't be undone.  |
 
-- [ ] On confirm, run the matching existing handler, then `setPendingClear(null)`.
+- [x] On confirm, run the matching existing handler, then `setPendingClear(null)`.
 
 **Tests:**
 
-- [ ] `src/components/settings/__tests__/DataSection.test.tsx`: for each button, clicking it doesn't call `resetBoard`/`resetSettings`; confirming does; Cancel doesn't.
-- [ ] `tests-e2e/settings.spec.ts`: Clear board → Cancel leaves the cards in place; Clear board → Clear empties the board.
+- [x] `src/components/settings/__tests__/DataSection.test.tsx`: for each button, clicking it doesn't call `resetBoard`/`resetSettings`; confirming does; Cancel doesn't.
+- [x] `tests-e2e/settings.spec.ts`: Clear board → Cancel leaves the cards in place; Clear board → Clear empties the board.
 
 **Acceptance criteria:** No Clear action runs without an explicit confirmation.
 

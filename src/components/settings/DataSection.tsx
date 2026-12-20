@@ -4,6 +4,27 @@ import { useBoard } from "../../board/useBoard";
 import { tc } from "../../theme/classNames";
 import { exportBoard } from "../../utils/exportBoard";
 import { readImportFile } from "../../utils/importBoard";
+import { ConfirmDialog } from "../shared/ConfirmDialog";
+
+type ClearTarget = "board" | "settings" | "all";
+
+const CLEAR_CONFIRM_COPY: Record<
+  ClearTarget,
+  Readonly<{ title: string; message: string }>
+> = {
+  board: {
+    title: "Clear board data?",
+    message: "Removes all columns and cards. You can undo this from the board.",
+  },
+  settings: {
+    title: "Clear settings?",
+    message: "Resets appearance and preferences to their defaults.",
+  },
+  all: {
+    title: "Clear all data?",
+    message: "Removes everything stored on this device. This can't be undone.",
+  },
+};
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -52,6 +73,7 @@ export function DataSection() {
   const [importStatus, setImportStatus] = useState<
     "idle" | "importing" | "complete"
   >("idle");
+  const [pendingClear, setPendingClear] = useState<ClearTarget | null>(null);
 
   const handleClearBoard = () => {
     resetBoard();
@@ -66,6 +88,17 @@ export function DataSection() {
     resetBoard();
     setNextCardNumber(1);
     resetSettings();
+  };
+
+  const handleConfirmClear = () => {
+    if (pendingClear === "board") {
+      handleClearBoard();
+    } else if (pendingClear === "settings") {
+      handleClearSettings();
+    } else if (pendingClear === "all") {
+      handleClearAll();
+    }
+    setPendingClear(null);
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -186,25 +219,33 @@ export function DataSection() {
       )}
       <button
         type="button"
-        onClick={handleClearBoard}
+        onClick={() => setPendingClear("board")}
         className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
       >
         Clear board data
       </button>
       <button
         type="button"
-        onClick={handleClearSettings}
+        onClick={() => setPendingClear("settings")}
         className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
       >
         Clear settings
       </button>
       <button
         type="button"
-        onClick={handleClearAll}
+        onClick={() => setPendingClear("all")}
         className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
       >
         Clear all data
       </button>
+      <ConfirmDialog
+        open={pendingClear !== null}
+        onClose={() => setPendingClear(null)}
+        onConfirm={handleConfirmClear}
+        title={pendingClear ? CLEAR_CONFIRM_COPY[pendingClear].title : ""}
+        message={pendingClear ? CLEAR_CONFIRM_COPY[pendingClear].message : ""}
+        confirmLabel="Clear"
+      />
     </div>
   );
 }

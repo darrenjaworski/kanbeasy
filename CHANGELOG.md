@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Settings → Data clear actions ("Clear board data", "Clear settings", and "Clear all data") now require confirmation via a dialog before wiping data.
 - Pressing Escape while editing a card's title or description now reverts the edit without closing the card detail modal; stacked modals now close only the topmost modal on Escape, and open modals trap keyboard focus and restore it on close.
 
 ### Changed

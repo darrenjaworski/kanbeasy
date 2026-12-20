@@ -44,6 +44,7 @@ describe("SettingsModal", () => {
     );
     expandDataSection();
     fireEvent.click(screen.getByRole("button", { name: "Clear board data" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     // Settings should be preserved
     expect(kvGet(STORAGE_KEYS.THEME, "")).toBe("dark-slate");
     expect(kvGet(STORAGE_KEYS.CARD_DENSITY, "")).toBe("large");
@@ -60,6 +61,7 @@ describe("SettingsModal", () => {
     );
     expandDataSection();
     fireEvent.click(screen.getByRole("button", { name: "Clear settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     // Board data should still exist
     expect(getBoard()).not.toBeNull();
     // Card density should be reset to default "small" (compact)
@@ -77,6 +79,7 @@ describe("SettingsModal", () => {
     );
     expandDataSection();
     fireEvent.click(screen.getByRole("button", { name: "Clear all data" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     // Card density should be reset to default "small" (compact)
     expect(kvGet(STORAGE_KEYS.CARD_DENSITY, "")).toBe("small");
   });

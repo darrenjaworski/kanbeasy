@@ -113,6 +113,7 @@ test("can wipe the board data", async ({ page }) => {
   await expect(dlg).toBeVisible();
   await dlg.getByRole("button", { name: /data/i }).click();
   await dlg.getByRole("button", { name: /clear all data/i }).click();
+  await page.getByTestId("confirm-delete-button").click();
 
   // Board should be empty
   await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
@@ -120,4 +121,29 @@ test("can wipe the board data", async ({ page }) => {
   // IndexedDB settings should be cleared
   await expect.poll(() => idbKvGet(page, "kanbeasy:theme")).toBeNull();
   await expect.poll(() => idbKvGet(page, "kanbeasy:cardDensity")).toBeNull();
+});
+
+test("clear board asks for confirmation before emptying the board", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  const col0 = page.getByTestId("column-0");
+  await col0.getByTestId("add-card-button-0").click();
+
+  await page.getByRole("button", { name: /open settings/i }).click();
+  const dlg = page.getByRole("dialog", { name: /settings/i });
+  await dlg.getByRole("button", { name: /data/i }).click();
+
+  // Cancel leaves cards in place
+  await dlg.getByRole("button", { name: /clear board data/i }).click();
+  const confirmDlg = page.getByRole("dialog", { name: /clear board data\?/i });
+  await expect(confirmDlg).toBeVisible();
+  await confirmDlg.getByRole("button", { name: /cancel/i }).click();
+  await expect(confirmDlg).not.toBeVisible();
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(1);
+
+  // Confirm empties the board
+  await dlg.getByRole("button", { name: /clear board data/i }).click();
+  await page.getByTestId("confirm-delete-button").click();
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
 });
