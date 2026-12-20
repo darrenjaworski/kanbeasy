@@ -9,12 +9,14 @@ import { OwlBuddy } from "./components/OwlBuddy";
 import { ListView } from "./components/ListView";
 import { CalendarView } from "./components/CalendarView";
 import { useTheme } from "./theme/useTheme";
-import { useCommandPaletteShortcut } from "./hooks";
+import { useCommandPaletteShortcut, useIsMobile } from "./hooks";
 import { useUndoToastGuard } from "./board/useUndoToast";
 
 function App() {
   useUndoToastGuard();
   const { viewMode } = useTheme();
+  const isMobile = useIsMobile();
+  const boardFillsWindow = viewMode === "board" && !isMobile;
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
@@ -25,7 +27,15 @@ function App() {
   );
 
   return (
-    <div className="min-h-screen text-text transition-colors">
+    <div
+      className={`text-text transition-colors ${
+        // The desktop board scrolls inside itself so its horizontal scrollbar
+        // sits at the bottom of the window, not under the tallest column.
+        boardFillsWindow
+          ? "flex h-dvh flex-col overflow-hidden"
+          : "min-h-screen"
+      }`}
+    >
       <WelcomeModal />
       <Header
         activeModal={activeModal}

@@ -58,8 +58,14 @@ export function DesktopBoard({
   );
 
   return (
-    <div className="relative">
-      <div ref={scrollerRef} className="overflow-x-auto w-full">
+    // Fills the space under the header and scrolls both ways, keeping the
+    // horizontal scrollbar at the bottom of the window
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={scrollerRef}
+        className="h-full w-full overflow-auto"
+        data-testid="board-scroller"
+      >
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -74,7 +80,7 @@ export function DesktopBoard({
             items={columns.map((c) => c.id)}
             strategy={horizontalListSortingStrategy}
           >
-            <div className="flex gap-4 pb-1 items-stretch">
+            <div className="flex gap-4 pb-14 items-stretch">
               {columns.map((c, index) => (
                 <SortableColumnItem
                   index={index}

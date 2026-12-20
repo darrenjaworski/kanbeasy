@@ -41,8 +41,10 @@ function getTabCycle(container: HTMLElement): HTMLElement[] {
  * Traps keyboard Tab navigation inside `containerRef` while `active` is true,
  * and restores focus to the previously focused element on deactivation.
  *
- * Leaves focus untouched on activation if an element inside the container
- * already holds focus (e.g. an autofocused input).
+ * On activation, focuses the container itself (made focusable with
+ * tabindex="-1"), so screen readers announce the dialog and no control is
+ * highlighted until the user presses Tab. Leaves focus untouched if an element
+ * inside already holds it (e.g. an autofocused input).
  *
  * Focusables inside `data-focus-trap-allow` regions join the end of the cycle
  * so keyboard users can reach them. The trap moves focus itself on every Tab,
@@ -63,16 +65,14 @@ export function useFocusTrap(
         ? document.activeElement
         : null;
 
+    // Focus the container itself, not its first control: the first control is
+    // usually the close button, and focusing it on open shows its focus ring
+    // and tooltip before the user has done anything. The first Tab moves in.
     if (!container.contains(document.activeElement)) {
-      const focusable = getFocusableElements(container);
-      if (focusable.length > 0) {
-        focusable[0].focus();
-      } else {
-        if (!container.hasAttribute("tabindex")) {
-          container.setAttribute("tabindex", "-1");
-        }
-        container.focus();
+      if (!container.hasAttribute("tabindex")) {
+        container.setAttribute("tabindex", "-1");
       }
+      container.focus();
     }
 
     trapStack.push(container);

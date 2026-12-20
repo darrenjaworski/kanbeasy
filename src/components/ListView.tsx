@@ -143,9 +143,12 @@ function CardTable({
           {rows.map((row, i) => {
             const highlighted = hasSearch && matchingCardIds.has(row.id);
             return (
+              // Mouse users can click anywhere on the row. Keyboard users get
+              // the title button, whose activation bubbles up to this handler.
               <tr
                 key={row.id}
-                className={`${tc.bgHover} ${i < rows.length - 1 ? `border-b ${tc.borderSubtle}` : ""} ${highlighted ? "ring-2 ring-accent ring-inset" : ""}`}
+                onClick={() => onSelect(row.id)}
+                className={`cursor-pointer ${tc.bgHover} ${i < rows.length - 1 ? `border-b ${tc.borderSubtle}` : ""} ${highlighted ? "ring-2 ring-accent ring-inset" : ""}`}
               >
                 <td className="px-3 py-2" data-testid="list-cell-number">
                   <CardTypeBadge
@@ -160,7 +163,6 @@ function CardTable({
                 >
                   <button
                     type="button"
-                    onClick={() => onSelect(row.id)}
                     className={`text-left font-medium ${tc.focusRing} rounded`}
                   >
                     {row.title}

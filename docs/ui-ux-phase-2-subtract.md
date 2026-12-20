@@ -178,7 +178,10 @@ _Export / import (v11)_
 - [x] Each sortable `<th>` contains a `<button>` that cycles the column through asc → desc → board order. Set `aria-sort="ascending" | "descending" | "none"` on the `<th>` and show a small ▲/▼ on the active column.
 - [x] Comparators: `number` numeric; `title` with `localeCompare` (case-insensitive); `dueDate` ascending with **empty dates last** in both directions; `column` by the column's index on the board; `created` by `createdAt`.
 - [x] Delete the Type column. The `#` column's `CardTypeBadge` already shows the type.
-- [x] Remove `onClick` from `<tr>`. Render the title cell's content as a `<button type="button">` with `onClick={() => onSelect(row.id)}`, styled like plain text, with a visible focus ring (`tc.focusRing`), so Tab reaches every row and Enter/Space opens it.
+- [x] Render the title cell's content as a `<button type="button">`, styled like plain text, with a visible focus ring (`tc.focusRing`), so Tab reaches every row and Enter/Space opens it.
+
+> Revised after review: the `<tr>` keeps an `onClick` (with `cursor-pointer`) so a mouse click anywhere on the row opens the card, as users expect. The title button has no handler of its own; its activation bubbles to the row, so the card opens once either way.
+
 - [x] Remove the outer `rounded-lg border … bg-surface p-3` wrapper in `CardTable`, keeping the inner bordered `overflow-hidden rounded-lg` container.
 - [x] Check the mobile list (`ListViewMobile` path inside `ListView.tsx`) still renders, and add a sort `<select>` above it with the same keys.
 

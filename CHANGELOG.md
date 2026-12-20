@@ -49,6 +49,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The header's More button now shows a "⋯" icon instead of a document icon. The old `MoreIcon` was Material's "description" icon, so it is renamed `CardDetailsIcon` for the card details button and modal, which keep it.
 - The More menu and the card type filter popover now have a solid surface with a border and shadow (new `tc.popover` token) instead of translucent glass that let the board show through.
 - The More tooltip no longer peeks out from under the open menu; it is hidden while the menu is open.
+- Opening a modal no longer shows the "Close" tooltip and focus ring straight away. The focus trap now focuses the dialog itself on open (the first Tab moves to the close button), and tooltips appear on hover or keyboard focus (`:focus-visible`) rather than any focus, so a mouse-clicked button doesn't keep its tooltip either.
+- Toasts no longer cover the owl buddy; with the owl on, the toast starts to its right.
+- Clicking anywhere on a List view row opens the card's details again. The title stays a keyboard-reachable button.
+- On desktop, the board fills the window under the header and scrolls inside itself, so its horizontal scrollbar sits at the bottom of the window instead of under the tallest column. List, Calendar and mobile keep normal page scrolling.
 
 ### Tests
 
@@ -58,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added an e2e test that moves between Settings and the toast with Tab and Shift+Tab and presses Enter on Undo, plus focus-trap unit tests for a toast that precedes the dialog in the DOM and for stacked dialogs.
 - Added `Popover` unit tests (portal, outside press, Escape inside a modal, focus return, viewport clamping, listener cleanup), More menu tests for reopening, a shrinking archive, Tab and toggling, and a keyboard e2e for opening Analytics from the More menu.
 - Added List view tests for numeric # sorting, moving the sort between headers and the mobile Sort select; importer tests for v11 files with the "none" or "custom" preset and no usable types; and tests for the platform shortcut label and the search placeholder.
+- Added e2e tests for tooltips on modal open, mouse and keyboard focus (`tooltips.spec.ts`), the toast beside the owl, clicking a List view row, and the board keeping its scrollbar at the window bottom (`board-layout.spec.ts`).
 
 ### Changed
 

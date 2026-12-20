@@ -62,6 +62,19 @@ test.describe("List view", () => {
     );
   });
 
+  test("clicking anywhere on a row opens the card's details", async ({
+    page,
+  }) => {
+    const firstRow = page.locator("tbody tr").first();
+    const title = await firstRow.getByTestId("list-cell-title").innerText();
+
+    await firstRow.getByTestId("list-cell-created").click();
+
+    const detail = page.getByRole("dialog");
+    await expect(detail).toBeVisible();
+    await expect(detail.getByRole("textbox").first()).toHaveValue(title);
+  });
+
   test("shows all cards from all columns", async ({ page }) => {
     const rows = page.locator("tbody tr");
     await expect(rows).toHaveCount(3);

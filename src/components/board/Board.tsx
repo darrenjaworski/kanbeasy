@@ -55,7 +55,11 @@ export function Board() {
           onAddColumn={() => addColumn("New Column")}
         />
       )}
-      <main className={`mx-auto ${isMobile ? "p-4" : "p-6"}`}>
+      <main
+        className={
+          isMobile ? "mx-auto p-4" : "flex min-h-0 w-full flex-1 flex-col p-6"
+        }
+      >
         {columns.length === 0 ? (
           <AddColumn handleOnClick={() => addColumn("New Column")} />
         ) : isMobile ? (

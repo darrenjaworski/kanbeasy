@@ -74,6 +74,9 @@ describe("useFocusTrap with allowed regions", () => {
     const undo = screen.getByRole("button", { name: "Undo" });
     const dismiss = screen.getByRole("button", { name: "Dismiss" });
 
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    await user.tab();
     expect(first).toHaveFocus();
 
     await user.tab();
@@ -110,6 +113,9 @@ describe("useFocusTrap with allowed regions", () => {
     const first = screen.getByRole("button", { name: "First" });
     const last = screen.getByRole("button", { name: "Last" });
 
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    await user.tab();
     expect(first).toHaveFocus();
 
     await user.tab();
@@ -156,6 +162,8 @@ describe("useFocusTrap with allowed regions", () => {
     const innerOnly = screen.getByRole("button", { name: "Inner only" });
     const undo = screen.getByRole("button", { name: "Undo" });
 
+    expect(screen.getByRole("dialog", { name: "Inner dialog" })).toHaveFocus();
+    await user.tab();
     expect(innerOnly).toHaveFocus();
     await user.tab();
     expect(undo).toHaveFocus();
@@ -170,10 +178,10 @@ describe("useFocusTrap with allowed regions", () => {
 
   it("does not move focus when a toast appears", () => {
     const { rerender } = render(<Harness withToast={false} />);
-    const first = screen.getByRole("button", { name: "First" });
-    expect(first).toHaveFocus();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveFocus();
 
     rerender(<Harness withToast />);
-    expect(first).toHaveFocus();
+    expect(dialog).toHaveFocus();
   });
 });

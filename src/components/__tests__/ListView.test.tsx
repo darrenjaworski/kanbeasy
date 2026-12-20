@@ -192,17 +192,29 @@ describe("ListView sorting", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("does not open details when clicking the row background", async () => {
+  it("opens details when clicking anywhere on the row", async () => {
+    const user = userEvent.setup();
     const now = Date.now();
     seedBoard([seedCard("card-1", 1, "Clickable", "col-1", "To Do", now)]);
     renderApp();
 
+    // A cell other than the title, so the click lands on the row itself
     const row = screen.getAllByRole("row")[1];
-    await userEvent.setup().click(row);
+    await user.click(within(row).getByTestId("list-cell-column"));
 
-    expect(
-      screen.queryByTestId("card-detail-due-date"),
-    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("card-detail-due-date")).toBeInTheDocument();
+  });
+
+  it("opens details once when the title button is clicked", async () => {
+    const user = userEvent.setup();
+    const now = Date.now();
+    seedBoard([seedCard("card-1", 1, "Clickable", "col-1", "To Do", now)]);
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Clickable" }));
+
+    // Exactly one card detail modal, even though the click also bubbles to the row
+    expect(screen.getAllByTestId("card-detail-due-date")).toHaveLength(1);
   });
 
   it("reaches every row with Tab and opens it with Enter", async () => {

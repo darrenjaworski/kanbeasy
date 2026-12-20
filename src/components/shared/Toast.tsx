@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { tc } from "../../theme/classNames";
+import { ThemeContext } from "../../theme/ThemeContext";
 import type { ToastOptions } from "./ToastContext";
 
 export type ActiveToast = ToastOptions & Readonly<{ id: number }>;
@@ -14,6 +15,10 @@ type ToastProps = Readonly<{
 export function Toast({ toast, onDismiss, onPauseChange }: ToastProps) {
   // Remember where focus was before it moved into the toast so it can be
   // restored when the toast goes away (dismissed or timed out).
+  // The owl buddy also lives in the bottom-left corner (40px button at
+  // left-4); start the toast past it. Read the context directly so the toast
+  // still renders without a ThemeProvider (e.g. in isolated tests).
+  const owlVisible = useContext(ThemeContext)?.owlModeEnabled ?? false;
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const focusInsideRef = useRef(false);
 
@@ -30,7 +35,7 @@ export function Toast({ toast, onDismiss, onPauseChange }: ToastProps) {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-4 left-4 z-[60] pointer-events-none"
+      className={`fixed bottom-4 ${owlVisible ? "left-18" : "left-4"} z-[60] pointer-events-none`}
       data-testid="toast-region"
       data-focus-trap-allow=""
     >
