@@ -12,17 +12,18 @@ import { STORAGE_KEYS } from "../constants/storage";
 import { MAX_UNDO_HISTORY } from "../constants/behavior";
 import { isArchivedCard, isColumn } from "./validation";
 import { migrateColumnsWithNumbering } from "./migration";
+import { toLocalDateString } from "../utils/formatDate";
 import { useUndoableState } from "./useUndoableState";
 import { useBoardMutations } from "./useBoardMutations";
 import { useCardSearch } from "./useCardSearch";
 
 type LoadResult = { state: BoardState; nextCardNumber: number };
 
-/** Return an ISO date string N days from now. */
+/** Return a YYYY-MM-DD date string N days from now, in local time. */
 function daysFromNow(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return toLocalDateString(d);
 }
 
 function createInitialBoard(): LoadResult {

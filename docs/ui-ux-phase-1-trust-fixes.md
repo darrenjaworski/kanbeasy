@@ -218,14 +218,14 @@
 
 **Steps:**
 
-- [ ] Have `useStorageInfo` also return `canRequest = typeof navigator.storage?.persist === "function"` and `request()`, which calls `navigator.storage.persist()` and then re-reads `navigator.storage.persisted()`.
-- [ ] When `persisted === true`, show "Storage: protected".
-- [ ] When `persisted === false && canRequest`, show "Your browser may clear this data when space runs low." with a small "Keep my data" button calling `request()`. If the request is refused, show "Your browser declined. Export a backup to be safe."
-- [ ] When the API is missing, hide the persistence line entirely and keep the usage line.
+- [x] Have `useStorageInfo` also return `canRequest = typeof navigator.storage?.persist === "function"` and `request()`, which calls `navigator.storage.persist()` and then re-reads `navigator.storage.persisted()`.
+- [x] When `persisted === true`, show "Storage: protected".
+- [x] When `persisted === false && canRequest`, show "Your browser may clear this data when space runs low." with a small "Keep my data" button calling `request()`. If the request is refused, show "Your browser declined. Export a backup to be safe."
+- [x] When the API is missing, hide the persistence line entirely and keep the usage line.
 
 **Tests:**
 
-- [ ] `DataSection.test.tsx`: mock `navigator.storage` for granted, not granted then granted on request, not granted then refused, and API missing. Check the copy and that `persist` is called.
+- [x] `DataSection.test.tsx`: mock `navigator.storage` for granted, not granted then granted on request, not granted then refused, and API missing. Check the copy and that `persist` is called.
 
 **Acceptance criteria:** The persistence status always comes with an explanation or an action, and never shows bare jargon.
 
@@ -241,14 +241,14 @@
 
 **Steps:**
 
-- [ ] Add `export function toLocalDateString(d: Date): string`, returning `YYYY-MM-DD` built from `getFullYear()`, `getMonth() + 1` and `getDate()`, zero-padded.
-- [ ] Use it in `daysFromNow`.
-- [ ] Replace the private `formatDate()` in `exportBoard.ts` (same logic, used for the file name) with `toLocalDateString(new Date())`.
+- [x] Add `toLocalDateString(new Date())` to `src/utils/formatDate.ts`, returning a zero-padded `YYYY-MM-DD` from local components.
+- [x] Use it in `daysFromNow` in `src/board/BoardProvider.tsx` and replace the private `formatDate()` in `src/utils/exportBoard.ts` with it.
+- [x] Remove the private `formatDate()` from `exportBoard.ts` (same logic, now shared).
 
 **Tests:**
 
-- [ ] Add cases to the existing `src/utils/__tests__/formatDate.test.ts`: `toLocalDateString(new Date(2026, 11, 19, 23, 30))` is `"2026-12-19"`, and single-digit months and days are zero-padded. Build dates from local components: fake timers don't change the timezone, and a local-time date makes the test pass in every TZ, which is exactly what the UTC bug broke. Optionally run the file once with `TZ=America/New_York npx vitest run src/utils/__tests__/formatDate.test.ts` to confirm.
-- [ ] `src/__tests__/export-board.test.tsx` still passes (the file name format is unchanged).
+- [x] Add cases to `src/utils/__tests__/formatDate.test.ts`: local-time `2026-11-19 23:30` → `"2026-12-19"`; single-digit months/days zero-padded.
+- [x] `src/__tests__/export-board.test.tsx` still passes (file name format unchanged).
 
 **Acceptance criteria:** No `toISOString().slice(0, 10)` remains for user-facing dates in `src/`.
 

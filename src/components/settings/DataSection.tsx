@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "../../theme/useTheme";
 import { useBoard } from "../../board/useBoard";
 import { useUndoToast } from "../../board/useUndoToast";
@@ -37,6 +37,21 @@ function formatBytes(bytes: number): string {
 function useStorageInfo() {
   const [usage, setUsage] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [requestDeclined, setRequestDeclined] = useState(false);
+
+  // Capability flags captured once (the Storage API shape doesn't change at runtime).
+  const [capabilities] = useState(() => ({
+    hasPersist: typeof navigator.storage?.persist === "function",
+    hasPersisted: typeof navigator.storage?.persisted === "function",
+  }));
+
+  const request = useCallback(async () => {
+    setRequestDeclined(false);
+    const granted = await navigator.storage.persist().catch(() => false);
+    setPersisted(granted);
+    setRequestDeclined(!granted);
+    return granted;
+  }, []);
 
   useEffect(() => {
     if (navigator.storage?.estimate) {
@@ -46,12 +61,61 @@ function useStorageInfo() {
         }
       });
     }
-    if (navigator.storage?.persisted) {
+    if (capabilities.hasPersisted) {
       void navigator.storage.persisted().then(setPersisted);
     }
-  }, []);
+  }, [capabilities.hasPersisted]);
 
-  return { usage, persisted };
+  return {
+    usage,
+    persisted,
+    requestDeclined,
+    ...capabilities,
+    request,
+  };
+}
+
+function StorageStatus({
+  persisted,
+  canRequest,
+  hasPersisted,
+  requestDeclined,
+  requesting,
+  onRequest,
+}: Readonly<{
+  persisted: boolean | null;
+  canRequest: boolean;
+  hasPersisted: boolean;
+  requestDeclined: boolean;
+  requesting: boolean;
+  onRequest: () => void;
+}>) {
+  if (!hasPersisted || persisted === null) return null;
+
+  return (
+    <p>
+      <span className={tc.textFaint}>Storage:</span>{" "}
+      {persisted ? (
+        "protected"
+      ) : requestDeclined ? (
+        "Your browser declined. Export a backup to be safe."
+      ) : canRequest ? (
+        <>
+          Your browser may clear this data when space runs low.{" "}
+          <button
+            type="button"
+            onClick={onRequest}
+            disabled={requesting}
+            className={`font-medium underline ${tc.focusRing} cursor-pointer disabled:opacity-60`}
+          >
+            {requesting ? "Requesting…" : "Keep my data"}
+          </button>
+        </>
+      ) : (
+        "Your browser may clear this data when space runs low."
+      )}
+    </p>
+  );
 }
 
 export function DataSection() {
@@ -150,7 +214,24 @@ export function DataSection() {
     setTimeout(() => setImportStatus("idle"), 600);
   };
 
-  const { usage, persisted } = useStorageInfo();
+  const {
+    usage,
+    persisted,
+    hasPersist,
+    hasPersisted,
+    requestDeclined,
+    request,
+  } = useStorageInfo();
+  const [requesting, setRequesting] = useState(false);
+
+  const handleRequestPersistence = async () => {
+    setRequesting(true);
+    try {
+      await request();
+    } finally {
+      setRequesting(false);
+    }
+  };
 
   return (
     <div className="space-y-2">
@@ -161,12 +242,14 @@ export function DataSection() {
               <span className={tc.textFaint}>Storage used:</span> {usage}
             </p>
           )}
-          {persisted !== null && (
-            <p>
-              <span className={tc.textFaint}>Persistent storage:</span>{" "}
-              {persisted ? "Granted" : "Not granted"}
-            </p>
-          )}
+          <StorageStatus
+            persisted={persisted}
+            canRequest={hasPersist}
+            hasPersisted={hasPersisted}
+            requestDeclined={requestDeclined}
+            requesting={requesting}
+            onRequest={() => void handleRequestPersistence()}
+          />
         </div>
       )}
       <button

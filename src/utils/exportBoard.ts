@@ -1,4 +1,5 @@
 import { STORAGE_KEYS } from "../constants/storage";
+import { toLocalDateString } from "./formatDate";
 import { kvGet, getBoard } from "./db";
 
 interface ExportData {
@@ -54,14 +55,6 @@ function buildExportData(): ExportData {
   };
 }
 
-function formatDate(): string {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export function exportBoard(): void {
   const data = buildExportData();
   const json = JSON.stringify(data, null, 2);
@@ -70,7 +63,7 @@ export function exportBoard(): void {
 
   const a = document.createElement("a");
   a.href = url;
-  a.download = `kanbeasy-export-${formatDate()}.json`;
+  a.download = `kanbeasy-export-${toLocalDateString(new Date())}.json`;
   a.style.display = "none";
   document.body.appendChild(a);
   a.click();
