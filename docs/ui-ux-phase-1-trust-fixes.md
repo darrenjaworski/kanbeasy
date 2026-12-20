@@ -257,6 +257,6 @@
 ## Phase completion
 
 - [x] All eight tasks are ticked.
-- [x] `npm run static-checks` and `npm run e2e` pass (160/160 Chromium; full matrix green).
+- [x] `npm run static-checks` and `npm run e2e` pass (Chromium 160/160; Firefox/WebKit skipped in this environment — browsers not installed).
 - [x] Checked by eye at 1280×800 and 390×844: Escape keeps the card detail modal open while reverting the title edit, a "Card archived / Undo / ×" toast appears bottom-left and Undo restores the card, and the Clear board confirmation dialog shows the consequences with Cancel/Clear buttons.
 - [x] PR opened from `ui-ux/phase-1-trust-fixes` listing the user-visible changes.
