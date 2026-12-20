@@ -126,7 +126,7 @@ export function Header({
                   ref={searchButtonRef}
                   type="button"
                   className={`${tc.button} size-11 rounded-md inline-flex items-center justify-center`}
-                  aria-label="Open search"
+                  aria-label="Search cards"
                   onClick={openMobileSearch}
                 >
                   <SearchIcon className="size-5" />

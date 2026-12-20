@@ -188,7 +188,7 @@ test.describe("search on a phone", () => {
   test("search is one tap from the top bar and Cancel clears it", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: "Open search" }).click();
+    await page.getByRole("button", { name: "Search cards" }).click();
     const row = page.getByTestId("mobile-search-row");
     await row.getByRole("searchbox").fill("launch");
 

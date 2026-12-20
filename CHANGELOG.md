@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Card and column actions are visible instead of hover-only. Each card has a drag grip and a "⋯" menu (Open details, Copy card, Archive card). Each column has a grip, title, card count and a "⋯" menu (Rename column, Remove column). The count badge sits inline and no longer slides when controls appear. Touch targets for the menus are at least 44px.
 - On desktop, clicking a card outside its title opens its details. The title still edits in place, and a drag doesn't open details. The card type badge is a button, so keyboard users can open details with Enter.
 - List and Calendar views are always available, so the toggles are never disabled. Their empty states say what to do and offer a "Go to board" button. The command palette no longer hides the List, Calendar and Analytics commands when there are no cards or due dates.
+- The mobile search button is named "Search cards", the same as the search field, instead of "Open search".
 
 ### Fixed
 
