@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - List view is sortable by #, Title, Due date, Column and Created, with `aria-sort` state and ▲/▼ indicators; every row is a keyboard-operable button.
 - The List view's redundant Type column is gone (the # badge already shows the type), and the card table has a single border.
 - Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
+- Board columns: the Add column control is a slim strip after the last column, so three columns fit at 1280px. An empty board still shows a large "Add your first column" box.
 
 ### Removed
 
@@ -66,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `Popover` unit tests (portal, outside press, Escape inside a modal, focus return, viewport clamping, listener cleanup), More menu tests for reopening, a shrinking archive, Tab and toggling, and a keyboard e2e for opening Analytics from the More menu.
 - Added List view tests for numeric # sorting, moving the sort between headers and the mobile Sort select; importer tests for v11 files with the "none" or "custom" preset and no usable types; and tests for the platform shortcut label and the search placeholder.
 - Added e2e tests for tooltips on modal open, mouse and keyboard focus (`tooltips.spec.ts`), the toast beside the owl, clicking a List view row, and the board keeping its scrollbar at the window bottom (`board-layout.spec.ts`).
+- Added AddColumn unit tests and a 1280px fit check in `columns.spec.ts`.
 
 ### Changed
 

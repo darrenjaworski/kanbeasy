@@ -60,7 +60,10 @@ export function Board() {
         className={`${layout.page} py-4 sm:py-6 ${isMobile ? "" : "flex min-h-0 flex-1 flex-col"}`}
       >
         {columns.length === 0 ? (
-          <AddColumn handleOnClick={() => addColumn("New Column")} />
+          <AddColumn
+            variant="empty"
+            handleOnClick={() => addColumn("New Column")}
+          />
         ) : isMobile ? (
           <MobileBoard
             columns={columns}

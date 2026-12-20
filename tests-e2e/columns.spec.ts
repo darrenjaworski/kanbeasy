@@ -80,3 +80,29 @@ test("reorder columns by dragging", async ({ page }) => {
     "test header",
   );
 });
+
+test.describe("three columns at 1280px", () => {
+  const now = Date.now();
+  test.use({
+    seed: {
+      board: {
+        columns: ["To Do", "In Progress", "Done"].map((title, i) => ({
+          id: `col-${i}`,
+          title,
+          createdAt: now,
+          updatedAt: now,
+          cards: [],
+        })),
+      },
+    },
+  });
+
+  test("fit without horizontal scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByTestId("column-2")).toBeVisible();
+    const fits = await page
+      .getByTestId("board-scroller")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
+  });
+});

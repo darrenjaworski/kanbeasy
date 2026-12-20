@@ -70,17 +70,17 @@
 
 **Steps:**
 
-- [ ] Add a `variant: "strip" | "empty"` prop to `AddColumn` (default `"strip"`).
+- [x] Add a `variant: "strip" | "empty"` prop to `AddColumn` (default `"strip"`).
   - `strip`: `w-40 h-10 shrink-0 self-start rounded-md border border-dashed` + `tc.border`, `tc.textFaint`, `tc.textHover`, `tc.bgHover`, `tc.focusRing`, `text-sm`, label "+ Add column". The same styling as "+ Add card".
   - `empty`: today's large box, used when the board has no columns, with copy "Add your first column".
-- [ ] Replace its hard-coded `border-black/15 dark:border-white/15` classes with `tc` tokens.
-- [ ] `DesktopBoard` uses `variant="strip"`; `Board`'s empty-board branch uses `variant="empty"`.
-- [ ] Keep `data-testid="add-column-button"` on both.
+- [x] Replace its hard-coded `border-black/15 dark:border-white/15` classes with `tc` tokens.
+- [x] `DesktopBoard` uses `variant="strip"`; `Board`'s empty-board branch uses `variant="empty"`.
+- [x] Keep `data-testid="add-column-button"` on both.
 
 **Tests:**
 
-- [ ] `tests-e2e/columns.spec.ts`: at 1280×800 with the starter board, the board scroller has `scrollWidth <= clientWidth`. (Math: 3×320 + 3×16 gaps + 160 + 48 padding = 1216 ≤ 1232.)
-- [ ] `src/components/board/__tests__/Board.test.tsx`: an empty board renders the empty variant's copy.
+- [x] `tests-e2e/columns.spec.ts`: at 1280×800 with the starter board, the board scroller has `scrollWidth <= clientWidth`. (Math: 3×320 + 3×16 gaps + 160 + 48 padding = 1216 ≤ 1232.)
+- [x] `src/components/board/__tests__/Board.test.tsx`: an empty board renders the empty variant's copy.
 
 **Acceptance criteria:** A three-column board fits at 1280px without horizontal scrolling.
 
