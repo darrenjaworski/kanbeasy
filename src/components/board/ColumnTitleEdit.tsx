@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState,
@@ -31,10 +30,13 @@ export function ColumnTitleEdit({ id, title, index, ref }: Props) {
     },
   }));
   const [tempTitle, setTempTitle] = useState(title);
-
-  useEffect(() => {
+  // Follow the stored title when it changes elsewhere. Adjusting state during
+  // render avoids the extra render an effect would cause.
+  const [syncedTitle, setSyncedTitle] = useState(title);
+  if (syncedTitle !== title) {
+    setSyncedTitle(title);
     setTempTitle(title);
-  }, [title]);
+  }
 
   const revertTitle = useCallback(() => setTempTitle(title), [title]);
   const saveTitle = useCallback(

@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clicking anywhere on a List view row opens the card's details again. The title stays a keyboard-reachable button.
 - On desktop, the board fills the window under the header and scrolls inside itself, so its horizontal scrollbar sits at the bottom of the window instead of under the tallest column. List, Calendar and mobile keep normal page scrolling.
 - The card click area is now a real button, so it no longer needs a plain element with a click handler. Clicking the card body still opens details, and keyboard users still use the type badge.
+- Column titles follow changes made elsewhere without an extra effect render (React Doctor).
 
 ### Tests
 
