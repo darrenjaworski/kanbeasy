@@ -391,12 +391,43 @@ describe("validateExportData", () => {
     expect(result.data.archive[0].title).toBe("Valid");
   });
 
-  it("v1-4 imports default cardTypePresetId to development", () => {
+  it("v4 imports the none preset with no card types", () => {
     const result = validateExportData(makeExportData({ version: 4 }));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.settings.cardTypePresetId).toBe("development");
-    expect(result.data.settings.cardTypes.length).toBeGreaterThan(0);
+    expect(result.data.settings.cardTypePresetId).toBe("none");
+    expect(result.data.settings.cardTypes).toEqual([]);
+  });
+
+  it.each([8, 9, 10, 11])("accepts v%i export data", (version) => {
+    const result = validateExportData(makeExportData({ version }));
+    expect(result.ok).toBe(true);
+  });
+
+  it("ignores a removed compactHeader key in v8-v10 exports", () => {
+    const result = validateExportData(
+      makeExportData({
+        version: 10,
+        settings: {
+          theme: "light-slate",
+          themePreference: "light",
+          cardDensity: "medium",
+          columnResizingEnabled: "false",
+          deleteColumnWarning: "true",
+          compactHeader: "true",
+        },
+      }),
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.settings).not.toHaveProperty("compactHeader");
+  });
+
+  it("rejects version 12 with the v11 error message", () => {
+    const result = validateExportData(makeExportData({ version: 12 }));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toContain("Only versions 1–11 are supported.");
   });
 
   it("v5 import preserves card type settings", () => {
@@ -421,7 +452,7 @@ describe("validateExportData", () => {
     expect(result.data.settings.cardTypes).toEqual(types);
   });
 
-  it("v5 import with invalid cardTypes JSON defaults to development preset", () => {
+  it("v5 import with invalid cardTypes JSON falls back to the development preset", () => {
     const result = validateExportData(
       makeExportData({
         version: 5,
@@ -442,6 +473,33 @@ describe("validateExportData", () => {
     // Falls back to default types
     expect(result.data.settings.cardTypes.length).toBeGreaterThan(0);
   });
+
+  it.each([
+    ["none", ""],
+    ["custom", "not-valid-json"],
+  ])(
+    "v11 import with the %s preset and no usable types has no card types",
+    (cardTypePreset, cardTypes) => {
+      const result = validateExportData(
+        makeExportData({
+          version: 11,
+          settings: {
+            theme: "light-slate",
+            themePreference: "light",
+            cardDensity: "medium",
+            columnResizingEnabled: "false",
+            deleteColumnWarning: "true",
+            cardTypePreset,
+            cardTypes,
+          },
+        }),
+      );
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.data.settings.cardTypePresetId).toBe(cardTypePreset);
+      expect(result.data.settings.cardTypes).toEqual([]);
+    },
+  );
 
   it("v7 import preserves defaultCardTypeId", () => {
     const types = [{ id: "feat", label: "Feature", color: "#6366f1" }];

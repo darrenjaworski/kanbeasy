@@ -4,8 +4,11 @@ import { BoardViewIcon } from "./icons";
 import { tc } from "../theme/classNames";
 import { STORAGE_KEYS } from "../constants/storage";
 import { kvGet, kvSet } from "../utils/db";
+import { useIsMobile } from "../hooks";
+import { commandPaletteShortcut } from "../utils/shortcutLabel";
 
 export function WelcomeModal() {
+  const isMobile = useIsMobile();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -31,25 +34,24 @@ export function WelcomeModal() {
       title="Welcome to Kanbeasy"
     >
       <div className="mb-4 space-y-3 text-sm" data-testid="welcome-description">
-        <p>
-          Kanban is a visual way to manage work. You organize tasks into columns
-          that represent stages — like "To Do," "In Progress," and "Done." As
-          work moves forward, you move cards from one column to the next. It
-          gives you a clear picture of where everything stands at a glance.
-        </p>
-        <p>
-          To get started, add a column for each stage of your workflow, then
-          create cards for your tasks. Drag and drop cards between columns as
-          you make progress, or reorder them within a column to set priorities.
-          Everything is saved automatically to your device.
-        </p>
+        <p>Your board is ready with a few example cards.</p>
+        <ul className="list-disc pl-4 space-y-1">
+          <li>Move cards to the right as work progresses.</li>
+          <li>Open a card to add notes, a checklist or a due date.</li>
+          <li>
+            Everything stays on this device. Back it up from Settings → Data.
+          </li>
+          {!isMobile && (
+            <li>Press {commandPaletteShortcut()} to see every command.</li>
+          )}
+        </ul>
       </div>
       <button
         onClick={handleClose}
         className={`${tc.button} w-full rounded-md px-3 py-1.5`}
         data-testid="get-started-button"
       >
-        Get started!
+        Get started
       </button>
     </Modal>
   );

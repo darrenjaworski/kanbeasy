@@ -54,20 +54,22 @@ const baseProps = {
 };
 
 describe("SortableColumnItem", () => {
-  it("passes disabled=false to useSortable by default", () => {
+  it("passes only id and type to useSortable", () => {
     mockUseSortable.mockReturnValue(sortableDefaults());
     render(<SortableColumnItem {...baseProps} />);
-    expect(mockUseSortable).toHaveBeenCalledWith(
-      expect.objectContaining({ disabled: undefined }),
-    );
+    expect(mockUseSortable).toHaveBeenCalledWith({
+      id: col.id,
+      data: { type: "column" },
+    });
   });
 
-  it("passes disabled=true to useSortable when disabled prop is true", () => {
+  it("keeps columns draggable when canDrag is false", () => {
     mockUseSortable.mockReturnValue(sortableDefaults());
-    render(<SortableColumnItem {...baseProps} disabled={true} />);
-    expect(mockUseSortable).toHaveBeenCalledWith(
-      expect.objectContaining({ disabled: true }),
-    );
+    render(<SortableColumnItem {...baseProps} canDrag={false} />);
+    expect(mockUseSortable).toHaveBeenCalledWith({
+      id: col.id,
+      data: { type: "column" },
+    });
   });
 
   it("forwards canDrag=false to Column", () => {

@@ -17,6 +17,7 @@ describe("defaultCardTypeId", () => {
   });
 
   it("persists to db when set", () => {
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     act(() => result.current.setDefaultCardTypeId("feat"));
@@ -34,6 +35,7 @@ describe("defaultCardTypeId", () => {
   });
 
   it("loads initial value from db", () => {
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
     seedKv(STORAGE_KEYS.DEFAULT_CARD_TYPE, "feat");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
@@ -41,6 +43,7 @@ describe("defaultCardTypeId", () => {
   });
 
   it("clears when card types no longer include the selected type", () => {
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     // Set a default type that exists in the current types
@@ -56,6 +59,7 @@ describe("defaultCardTypeId", () => {
   });
 
   it("retains when card types still include the selected type", () => {
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     const currentTypes = result.current.cardTypes;

@@ -1,5 +1,5 @@
 import { useBoard } from "../board/useBoard";
-import { useUndoRedoKeyboard, useIsMobile } from "../hooks";
+import { useUndoRedoKeyboard } from "../hooks";
 import { useTheme } from "../theme/useTheme";
 import { tc } from "../theme/classNames";
 import { UndoIcon, RedoIcon } from "./icons";
@@ -7,14 +7,9 @@ import { Tooltip } from "./shared/Tooltip";
 
 const pillClass = `inline-flex items-center gap-1.5 rounded-full border px-3 py-2.5 sm:py-1.5 backdrop-blur text-xs min-h-[44px] sm:min-h-0 ${tc.border} ${tc.glass}`;
 
-interface BottomBarProps {
-  onOpenCommandPalette: () => void;
-}
-
-export function BottomBar({ onOpenCommandPalette }: BottomBarProps) {
+export function BottomBar() {
   const { canUndo, canRedo, undo, redo } = useBoard();
-  const { viewMode, keyboardShortcutsEnabled } = useTheme();
-  const isMobile = useIsMobile();
+  const { viewMode } = useTheme();
 
   useUndoRedoKeyboard({ undo, redo, canUndo, canRedo });
 
@@ -22,17 +17,6 @@ export function BottomBar({ onOpenCommandPalette }: BottomBarProps) {
 
   return (
     <div className="fixed bottom-4 right-4 z-10 flex gap-1">
-      {keyboardShortcutsEnabled && !isMobile && (
-        <button
-          type="button"
-          onClick={onOpenCommandPalette}
-          className={`${pillClass} ${tc.textFaint} ${tc.bgHover} ${tc.textHover} cursor-pointer transition-colors`}
-          data-testid="keyboard-shortcut-hint"
-        >
-          <kbd className="font-mono font-medium">⌘k</kbd>
-          <span>Shortcuts</span>
-        </button>
-      )}
       {showUndoRedo && (
         <>
           <Tooltip content="Undo (⌘Z)" side="top" disabled={!canUndo}>

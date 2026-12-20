@@ -13,7 +13,7 @@ vi.mock("../../../hooks", () => ({
 }));
 
 vi.mock("../../../theme/useTheme", () => ({
-  useTheme: () => ({ holdToDragEnabled: false }),
+  useTheme: () => ({}),
 }));
 
 const mockUseSortable = vi.fn();
@@ -109,5 +109,41 @@ describe("SortableCardItem", () => {
     // jsdom stores unknown CSS properties in the style object but does not
     // serialize them to the style attribute — check the JS style property directly.
     expect((textarea as HTMLTextAreaElement).style.fieldSizing).toBe("content");
+  });
+
+  it("updates the textarea when the title changes from outside while not editing", () => {
+    mockUseSortable.mockReturnValue(sortableDefaults());
+    const { rerender } = render(<SortableCardItem {...baseProps} />);
+    const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+    expect(textarea.value).toBe("Test card");
+
+    rerender(
+      <SortableCardItem
+        {...baseProps}
+        card={makeCard({ id: "c1", number: 1, title: "Edited elsewhere" })}
+      />,
+    );
+
+    expect(textarea.value).toBe("Edited elsewhere");
+  });
+
+  it("does not overwrite the textarea while the user is typing in it", async () => {
+    mockUseSortable.mockReturnValue(sortableDefaults());
+    const user = userEvent.setup();
+    const { rerender } = render(<SortableCardItem {...baseProps} />);
+    const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+
+    await user.click(textarea);
+    await user.type(textarea, " draft");
+    expect(textarea.value).toBe("Test card draft");
+
+    rerender(
+      <SortableCardItem
+        {...baseProps}
+        card={makeCard({ id: "c1", number: 1, title: "Edited elsewhere" })}
+      />,
+    );
+
+    expect(textarea.value).toBe("Test card draft");
   });
 });

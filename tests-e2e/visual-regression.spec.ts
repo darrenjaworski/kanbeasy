@@ -301,7 +301,8 @@ test.describe("Visual regression", () => {
 
   test("analytics modal", async ({ page }) => {
     await seedAndNavigate(page);
-    await page.getByRole("button", { name: /open analytics/i }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: /analytics/i }).click();
     const dlg = page.getByRole("dialog", { name: /analytics/i });
     await expect(dlg).toBeVisible();
 
@@ -312,7 +313,8 @@ test.describe("Visual regression", () => {
 
   test("archive modal", async ({ page }) => {
     await seedAndNavigate(page);
-    await page.getByRole("button", { name: /open archive/i }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: /archive/i }).click();
     const dlg = page.getByRole("dialog", { name: /archive/i });
     await expect(dlg).toBeVisible();
 

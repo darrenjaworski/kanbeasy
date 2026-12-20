@@ -47,15 +47,32 @@ test.describe("List view", () => {
     await page.getByRole("radio", { name: /list view/i }).click();
   });
 
-  test("displays all expected column headers", async ({ page }) => {
+  test("displays the expected column headers and no Type column", async ({
+    page,
+  }) => {
     const headers = page.locator("thead th");
-    await expect(headers).toHaveCount(6);
+    await expect(headers).toHaveCount(5);
     await expect(headers.nth(0)).toHaveText("#");
-    await expect(headers.nth(1)).toHaveText("Type");
-    await expect(headers.nth(2)).toHaveText("Title");
-    await expect(headers.nth(3)).toHaveText("Due Date");
-    await expect(headers.nth(4)).toHaveText("Column");
-    await expect(headers.nth(5)).toHaveText("Created");
+    await expect(headers.nth(1)).toHaveText("Title");
+    await expect(headers.nth(2)).toHaveText("Due date");
+    await expect(headers.nth(3)).toHaveText("Column");
+    await expect(headers.nth(4)).toHaveText("Created");
+    await expect(page.getByRole("columnheader", { name: "Type" })).toHaveCount(
+      0,
+    );
+  });
+
+  test("clicking anywhere on a row opens the card's details", async ({
+    page,
+  }) => {
+    const firstRow = page.locator("tbody tr").first();
+    const title = await firstRow.getByTestId("list-cell-title").innerText();
+
+    await firstRow.getByTestId("list-cell-created").click();
+
+    const detail = page.getByRole("dialog");
+    await expect(detail).toBeVisible();
+    await expect(detail.getByRole("textbox").first()).toHaveValue(title);
   });
 
   test("shows all cards from all columns", async ({ page }) => {
@@ -63,24 +80,41 @@ test.describe("List view", () => {
     await expect(rows).toHaveCount(3);
   });
 
-  test("displays card type label for typed cards", async ({ page }) => {
-    const rows = page.locator("tbody tr");
+  test("sorts by due date with undated cards last, both directions", async ({
+    page,
+  }) => {
+    const dueHeader = page.getByRole("columnheader", { name: /due date/i });
+    const titleButton = (name: string) => page.getByRole("button", { name });
 
-    // First card has cardTypeId "feat" → label "Feature"
-    const firstRowType = rows.nth(0).getByTestId("list-cell-type");
-    await expect(firstRowType).toHaveText("Feature");
+    await dueHeader.getByRole("button").click();
+    await expect(dueHeader).toHaveAttribute("aria-sort", "ascending");
+    await expect(titleButton("Card 1")).toBeVisible();
+    await expect(titleButton("Card 2")).toBeVisible();
+    await expect(titleButton("Card 3")).toBeVisible();
+    await expect(
+      page.locator("tbody tr").nth(0).getByTestId("list-cell-title"),
+    ).toHaveText("Card 1");
 
-    // Second card has cardTypeId "fix" → label "Fix"
-    const secondRowType = rows.nth(1).getByTestId("list-cell-type");
-    await expect(secondRowType).toHaveText("Fix");
+    await dueHeader.getByRole("button").click();
+    await expect(dueHeader).toHaveAttribute("aria-sort", "descending");
+    await expect(
+      page.locator("tbody tr").nth(0).getByTestId("list-cell-title"),
+    ).toHaveText("Card 1");
+    await expect(
+      page.locator("tbody tr").nth(2).getByTestId("list-cell-title"),
+    ).toHaveText("Card 3");
   });
 
-  test("displays em dash for cards without a type", async ({ page }) => {
-    const rows = page.locator("tbody tr");
+  test("opens a card with the keyboard after sorting", async ({ page }) => {
+    const dueHeader = page.getByRole("columnheader", { name: /due date/i });
+    await dueHeader.getByRole("button").click();
 
-    // Third card has no card type
-    const thirdRowType = rows.nth(2).getByTestId("list-cell-type");
-    await expect(thirdRowType).toHaveText("\u2014");
+    const title = page.getByRole("button", { name: "Card 1" });
+    await title.focus();
+    await expect(title).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByTestId("card-detail-due-date")).toBeVisible();
   });
 
   test("displays card title and column name", async ({ page }) => {
@@ -98,9 +132,9 @@ test.describe("List view", () => {
     await expect(thirdRowColumn).toHaveText("Done");
   });
 
-  test("opens card detail modal when clicking a row", async ({ page }) => {
+  test("opens card detail modal when clicking a title", async ({ page }) => {
     const rows = page.locator("tbody tr");
-    await rows.nth(0).click();
+    await rows.nth(0).getByRole("button").click();
 
     // Card detail modal should open with the due date field
     await expect(page.getByTestId("card-detail-due-date")).toBeVisible();

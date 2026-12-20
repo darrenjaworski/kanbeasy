@@ -156,11 +156,14 @@ describe("HostClipboardBridge in host mode with clipboard capability", () => {
 
     fireEvent.contextMenu(field, { clientX: 10, clientY: 10 });
 
-    const menu = await screen.findByTestId("host-clipboard-menu");
     fireEvent.click(screen.getByRole("menuitem", { name: "Paste" }));
 
     await waitFor(() => expect(field.value).toBe("hello worldPASTED"));
-    expect(menu).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("host-clipboard-menu"),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it("disables Cut/Copy in the menu when nothing is selected", () => {

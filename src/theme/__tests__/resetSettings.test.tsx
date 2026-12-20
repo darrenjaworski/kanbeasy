@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { ThemeProvider } from "../ThemeProvider";
 import { useTheme } from "../useTheme";
-import { STORAGE_KEYS } from "../../constants/storage";
+import { LEGACY_SETTING_KEYS, STORAGE_KEYS } from "../../constants/storage";
 import { describe, it, expect } from "vitest";
 import type { ReactNode } from "react";
 import { seedKv, kvGet } from "../../utils/db";
@@ -75,17 +75,19 @@ describe("resetSettings", () => {
     expect(result.current.viewMode).toBe("board");
   });
 
-  it("resets card type preset to development", () => {
+  it("resets card type preset to none with no types", () => {
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     act(() => result.current.setCardTypePresetId("personal"));
     expect(result.current.cardTypePresetId).toBe("personal");
 
     act(() => result.current.resetSettings());
-    expect(result.current.cardTypePresetId).toBe("development");
+    expect(result.current.cardTypePresetId).toBe("none");
+    expect(result.current.cardTypes).toEqual([]);
   });
 
   it("resets default card type to null", () => {
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     act(() => result.current.setDefaultCardTypeId("feat"));
@@ -95,21 +97,22 @@ describe("resetSettings", () => {
     expect(result.current.defaultCardTypeId).toBeNull();
   });
 
-  it("resets column order locked to unlocked", () => {
-    const { result } = renderHook(() => useTheme(), { wrapper });
-
-    act(() => result.current.setColumnOrderLocked(true));
-    expect(result.current.columnOrderLocked).toBe(true);
-
-    act(() => result.current.resetSettings());
-    expect(result.current.columnOrderLocked).toBe(false);
-  });
-
   it("removes hasSeenWelcome from db", () => {
     seedKv(STORAGE_KEYS.HAS_SEEN_WELCOME, "true");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     act(() => result.current.resetSettings());
     expect(kvGet(STORAGE_KEYS.HAS_SEEN_WELCOME, null)).toBeNull();
+  });
+
+  it("removes the five legacy setting keys", () => {
+    for (const key of LEGACY_SETTING_KEYS) {
+      seedKv(key, "true");
+    }
+    renderHook(() => useTheme(), { wrapper });
+
+    for (const key of LEGACY_SETTING_KEYS) {
+      expect(kvGet(key, null)).toBeNull();
+    }
   });
 });

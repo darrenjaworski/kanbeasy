@@ -6,7 +6,6 @@ test("can select a dark theme", async ({ page }) => {
   await expect(dlg).toBeVisible();
 
   // Expand the Appearance section
-  await dlg.getByRole("button", { name: /appearance/i }).click();
 
   // Switch to dark mode, then pick a dark theme
   await dlg.getByRole("button", { name: /dark/i }).click();
@@ -33,7 +32,6 @@ test("has a setting to adjust the size of the cards", async ({ page }) => {
   await page.getByRole("button", { name: /open settings/i }).click();
   const dlg = page.getByRole("dialog", { name: /settings/i });
   await expect(dlg).toBeVisible();
-  await dlg.getByRole("button", { name: /appearance/i }).click();
   const compactBtn = dlg.getByRole("button", { name: /compact/i });
   await expect(compactBtn).toHaveAttribute("aria-pressed", "true");
   await dlg.getByRole("button", { name: /close settings/i }).click();
@@ -65,36 +63,48 @@ test("has a setting to adjust the size of the cards", async ({ page }) => {
   );
 });
 
-test("compact header hides text labels", async ({ page }) => {
+test("header labels are always visible", async ({ page }) => {
   // Add a column so view toggles are enabled
   await page.getByTestId("add-column-button").click();
   const col = page.getByTestId("column-0");
   await col.getByTestId("add-card-button-0").click();
 
-  // Labels should be visible by default
+  // Labels show by default, and there is no compact-header setting to change
   await expect(page.getByText("Settings")).toBeVisible();
   await expect(page.getByText("Board")).toBeVisible();
+  // Analytics lives in the "⋯" menu, which is always available
+  await expect(
+    page.getByRole("button", { name: "More", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: /analytics/i }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
 
-  // Enable compact header
   await page.getByRole("button", { name: /open settings/i }).click();
   const dlg = page.getByRole("dialog", { name: /settings/i });
-  await dlg.getByRole("button", { name: /appearance/i }).click();
-  await dlg.getByText("Compact header").click();
+  const preferences = dlg.getByRole("button", { name: /^preferences$/i });
+  for (let i = 0; i < 3; i++) {
+    if ((await preferences.getAttribute("aria-expanded")) === "true") break;
+    await preferences.click();
+  }
+
+  await expect(dlg.getByText("Compact header")).toBeHidden();
+  await expect(dlg.getByText("Accent gradient")).toBeHidden();
+  await expect(dlg.getByText("Hold to drag")).toBeHidden();
+  await expect(dlg.getByText("Lock column order")).toBeHidden();
+  await expect(dlg.getByText("Keyboard shortcuts")).toBeHidden();
+  await expect(
+    dlg.getByRole("switch", { name: /column resizing/i }),
+  ).toBeVisible();
+  await expect(
+    dlg.getByRole("switch", { name: /warn before removing/i }),
+  ).toBeVisible();
+  await expect(
+    dlg.getByRole("switch", { name: /owl assistant/i }),
+  ).toBeVisible();
   await dlg.getByRole("button", { name: /close settings/i }).click();
-
-  // Text labels should be hidden
-  await expect(page.getByText("Board")).not.toBeVisible();
-  await expect(page.getByText("Settings")).not.toBeVisible();
-  await expect(page.getByText("Analytics")).not.toBeVisible();
-
-  // Icon buttons should still be accessible
-  await expect(page.getByRole("radio", { name: /board view/i })).toBeVisible();
-  await expect(page.getByLabel("Open settings")).toBeVisible();
-
-  // Setting is persisted to IndexedDB
-  await expect
-    .poll(() => idbKvGet(page, "kanbeasy:compactHeader"))
-    .toBe("true");
 });
 
 test("can wipe the board data", async ({ page }) => {
@@ -187,4 +197,47 @@ test("undoing clear board keeps new card numbers unique", async ({ page }) => {
       return { count: numbers.length, unique: new Set(numbers).size };
     })
     .toEqual({ count: 3, unique: 3 });
+});
+
+test("keyboard users can Tab from Settings to the toast's Undo", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  await expect(page.getByTestId("column-0")).toBeVisible();
+
+  await page.getByRole("button", { name: /open settings/i }).click();
+  const dlg = page.getByRole("dialog", { name: /settings/i });
+  await dlg.getByRole("button", { name: /data/i }).click();
+  await dlg.getByRole("button", { name: /clear board data/i }).click();
+  await page.getByTestId("confirm-delete-button").click();
+  await expect(page.getByTestId("column-0")).toHaveCount(0);
+  await expect(dlg).toBeVisible();
+
+  const undo = page.getByTestId("toast").getByRole("button", { name: "Undo" });
+  await expect(undo).toBeVisible();
+
+  // Shift+Tab from the dialog's first control wraps to the end of the cycle,
+  // which is the toast. Focus must never leave the dialog for the page.
+  await dlg.getByRole("button", { name: /close/i }).first().focus();
+  await page.keyboard.press("Shift+Tab");
+  const dismiss = page
+    .getByTestId("toast")
+    .getByRole("button", { name: /dismiss/i });
+  await expect(dismiss).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(undo).toBeFocused();
+
+  // Back into the dialog's last control, then forward to the toast again.
+  // The toast region sits before the modal in the DOM, so this only works
+  // if the trap moves focus itself rather than leaving it to the browser.
+  await page.keyboard.press("Shift+Tab");
+  await expect
+    .poll(() => dlg.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(undo).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("column-0")).toBeVisible();
+  await expect(dlg).toBeVisible();
 });

@@ -53,19 +53,6 @@ describe("BoardSettingsSection", () => {
     ).toBeInTheDocument();
   });
 
-  it("defaults keyboard shortcuts to off", async () => {
-    const user = userEvent.setup();
-    renderApp();
-    await openSettings(user);
-
-    await user.click(screen.getByText("Preferences"));
-
-    const toggle = screen.getByRole("switch", {
-      name: /keyboard shortcuts/i,
-    });
-    expect(toggle).not.toBeChecked();
-  });
-
   it("toggles column resizing on and off", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -83,44 +70,35 @@ describe("BoardSettingsSection", () => {
     expect(toggle).not.toBeChecked();
   });
 
-  it("renders lock column order toggle with description", async () => {
+  it("shows exactly three toggles in Preferences and no removed ones", async () => {
     const user = userEvent.setup();
     renderApp();
     await openSettings(user);
 
     await user.click(screen.getByText("Preferences"));
 
-    expect(screen.getByText("Lock column order")).toBeInTheDocument();
+    const switches = screen.getAllByRole("switch");
+    expect(switches).toHaveLength(3);
     expect(
-      screen.getByText("Prevent columns from being reordered by drag and drop"),
+      screen.getByRole("switch", { name: /column resizing/i }),
     ).toBeInTheDocument();
-  });
+    expect(
+      screen.getByRole("switch", { name: /warn before removing columns/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: /owl assistant/i }),
+    ).toBeInTheDocument();
 
-  it("defaults lock column order to off", async () => {
-    const user = userEvent.setup();
-    renderApp();
-    await openSettings(user);
-
-    await user.click(screen.getByText("Preferences"));
-
-    const toggle = screen.getByRole("switch", { name: /lock column order/i });
-    expect(toggle).not.toBeChecked();
-  });
-
-  it("toggles lock column order on and off", async () => {
-    const user = userEvent.setup();
-    renderApp();
-    await openSettings(user);
-
-    await user.click(screen.getByText("Preferences"));
-
-    const toggle = screen.getByRole("switch", { name: /lock column order/i });
-    expect(toggle).not.toBeChecked();
-
-    await user.click(toggle);
-    expect(toggle).toBeChecked();
-
-    await user.click(toggle);
-    expect(toggle).not.toBeChecked();
+    for (const removed of [
+      /compact header/i,
+      /accent gradient/i,
+      /hold to drag/i,
+      /lock column order/i,
+      /keyboard shortcuts/i,
+    ]) {
+      expect(
+        screen.queryByRole("switch", { name: removed }),
+      ).not.toBeInTheDocument();
+    }
   });
 });

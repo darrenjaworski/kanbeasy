@@ -466,4 +466,21 @@ describe("CardDetailModal", () => {
     renderModal({ open: false });
     expect(screen.queryByTestId("card-detail-title")).not.toBeInTheDocument();
   });
+
+  it("does not render a Type field when there are no card types", () => {
+    renderModal();
+    expect(screen.queryByTestId("card-detail-type")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Type$/)).not.toBeInTheDocument();
+  });
+
+  it("renders the Type selector when card types exist", () => {
+    renderModal({
+      cardTypes: [
+        { id: "feat", label: "Feature", color: "#22c55e" },
+        { id: "fix", label: "Fix", color: "#ef4444" },
+      ],
+    });
+    expect(screen.getByTestId("card-detail-type")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /Feature/ })).toBeInTheDocument();
+  });
 });

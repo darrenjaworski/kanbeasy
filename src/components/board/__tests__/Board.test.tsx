@@ -45,13 +45,10 @@ vi.mock("../../../board/useUndoToast", () => ({
   useUndoToast: () => ({ showUndo: vi.fn() }),
 }));
 
-const mockColumnOrderLocked = vi.fn(() => false);
-
 vi.mock("../../../theme/useTheme", () => ({
   useTheme: () => ({
     cardDensity: "medium",
     cardTypes: [],
-    columnOrderLocked: mockColumnOrderLocked(),
   }),
 }));
 
@@ -98,7 +95,6 @@ vi.mock("../SortableColumnItem", () => ({
     title: string;
     cards: Card[];
     canDrag: boolean;
-    disabled?: boolean;
     onOpenDetail?: (cardId: string) => void;
   }) => {
     capturedOnOpenDetail = props.onOpenDetail;
@@ -106,7 +102,6 @@ vi.mock("../SortableColumnItem", () => ({
       <div
         data-testid={`stub-col-${props.id}`}
         data-can-drag={String(props.canDrag)}
-        data-disabled={String(props.disabled ?? false)}
         data-title={props.title}
       >
         {props.title}
@@ -202,7 +197,6 @@ describe("Board", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockColumns.mockReturnValue([]);
-    mockColumnOrderLocked.mockReturnValue(false);
     mockIsMobile = false;
     capturedOnOpenDetail = undefined;
     capturedOnTabClick = undefined;
@@ -279,10 +273,9 @@ describe("Board", () => {
     );
   });
 
-  // --- columnOrderLocked ---
+  // --- column order ---
 
-  it("sets canDrag=false and disabled=true when columnOrderLocked is true", () => {
-    mockColumnOrderLocked.mockReturnValue(true);
+  it("sets canDrag=true when multiple columns exist", () => {
     mockColumns.mockReturnValue([
       makeColumn({ id: "c1", title: "A" }),
       makeColumn({ id: "c2", title: "B" }),
@@ -290,28 +283,18 @@ describe("Board", () => {
     render(<Board />);
     expect(screen.getByTestId("stub-col-c1")).toHaveAttribute(
       "data-can-drag",
-      "false",
-    );
-    expect(screen.getByTestId("stub-col-c1")).toHaveAttribute(
-      "data-disabled",
       "true",
     );
   });
 
-  it("sets canDrag=true and disabled=false when columnOrderLocked is false", () => {
-    mockColumnOrderLocked.mockReturnValue(false);
+  it("does not expose a disabled prop for columns", () => {
     mockColumns.mockReturnValue([
       makeColumn({ id: "c1", title: "A" }),
       makeColumn({ id: "c2", title: "B" }),
     ]);
     render(<Board />);
-    expect(screen.getByTestId("stub-col-c1")).toHaveAttribute(
-      "data-can-drag",
-      "true",
-    );
-    expect(screen.getByTestId("stub-col-c1")).toHaveAttribute(
+    expect(screen.getByTestId("stub-col-c1")).not.toHaveAttribute(
       "data-disabled",
-      "false",
     );
   });
 

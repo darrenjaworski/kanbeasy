@@ -21,11 +21,9 @@ import { BoardDragOverlay } from "./BoardDragOverlay";
 import { BoardScrollGradients } from "./BoardScrollGradients";
 import { SortableColumnItem } from "./SortableColumnItem";
 import { useBoardScroll } from "./useBoardScroll";
-import { useTheme } from "../../theme/useTheme";
 
 type Props = Readonly<{
   columns: Column[];
-  columnOrderLocked: boolean;
   activeType: "card" | "column" | null;
   activeCard: ReturnType<typeof findCardInColumns>;
   handleDragStart: (event: DragStartEvent) => void;
@@ -37,7 +35,6 @@ type Props = Readonly<{
 
 export function DesktopBoard({
   columns,
-  columnOrderLocked,
   activeType,
   activeCard,
   handleDragStart,
@@ -49,14 +46,9 @@ export function DesktopBoard({
   const { scrollerRef, canScrollLeft, canScrollRight } = useBoardScroll(
     columns.length,
   );
-  const { holdToDragEnabled } = useTheme();
 
   const sensors = useSensors(
-    useSensor(MouseSensor, {
-      activationConstraint: holdToDragEnabled
-        ? { delay: 200, tolerance: 5 }
-        : { distance: 5 },
-    }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, {
       activationConstraint: { delay: 200, tolerance: 5 },
     }),
@@ -66,8 +58,14 @@ export function DesktopBoard({
   );
 
   return (
-    <div className="relative">
-      <div ref={scrollerRef} className="overflow-x-auto w-full">
+    // Fills the space under the header and scrolls both ways, keeping the
+    // horizontal scrollbar at the bottom of the window
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={scrollerRef}
+        className="h-full w-full overflow-auto"
+        data-testid="board-scroller"
+      >
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
@@ -82,7 +80,7 @@ export function DesktopBoard({
             items={columns.map((c) => c.id)}
             strategy={horizontalListSortingStrategy}
           >
-            <div className="flex gap-4 pb-1 items-stretch">
+            <div className="flex gap-4 pb-14 items-stretch">
               {columns.map((c, index) => (
                 <SortableColumnItem
                   index={index}
@@ -90,11 +88,9 @@ export function DesktopBoard({
                   id={c.id}
                   title={c.title}
                   cards={c.cards}
-                  canDrag={columns.length > 1 && !columnOrderLocked}
-                  disabled={columnOrderLocked}
+                  canDrag={columns.length > 1}
                   columnCount={columns.length}
                   onOpenDetail={onOpenDetail}
-                  holdToDrag={holdToDragEnabled}
                 />
               ))}
               <AddColumn handleOnClick={onAddColumn} />

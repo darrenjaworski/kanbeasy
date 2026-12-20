@@ -20,10 +20,6 @@ type Props = Readonly<{
   title: string;
   cards: Card[];
   canDrag?: boolean;
-  /** When false, the drag grip button is hidden (hold-to-drag mode) */
-  showDragHandle?: boolean;
-  dragHandleRef?: (el: HTMLButtonElement | null) => void;
-  dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
   overlayMode?: boolean;
   isDragging?: boolean;
   index?: number;
@@ -31,6 +27,8 @@ type Props = Readonly<{
   onOpenDetail?: (cardId: string) => void;
   /** Mobile: expand to full available width instead of fixed w-80 */
   fullWidth?: boolean;
+  dragHandleRef?: (el: HTMLButtonElement | null) => void;
+  dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
 }>;
 
 export function Column({
@@ -38,15 +36,14 @@ export function Column({
   title,
   cards,
   canDrag = true,
-  showDragHandle = true,
-  dragHandleRef,
-  dragHandleProps,
   overlayMode = false,
   isDragging = false,
   index,
   columnCount,
   onOpenDetail,
   fullWidth = false,
+  dragHandleRef,
+  dragHandleProps,
 }: Props) {
   const { width, onResizeMouseDown, stepWidth } = useColumnResize();
   const { addCard, removeColumn, archiveCard, updateCard } = useBoard();
@@ -129,7 +126,7 @@ export function Column({
       <div
         className={`absolute right-2 top-2 z-2 inline-flex items-center border ${tc.border} ${tc.glassSubtle} backdrop-blur-sm rounded-full transition-opacity ${isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
       >
-        {canDrag && showDragHandle && (
+        {canDrag && (
           <Tooltip
             content="Drag to reorder"
             disabled={isDragging || overlayMode}
@@ -146,9 +143,7 @@ export function Column({
             </button>
           </Tooltip>
         )}
-        {canDrag && showDragHandle && (
-          <span aria-hidden className={`${tc.separator} h-6 w-px`} />
-        )}
+        {canDrag && <span aria-hidden className={`${tc.separator} h-6 w-px`} />}
         <Tooltip content="Remove column" disabled={isDragging || overlayMode}>
           <button
             type="button"
@@ -158,7 +153,7 @@ export function Column({
                 : handleRemoveColumn()
             }
             aria-label={`Remove column ${title || "column"}`}
-            className={`${tc.iconButton} h-8 w-8 ${canDrag && showDragHandle ? "rounded-r-full" : "rounded-full"}`}
+            className={`${tc.iconButton} h-8 w-8 ${canDrag ? "rounded-r-full" : "rounded-full"}`}
             data-testid={`delete-column-button-${index}`}
           >
             <CloseIcon className="size-5" />
@@ -172,7 +167,6 @@ export function Column({
         columnCount={columnCount}
         isMobile={isMobile}
         canDrag={canDrag}
-        showDragHandle={showDragHandle}
       />
 
       <ColumnTitleEdit id={id} title={title} index={index} />

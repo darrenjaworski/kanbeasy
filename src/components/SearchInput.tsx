@@ -1,9 +1,11 @@
-import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
+import { useIsMobile } from "../hooks";
 import { tc } from "../theme/classNames";
 import { FilterIcon } from "./icons";
+import { Popover } from "./shared/Popover";
+import { commandPaletteShortcut } from "../utils/shortcutLabel";
 
 export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   const {
@@ -18,10 +20,12 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   } = useBoard();
   const { cardTypes } = useTheme();
   const [filterOpen, setFilterOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const [popoverPos, setPopoverPos] = useState({ top: 0, right: 0 });
+
+  const isMobile = useIsMobile();
+  const placeholder = isMobile
+    ? "Search cards"
+    : `Search cards (${commandPaletteShortcut()} for commands)`;
 
   const hasCards = columns.some((c) => c.cards.length > 0);
   const showMatchCount =
@@ -37,33 +41,6 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   }
   const matchCountPadding = getMatchCountPadding();
 
-  // Position the portal popover below the filter button
-  useEffect(() => {
-    if (!filterOpen || !buttonRef.current) return;
-    const rect = buttonRef.current.getBoundingClientRect();
-    setPopoverPos({
-      top: rect.bottom + 6,
-      right: window.innerWidth - rect.right,
-    });
-  }, [filterOpen]);
-
-  // Close on click outside (only the popover and filter button are "inside")
-  useEffect(() => {
-    if (!filterOpen) return;
-    const handler = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        popoverRef.current?.contains(target) ||
-        buttonRef.current?.contains(target)
-      ) {
-        return;
-      }
-      setFilterOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [filterOpen]);
-
   function toggleType(typeId: string) {
     const next = new Set(selectedTypeIds);
     if (next.has(typeId)) {
@@ -75,14 +52,11 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative flex-1 ${fullWidth ? "w-full" : "max-w-xs"}`}
-    >
+    <div className={`relative flex-1 ${fullWidth ? "w-full" : "max-w-xs"}`}>
       <input
         id="search-cards"
         type="search"
-        placeholder="Search titles & descriptions..."
+        placeholder={placeholder}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         disabled={!hasCards}
@@ -114,53 +88,51 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
         />
       </button>
 
-      {filterOpen &&
-        createPortal(
-          <div
-            ref={popoverRef}
-            style={{ top: popoverPos.top, right: popoverPos.right }}
-            className={`fixed z-50 min-w-48 rounded-lg border p-2 backdrop-blur ${tc.glass} ${tc.border}`}
-            data-testid="card-type-filter-popover"
-          >
-            <div className="flex items-center justify-between mb-1.5 px-1">
-              <span className={`text-xs font-medium ${tc.textMuted}`}>
-                Filter by type
-              </span>
-              {isFilterActive && (
-                <button
-                  type="button"
-                  onClick={clearTypeFilter}
-                  className={`${tc.button} rounded-md px-1.5 py-0.5 text-xs`}
-                  data-testid="card-type-filter-clear"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            <div className="flex flex-col gap-0.5 max-h-60 overflow-y-auto">
-              {cardTypes.map((ct) => (
-                <label
-                  key={ct.id}
-                  className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-xs cursor-pointer ${tc.bgHover} transition-colors`}
-                  data-testid={`card-type-filter-option-${ct.id}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedTypeIds.has(ct.id)}
-                    onChange={() => toggleType(ct.id)}
-                    className="accent-accent size-3.5"
-                  />
-                  <span
-                    className="size-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: ct.color }}
-                  />
-                  <span className={tc.text}>{ct.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>,
-          document.body,
-        )}
+      <Popover
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        anchorRef={buttonRef}
+        align="end"
+        data-testid="card-type-filter-popover"
+        className={`min-w-48 p-2 ${tc.popover}`}
+      >
+        <div className="flex items-center justify-between mb-1.5 px-1">
+          <span className={`text-xs font-medium ${tc.textMuted}`}>
+            Filter by type
+          </span>
+          {isFilterActive && (
+            <button
+              type="button"
+              onClick={clearTypeFilter}
+              className={`${tc.button} rounded-md px-1.5 py-0.5 text-xs`}
+              data-testid="card-type-filter-clear"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="flex flex-col gap-0.5 max-h-60 overflow-y-auto">
+          {cardTypes.map((ct) => (
+            <label
+              key={ct.id}
+              className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-xs cursor-pointer ${tc.bgHover} transition-colors`}
+              data-testid={`card-type-filter-option-${ct.id}`}
+            >
+              <input
+                type="checkbox"
+                checked={selectedTypeIds.has(ct.id)}
+                onChange={() => toggleType(ct.id)}
+                className="accent-accent size-3.5"
+              />
+              <span
+                className="size-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: ct.color }}
+              />
+              <span className={tc.text}>{ct.label}</span>
+            </label>
+          ))}
+        </div>
+      </Popover>
     </div>
   );
 }

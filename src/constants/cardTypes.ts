@@ -61,4 +61,4 @@ export const CARD_TYPE_PRESETS: CardTypePreset[] = [
   },
 ];
 
-export const DEFAULT_PRESET_ID = "development";
+export const NO_TYPES_PRESET_ID = "none";

@@ -69,3 +69,25 @@ test("'One more' shows the next tip without closing", async ({ page }) => {
     page.getByRole("button", { name: /thanks!|good night!/i }),
   ).toBeVisible();
 });
+
+test("a toast sits beside the owl instead of covering it", async ({ page }) => {
+  await page.getByRole("button", { name: /open settings/i }).click();
+  const dlg = page.getByRole("dialog", { name: /settings/i });
+  await dlg.getByRole("button", { name: /preferences/i }).click();
+  await dlg.getByText(/owl assistant/i).click();
+  await dlg.getByRole("button", { name: /close settings/i }).click();
+  const owl = page.getByRole("button", { name: /owl buddy/i });
+  await expect(owl).toBeVisible();
+
+  // Removing a column shows an undo toast in the bottom-left corner
+  await page.getByTestId("add-column-button").click();
+  await page.getByTestId("column-0").hover();
+  await page.getByTestId("delete-column-button-0").click();
+  const toast = page.getByTestId("toast");
+  await expect(toast).toBeVisible();
+
+  const owlBox = (await owl.boundingBox())!;
+  const toastBox = (await toast.boundingBox())!;
+  // Same bottom row, but the toast starts to the right of the owl
+  expect(toastBox.x).toBeGreaterThanOrEqual(owlBox.x + owlBox.width);
+});

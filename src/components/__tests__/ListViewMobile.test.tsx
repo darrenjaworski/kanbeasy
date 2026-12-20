@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import { STORAGE_KEYS } from "../../constants/storage";
@@ -57,7 +57,7 @@ describe("ListView mobile card list", () => {
     seedBoard();
     renderApp();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.getByRole("list")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Cards" })).toBeInTheDocument();
   });
 
   it("shows the card title", () => {
@@ -109,6 +109,54 @@ describe("ListView mobile card list", () => {
     seedBoard({ dueDate: null });
     renderApp();
     expect(screen.queryByText(/Due:/)).not.toBeInTheDocument();
+  });
+
+  it("sorts the list with the Sort select and returns to board order", async () => {
+    const user = userEvent.setup();
+    const now = Date.now();
+    const card = (id: string, number: number, title: string) => ({
+      id,
+      number,
+      title,
+      description: "",
+      cardTypeId: null,
+      dueDate: null,
+      createdAt: now,
+      updatedAt: now,
+      columnHistory: [{ columnId: "col-1", enteredAt: now }],
+    });
+    seedBoardDb({
+      columns: [
+        {
+          id: "col-1",
+          title: "To Do",
+          createdAt: now,
+          updatedAt: now,
+          cards: [card("a", 1, "Beta"), card("b", 2, "Alpha")],
+        },
+      ],
+      archive: [],
+    });
+    seedKv(STORAGE_KEYS.VIEW_MODE, "list");
+    renderApp();
+
+    // Titles in rendered (DOM) order
+    const titles = () =>
+      within(screen.getByRole("list", { name: "Cards" }))
+        .getAllByText(/^(Alpha|Beta)$/)
+        .map((el) => el.textContent);
+    const select = screen.getByRole("combobox", { name: "Sort" });
+
+    expect(titles()).toEqual(["Beta", "Alpha"]);
+
+    await user.selectOptions(select, "title:asc");
+    expect(titles()).toEqual(["Alpha", "Beta"]);
+
+    await user.selectOptions(select, "number:desc");
+    expect(titles()).toEqual(["Alpha", "Beta"]);
+
+    await user.selectOptions(select, "board");
+    expect(titles()).toEqual(["Beta", "Alpha"]);
   });
 
   it("opens card detail modal when tapping a card", async () => {

@@ -13,8 +13,6 @@ import { ROWS_FOR_DENSITY, type CardDensity } from "../../theme/types";
 import { CardControls } from "./CardControls";
 import { tc } from "../../theme/classNames";
 import { useInlineEdit, useIsMobile } from "../../hooks";
-import { useTheme } from "../../theme/useTheme";
-import { asDOMAttributes } from "../../utils/dnd";
 import { ChecklistProgress } from "../shared/ChecklistProgress";
 import { DueDateBadge } from "../shared/DueDateBadge";
 import { CardTypeBadge } from "../shared/CardTypeBadge";
@@ -70,14 +68,14 @@ function SortableCardItemImpl({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cardValue = card.title || "New card";
 
-  // Sync uncontrolled textarea when title changes externally (e.g. from modal)
-  const prevTitle = useRef(card.title);
-  if (prevTitle.current !== card.title) {
-    prevTitle.current = card.title;
-    if (textareaRef.current && document.activeElement !== textareaRef.current) {
-      textareaRef.current.value = cardValue;
+  // Sync uncontrolled textarea when title changes externally (e.g. from modal).
+  // Skipped while the user is editing this card so their keystrokes aren't overwritten.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (el && document.activeElement !== el) {
+      el.value = cardValue;
     }
-  }
+  }, [cardValue]);
 
   // Stable per-card handlers: the parent passes a single callback reference for
   // the whole list, and each card binds its own id here without creating fresh
@@ -115,23 +113,11 @@ function SortableCardItemImpl({
   }, [autoFocus, onAutoFocused]);
 
   const isMobile = useIsMobile();
-  const { holdToDragEnabled } = useTheme();
   const rowsForDensity = ROWS_FOR_DENSITY[density];
-
-  const rootDragProps =
-    canDrag && holdToDragEnabled && !isMobile
-      ? {
-          ref: (el: HTMLDivElement | null) => {
-            setNodeRef(el);
-            setActivatorNodeRef(el);
-          },
-          ...asDOMAttributes<HTMLDivElement>(attributes, listeners),
-        }
-      : { ref: setNodeRef };
 
   return (
     <div
-      {...rootDragProps}
+      ref={setNodeRef}
       style={style}
       className={`group/card relative rounded-md border p-2 text-sm ${
         isSearchMatch
@@ -155,7 +141,6 @@ function SortableCardItemImpl({
         <CardControls
           index={index}
           canDrag={canDrag}
-          showDragHandle={!holdToDragEnabled}
           cardTitle={card.title}
           onCopy={handleCopy}
           onArchive={handleArchive}

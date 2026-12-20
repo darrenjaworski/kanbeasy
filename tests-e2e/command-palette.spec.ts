@@ -1,14 +1,8 @@
 import { test, expect } from "./fixtures";
 
-test.use({ seed: { keyboardShortcutsEnabled: true } });
-
-test("clicking keyboard shortcut hint opens command palette", async ({
-  page,
-}) => {
-  const hint = page.getByTestId("keyboard-shortcut-hint");
-  await expect(hint).toBeVisible();
-
-  await hint.click();
+test("⌘K opens the command palette without any setting", async ({ page }) => {
+  const modifier = process.platform === "darwin" ? "Meta" : "Control";
+  await page.keyboard.press(`${modifier}+k`);
 
   const palette = page.getByTestId("command-palette");
   await expect(palette).toBeVisible();
@@ -16,7 +10,8 @@ test("clicking keyboard shortcut hint opens command palette", async ({
 });
 
 test("command palette closes when backdrop is clicked", async ({ page }) => {
-  await page.getByTestId("keyboard-shortcut-hint").click();
+  const modifier = process.platform === "darwin" ? "Meta" : "Control";
+  await page.keyboard.press(`${modifier}+k`);
   await expect(page.getByTestId("command-palette")).toBeVisible();
 
   await page.getByTestId("command-palette-backdrop").click();

@@ -131,7 +131,6 @@ export function DataSection() {
     setCardTypePresetId,
     setCardTypes,
     setDefaultCardTypeId,
-    setCompactHeader,
     resetSettings,
   } = useTheme();
   const { setColumns, resetBoard, setNextCardNumber } = useBoard();
@@ -208,7 +207,6 @@ export function DataSection() {
     setCardTypePresetId(settings.cardTypePresetId);
     setCardTypes(settings.cardTypes);
     setDefaultCardTypeId(settings.defaultCardTypeId);
-    setCompactHeader(settings.compactHeader);
 
     setImportStatus("complete");
     show({ message: "Board imported" });
@@ -307,27 +305,30 @@ export function DataSection() {
           {importError}
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => setPendingClear("board")}
-        className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
-      >
-        Clear board data
-      </button>
-      <button
-        type="button"
-        onClick={() => setPendingClear("settings")}
-        className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
-      >
-        Clear settings
-      </button>
-      <button
-        type="button"
-        onClick={() => setPendingClear("all")}
-        className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
-      >
-        Clear all data
-      </button>
+      <div className="space-y-1">
+        <h3 className={`text-xs font-medium ${tc.textMuted}`}>Danger zone</h3>
+        <button
+          type="button"
+          onClick={() => setPendingClear("board")}
+          className={`${tc.dangerButton} w-full rounded-md px-3 py-1 text-xs`}
+        >
+          Clear board data
+        </button>
+        <button
+          type="button"
+          onClick={() => setPendingClear("settings")}
+          className={`${tc.dangerButton} w-full rounded-md px-3 py-1 text-xs`}
+        >
+          Clear settings
+        </button>
+        <button
+          type="button"
+          onClick={() => setPendingClear("all")}
+          className={`${tc.dangerButton} w-full rounded-md px-3 py-1 text-xs`}
+        >
+          Clear all data
+        </button>
+      </div>
       <ConfirmDialog
         open={pendingClear !== null}
         onClose={() => setPendingClear(null)}

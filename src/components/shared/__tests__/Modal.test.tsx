@@ -97,6 +97,11 @@ describe("Modal", () => {
     const first = screen.getByRole("button", { name: "First" });
     const last = screen.getByRole("button", { name: "Last" });
 
+    // The dialog itself takes focus on open, so no control (typically the
+    // close button) shows a focus ring or tooltip until the user presses Tab
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    await user.tab();
     expect(first).toHaveFocus();
 
     await user.tab();
@@ -107,6 +112,19 @@ describe("Modal", () => {
 
     await user.tab({ shift: true });
     expect(last).toHaveFocus();
+  });
+
+  it("Shift+Tab from the freshly opened dialog goes to its last control", async () => {
+    const user = userEvent.setup();
+    render(
+      <Modal open onClose={vi.fn()} title="Dialog">
+        <button type="button">First</button>
+        <button type="button">Last</button>
+      </Modal>,
+    );
+
+    await user.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Last" })).toHaveFocus();
   });
 
   it("restores focus to the trigger element when closed", async () => {

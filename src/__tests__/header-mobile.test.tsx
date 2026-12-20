@@ -4,7 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { describe, it, expect, beforeEach } from "vitest";
 import { renderApp } from "../test/renderApp";
 import { seedBoard as seedBoardDb } from "../utils/db";
-import { makeCard, makeColumn, resetCardNumber } from "../test/builders";
+import {
+  makeCard,
+  makeColumn,
+  makeArchivedCard,
+  resetCardNumber,
+} from "../test/builders";
 
 function seedBoard() {
   seedBoardDb({
@@ -101,7 +106,29 @@ describe("Header mobile menu", () => {
     ).toBeInTheDocument();
   });
 
-  it("mobile menu contains an Open archive button", async () => {
+  it("mobile menu hides the archive tile when the archive is empty", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(
+      within(getMobileMenu()!).queryByRole("button", { name: "Open archive" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("mobile menu shows an Open archive tile when the archive has cards", async () => {
+    seedBoardDb({
+      columns: [
+        makeColumn({
+          id: "c1",
+          title: "Todo",
+          cards: [makeCard({ id: "card-1", title: "Task" })],
+        }),
+      ],
+      archive: [
+        makeArchivedCard({ id: "arch-1", title: "Archived task", number: 1 }),
+      ],
+    });
+
     const user = userEvent.setup();
     renderApp();
     await user.click(screen.getByRole("button", { name: "Open menu" }));

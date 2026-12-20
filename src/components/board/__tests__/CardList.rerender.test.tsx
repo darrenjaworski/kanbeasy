@@ -44,7 +44,7 @@ vi.mock("../../../hooks", () => ({
 }));
 
 vi.mock("../../../theme/useTheme", () => ({
-  useTheme: () => ({ holdToDragEnabled: false }),
+  useTheme: () => ({}),
 }));
 
 vi.mock("../../../board/useBoard", () => ({

@@ -22,7 +22,7 @@ export function SettingsModal({ open, onClose }: Props) {
       icon={SettingsGearIcon}
       title="Settings"
     >
-      <SettingsSection title="Appearance">
+      <SettingsSection title="Appearance" defaultOpen>
         <ThemeSection />
       </SettingsSection>
       <SettingsSection title="Card Types">

@@ -61,6 +61,7 @@ describe("SearchInput — card type filter button", () => {
   it("filter button is enabled when card types exist and board has cards", () => {
     seedBoardWithCards();
     seedKv(STORAGE_KEYS.CARD_TYPES, TWO_CARD_TYPES);
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "custom");
     renderApp();
     expect(
       screen.getByRole("button", { name: /filter by card type/i }),
@@ -73,6 +74,7 @@ describe("SearchInput — card type filter popover", () => {
     resetCardNumber();
     seedBoardWithCards();
     seedKv(STORAGE_KEYS.CARD_TYPES, TWO_CARD_TYPES);
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "custom");
   });
 
   it("clicking the filter button opens the popover", async () => {
@@ -154,17 +156,28 @@ describe("SearchInput — card type filter popover", () => {
     ).not.toBeChecked();
   });
 
-  it("mousedown outside the popover closes it (click-away handler)", async () => {
+  it("pointerdown outside the popover closes it (click-away handler)", async () => {
     const user = userEvent.setup();
     renderApp();
     await user.click(
       screen.getByRole("button", { name: /filter by card type/i }),
     );
     expect(screen.getByTestId("card-type-filter-popover")).toBeInTheDocument();
-    // Fire mousedown outside — the document listener closes the popover
-    fireEvent.mouseDown(document.body);
+    // Fire pointerdown outside — the document listener closes the popover
+    fireEvent.pointerDown(document.body);
     expect(
       screen.queryByTestId("card-type-filter-popover"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("SearchInput — placeholder", () => {
+  it("advertises the command palette shortcut on desktop", () => {
+    seedBoardWithCards();
+    renderApp();
+    // jsdom's user agent is neither Mac nor iOS
+    expect(
+      screen.getByPlaceholderText("Search cards (Ctrl+K for commands)"),
+    ).toBeInTheDocument();
   });
 });

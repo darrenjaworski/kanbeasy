@@ -9,7 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Features
 
+- Added a "⋯" menu to the header for Analytics and Archive. Archive appears only when it has cards and is labelled with the count; no header control is ever disabled.
+- Analytics now shows an empty state that explains what to do when there are no cards, instead of an empty metrics table.
+- List view is sortable by #, Title, Due date, Column and Created, with `aria-sort` state and ▲/▼ indicators; every row is a keyboard-operable button.
+- The List view's redundant Type column is gone (the # badge already shows the type), and the card table has a single border.
 - Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
+
+### Removed
+
+- Removed the Compact header, Accent gradient, Hold to drag, Lock column order, and Keyboard shortcuts settings. ⌘K / Ctrl+K now always opens the command palette, and there is no floating "Shortcuts" pill.
+
+### Changed
+
+- Board exports are now version 11 and no longer include the removed Compact header setting. Exports v1–v10 still import; a `compactHeader` value in a v8–v10 file is ignored.
+- Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
 
 ### Fixed
 
@@ -28,10 +41,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clarified in the React Doctor workflow that its CLI version is pinned by hand and must be kept in step with the `react-doctor` devDependency.
 - Modal titles now get a unique `aria-labelledby` id from `useId()` instead of one derived from the title text, which collided when two modals shared a title and produced ids like `clear-all-data?-title`.
 - Toasts now render above modals. Previously the "Board cleared" and "Board imported" toasts appeared behind the Settings backdrop, where their Undo button couldn't be clicked.
+- Columns can be reordered by dragging their handle again. Removing hold-to-drag had also removed the drag listeners, so column drag silently stopped working.
+- Card titles that change while the card is open in another view are synced into the card's text field without a render-time ref write, which React Doctor flagged as an error in CI.
+- Tab from the last control in a modal now reaches an open toast's Undo. The toast region sits before modals in the DOM, so the trap relied on the browser's next-in-document order and focus left the page instead. The trap now moves focus itself on every Tab, and with stacked dialogs only the topmost one responds.
+- The header's More menu kept stale entries after closing, so reopening it left focus nowhere and arrow keys stopped wrapping. Items are now read from the rendered menu. Tab closes the menu and returns focus to More, and closing Analytics or Archive opened from the menu returns focus to More instead of `<body>`.
+- Popovers no longer call `onClose` twice per outside click (they listened to both `pointerdown` and `mousedown`), and only Escape moves focus back to the anchor, so a menu choice that opens a modal can't pull focus back out of it. `onClose` is read through `useEffectEvent`, so the document listeners no longer re-subscribe on every render.
+- The header's More button now shows a "⋯" icon instead of a document icon. The old `MoreIcon` was Material's "description" icon, so it is renamed `CardDetailsIcon` for the card details button and modal, which keep it.
+- The More menu and the card type filter popover now have a solid surface with a border and shadow (new `tc.popover` token) instead of translucent glass that let the board show through.
+- The More tooltip no longer peeks out from under the open menu; it is hidden while the menu is open.
+- Opening a modal no longer shows the "Close" tooltip and focus ring straight away. The focus trap now focuses the dialog itself on open (the first Tab moves to the close button), and tooltips appear on hover or keyboard focus (`:focus-visible`) rather than any focus, so a mouse-clicked button doesn't keep its tooltip either.
+- Toasts no longer cover the owl buddy; with the owl on, the toast starts to its right.
+- Clicking anywhere on a List view row opens the card's details again. The title stays a keyboard-reachable button.
+- On desktop, the board fills the window under the header and scrolls inside itself, so its horizontal scrollbar sits at the bottom of the window instead of under the tallest column. List, Calendar and mobile keep normal page scrolling.
 
 ### Tests
 
 - Added an e2e test that clears the board, undoes from the toast and checks that a new card doesn't reuse a restored card's number.
+- E2E specs open Analytics and Archive through the More menu, and visual baselines are refreshed for the Phase 2 header, List view, Settings and welcome changes.
+- Export/import e2e tests write their fixture files into each test's own output directory, so parallel browser projects no longer delete each other's files.
+- Added an e2e test that moves between Settings and the toast with Tab and Shift+Tab and presses Enter on Undo, plus focus-trap unit tests for a toast that precedes the dialog in the DOM and for stacked dialogs.
+- Added `Popover` unit tests (portal, outside press, Escape inside a modal, focus return, viewport clamping, listener cleanup), More menu tests for reopening, a shrinking archive, Tab and toggling, and a keyboard e2e for opening Analytics from the More menu.
+- Added List view tests for numeric # sorting, moving the sort between headers and the mobile Sort select; importer tests for v11 files with the "none" or "custom" preset and no usable types; and tests for the platform shortcut label and the search placeholder.
+- Added e2e tests for tooltips on modal open, mouse and keyboard focus (`tooltips.spec.ts`), the toast beside the owl, clicking a List view row, and the board keeping its scrollbar at the window bottom (`board-layout.spec.ts`).
 
 ### Changed
 
@@ -39,6 +70,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a UI/UX design review (`docs/ui-ux-design-review.md`) that consolidates three review passes into an overall assessment, scorecard and phased roadmap, with supporting screenshots in `docs/ui-ux-review-screenshots/`.
 - Added agent-ready implementation plans for the four UI/UX phases (`docs/ui-ux-phase-1-trust-fixes.md` through `docs/ui-ux-phase-4-polish.md`) and a shared `docs/ui-ux-implementation-guide.md` with conventions and the decision record; linked them from the design review.
 - Added Task 2.7 to the Phase 2 plan (`docs/ui-ux-phase-2-subtract.md`): let keyboard users reach a toast's Undo and Dismiss while a modal's focus trap is active, a limitation found while reviewing the Phase 1 undo toasts.
+- Settings now opens with Appearance expanded, shows three theme tiles plus a "More themes (N)" reveal instead of the full grid, and tooltips the density buttons. Data actions are grouped under a "Danger zone" heading with compact buttons.
+- New boards and new installs start with no card types (the "None" preset); the starter cards render as #1–#4 with no type prefix. Existing users keep their stored preset, and importing older files still resolves to the "None" preset with no types.
+- The welcome modal now shows three quick tips instead of two essay paragraphs, with a desktop-only ⌘K tip and a "Get started" button.
+- Toast Undo/Dismiss are now reachable by keyboard while a modal is open: the focus trap includes the toast's focusable elements and returns focus to the previously focused element when the toast closes.
+- The host clipboard paste test now waits for the context menu to close instead of asserting immediately, removing a timing flake in CI.
+- Simplified Phase 2 code: the density buttons and List view headers render from option arrays, the always-true `showDragHandle` prop is gone from `CardControls`, `CardTypeSection` uses `NO_TYPES_PRESET_ID` and the shared `SelectChevron`, and a dead preset lookup is gone from the importer. The List view's due-date header now reads "Due date" (sentence case).
+- The ⌘K / Ctrl+K label comes from one `commandPaletteShortcut()` helper, so the search placeholder and the welcome tip both show only the current platform's shortcut ("⌘K" on Apple devices, "Ctrl+K" elsewhere).
+- The theme grid no longer asserts that the active theme exists (`!`); an unknown theme id just shows the first three tiles.
 
 ## [1.53.8] - 2026-11-14
 

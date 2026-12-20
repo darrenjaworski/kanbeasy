@@ -4,7 +4,7 @@ import type { CardType } from "../constants/cardTypes";
 import { isArchivedCard, isColumn } from "../board/validation";
 import { themes } from "../theme/themes";
 import { migrateColumnsWithNumbering } from "../board/migration";
-import { DEFAULT_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
+import { NO_TYPES_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
 
 interface ValidatedImport {
   columns: Column[];
@@ -21,7 +21,6 @@ interface ValidatedImport {
     cardTypePresetId: string;
     cardTypes: CardType[];
     defaultCardTypeId: string | null;
-    compactHeader: boolean;
   };
 }
 
@@ -65,12 +64,13 @@ export function validateExportData(parsed: unknown): ImportResult {
     version !== 7 &&
     version !== 8 &&
     version !== 9 &&
-    version !== 10
+    version !== 10 &&
+    version !== 11
   ) {
     return {
       ok: false,
       error: version
-        ? `Unsupported export version: ${typeof version === "number" || typeof version === "string" ? String(version) : "unknown"}. Only versions 1–10 are supported.`
+        ? `Unsupported export version: ${typeof version === "number" || typeof version === "string" ? String(version) : "unknown"}. Only versions 1–11 are supported.`
         : "Missing export version.",
     };
   }
@@ -145,14 +145,11 @@ export function validateExportData(parsed: unknown): ImportResult {
       ? (s.viewMode as ViewMode)
       : "board";
 
-  // Card type settings (v5+). Fall back to Development preset for older versions.
-  // Support both new (cardType*) and legacy (ticketType*) export field names.
-  const defaultPreset = CARD_TYPE_PRESETS.find(
-    (p) => p.id === DEFAULT_PRESET_ID,
-  )!;
-
-  let cardTypePresetId = DEFAULT_PRESET_ID;
-  let cardTypes: CardType[] = [...defaultPreset.types];
+  // Card type settings (v5+). The default preset is "none", so boards that
+  // predate card types import with no types. Support both new (cardType*)
+  // and legacy (ticketType*) export field names.
+  let cardTypePresetId = NO_TYPES_PRESET_ID;
+  let cardTypes: CardType[] = [];
 
   if (version >= 5) {
     // Parse preset ID (accept both old and new field names)
@@ -187,6 +184,10 @@ export function validateExportData(parsed: unknown): ImportResult {
       )
     ) {
       cardTypes = parsedTypes as CardType[];
+    } else {
+      // Invalid types: fall back to the selected preset, if it has any.
+      const preset = CARD_TYPE_PRESETS.find((p) => p.id === cardTypePresetId);
+      cardTypes = preset ? [...preset.types] : [];
     }
   }
 
@@ -201,16 +202,6 @@ export function validateExportData(parsed: unknown): ImportResult {
       defaultCardTypeId = rawDefault;
     }
   }
-
-  // Compact header (v8+). Fall back to false for older versions.
-  const compactHeader =
-    version >= 8
-      ? typeof s.compactHeader === "string"
-        ? s.compactHeader === "true"
-        : typeof s.compactHeader === "boolean"
-          ? s.compactHeader
-          : false
-      : false;
 
   return {
     ok: true,
@@ -229,7 +220,6 @@ export function validateExportData(parsed: unknown): ImportResult {
         cardTypePresetId,
         cardTypes,
         defaultCardTypeId,
-        compactHeader,
       },
     },
   };

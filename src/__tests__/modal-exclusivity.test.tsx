@@ -46,6 +46,12 @@ function clickButton(name: string) {
   fireEvent.click(btn);
 }
 
+/** Open one of the header destinations through the "⋯" menu. */
+function clickMenuAction(name: string | RegExp) {
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  fireEvent.click(screen.getByRole("menuitem", { name }));
+}
+
 describe("Modal exclusivity — only one of settings/analytics/archive open at a time", () => {
   beforeEach(() => {
     resetCardNumber();
@@ -59,7 +65,7 @@ describe("Modal exclusivity — only one of settings/analytics/archive open at a
     await user.click(screen.getByRole("button", { name: "Open settings" }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
-    clickButton("Open analytics");
+    clickMenuAction(/analytics/i);
 
     const dialogs = screen.getAllByRole("dialog");
     expect(dialogs).toHaveLength(1);
@@ -75,7 +81,7 @@ describe("Modal exclusivity — only one of settings/analytics/archive open at a
     await user.click(screen.getByRole("button", { name: "Open settings" }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
-    clickButton("Open archive");
+    clickMenuAction(/archive/i);
 
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(
@@ -87,7 +93,8 @@ describe("Modal exclusivity — only one of settings/analytics/archive open at a
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getByRole("button", { name: "Open analytics" }));
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("menuitem", { name: /analytics/i }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
     clickButton("Open settings");
@@ -102,10 +109,11 @@ describe("Modal exclusivity — only one of settings/analytics/archive open at a
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getByRole("button", { name: "Open analytics" }));
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("menuitem", { name: /analytics/i }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
-    clickButton("Open archive");
+    clickMenuAction(/archive/i);
 
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(
@@ -117,7 +125,8 @@ describe("Modal exclusivity — only one of settings/analytics/archive open at a
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getByRole("button", { name: "Open archive" }));
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("menuitem", { name: /archive/i }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
     clickButton("Open settings");
@@ -132,10 +141,11 @@ describe("Modal exclusivity — only one of settings/analytics/archive open at a
     const user = userEvent.setup();
     renderApp();
 
-    await user.click(screen.getByRole("button", { name: "Open archive" }));
+    await user.click(screen.getByRole("button", { name: "More" }));
+    await user.click(screen.getByRole("menuitem", { name: /archive/i }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
-    clickButton("Open analytics");
+    clickMenuAction(/analytics/i);
 
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(

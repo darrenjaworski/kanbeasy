@@ -25,7 +25,7 @@ vi.mock("../../../hooks", () => ({
 }));
 
 vi.mock("../../../theme/useTheme", () => ({
-  useTheme: () => ({ holdToDragEnabled: false }),
+  useTheme: () => ({}),
 }));
 
 function sortableDefaults() {

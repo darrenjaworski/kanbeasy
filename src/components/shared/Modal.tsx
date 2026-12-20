@@ -94,7 +94,7 @@ export function Modal({
         open
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative z-10 w-full h-dvh flex flex-col overflow-hidden border sm:max-w-md sm:h-auto sm:max-h-[85vh] sm:rounded-lg ${tc.border} bg-surface text-text p-0 shadow-xl ${className}`}
+        className={`relative z-10 w-full h-dvh flex flex-col overflow-hidden border sm:max-w-md sm:h-auto sm:max-h-[85vh] sm:rounded-lg ${tc.border} bg-surface text-text p-0 shadow-xl outline-none ${className}`}
       >
         {title && (
           <div className="px-4 py-3 sm:pt-4 sm:pb-2 shrink-0">

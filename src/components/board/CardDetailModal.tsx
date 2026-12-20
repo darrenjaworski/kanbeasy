@@ -4,7 +4,7 @@ import type { CardType } from "../../constants/cardTypes";
 import { ROWS_FOR_DENSITY, type CardDensity } from "../../theme/types";
 import { Modal } from "../shared/Modal";
 import { DescriptionField } from "./DescriptionField";
-import { ArchiveIcon, MoreIcon } from "../icons";
+import { ArchiveIcon, CardDetailsIcon } from "../icons";
 import { ChecklistProgress } from "../shared/ChecklistProgress";
 import { SelectChevron } from "../shared/SelectChevron";
 import { tc } from "../../theme/classNames";
@@ -64,7 +64,7 @@ export function CardDetailModal({
     <Modal
       open={open}
       onClose={onClose}
-      icon={MoreIcon}
+      icon={CardDetailsIcon}
       title={`${card.cardTypeId ? `${card.cardTypeId}-${card.number}` : `#${card.number}`} Card Details`}
       className="max-w-lg"
     >
@@ -131,41 +131,43 @@ export function CardDetailModal({
         </div>
 
         {/* Type selector */}
-        <div>
-          <label
-            htmlFor="card-detail-type"
-            className={`block text-xs font-medium ${tc.textMuted} mb-1`}
-          >
-            Type
-          </label>
-          <div className="relative">
-            <select
-              id="card-detail-type"
-              value={card.cardTypeId ?? ""}
-              onChange={(e) => {
-                const selectedId = e.target.value || null;
-                const selectedType = selectedId
-                  ? cardTypes.find((t) => t.id === selectedId)
-                  : undefined;
-                onUpdate({
-                  cardTypeId: selectedId,
-                  cardTypeLabel: selectedType?.label,
-                  cardTypeColor: selectedType?.color,
-                });
-              }}
-              className={tc.select}
-              data-testid="card-detail-type"
+        {cardTypes.length > 0 && (
+          <div>
+            <label
+              htmlFor="card-detail-type"
+              className={`block text-xs font-medium ${tc.textMuted} mb-1`}
             >
-              <option value="">None</option>
-              {cardTypes.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label} ({t.id})
-                </option>
-              ))}
-            </select>
-            <SelectChevron />
+              Type
+            </label>
+            <div className="relative">
+              <select
+                id="card-detail-type"
+                value={card.cardTypeId ?? ""}
+                onChange={(e) => {
+                  const selectedId = e.target.value || null;
+                  const selectedType = selectedId
+                    ? cardTypes.find((t) => t.id === selectedId)
+                    : undefined;
+                  onUpdate({
+                    cardTypeId: selectedId,
+                    cardTypeLabel: selectedType?.label,
+                    cardTypeColor: selectedType?.color,
+                  });
+                }}
+                className={tc.select}
+                data-testid="card-detail-type"
+              >
+                <option value="">None</option>
+                {cardTypes.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label} ({t.id})
+                  </option>
+                ))}
+              </select>
+              <SelectChevron />
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Due date */}
         <div>

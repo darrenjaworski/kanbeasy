@@ -7,6 +7,12 @@ import { test, expect, makeE2eCard } from "./fixtures";
 const colId = "col-1";
 test.use({
   seed: {
+    cardTypePreset: "development",
+    cardTypes: [
+      { id: "feat", label: "Feature", color: "#22c55e" },
+      { id: "fix", label: "Fix", color: "#ef4444" },
+      { id: "refactor", label: "Refactor", color: "#6366f1" },
+    ],
     board: {
       columns: [
         {

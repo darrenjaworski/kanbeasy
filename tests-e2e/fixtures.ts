@@ -32,8 +32,6 @@ export type SeedConfig = {
   cardTypePreset?: string;
   /** Default card type id for new cards. Stored raw. */
   defaultCardType?: string;
-  /** Keyboard shortcuts flag. JSON-encoded for `kvGetBool`. */
-  keyboardShortcutsEnabled?: boolean;
   /**
    * Escape hatch for any other storage key — values are written verbatim, so
    * the caller is responsible for encoding (raw string vs JSON).
@@ -75,14 +73,6 @@ function buildStorageEntries(seed: SeedConfig): [string, string][] {
     STORAGE_KEYS.NEXT_CARD_NUMBER,
     seed.nextCardNumber !== undefined ? String(seed.nextCardNumber) : undefined,
   );
-
-  // Booleans read via kvGetBool need the parsed value to be the string "true".
-  if (seed.keyboardShortcutsEnabled !== undefined) {
-    raw(
-      STORAGE_KEYS.KEYBOARD_SHORTCUTS_ENABLED,
-      JSON.stringify(String(seed.keyboardShortcutsEnabled)),
-    );
-  }
 
   if (seed.storage) {
     for (const [key, value] of Object.entries(seed.storage)) raw(key, value);

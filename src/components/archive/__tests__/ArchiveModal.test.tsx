@@ -10,7 +10,8 @@ import {
 import { seedBoard } from "../../../utils/db";
 
 async function openArchive(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByTestId("archive-button"));
+  await user.click(screen.getByRole("button", { name: "More" }));
+  await user.click(screen.getByRole("menuitem", { name: /archive/i }));
   return screen.findByRole("dialog", { name: /archive/i });
 }
 
@@ -19,14 +20,19 @@ describe("ArchiveModal", () => {
     resetCardNumber();
   });
 
-  it("disables archive button when archive is empty", () => {
+  it("hides Archive from the more menu when the archive is empty", async () => {
     seedBoard({
       columns: [makeColumn({ id: "c1", title: "Todo" })],
       archive: [],
     });
+    const user = userEvent.setup();
     renderApp();
 
-    expect(screen.getByTestId("archive-button")).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "More" }));
+
+    expect(
+      screen.queryByRole("menuitem", { name: /archive/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("displays archived cards in the table", async () => {

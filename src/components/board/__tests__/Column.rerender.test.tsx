@@ -46,7 +46,6 @@ vi.mock("../../../theme/useTheme", () => ({
     deleteColumnWarningEnabled: false,
     defaultCardTypeId: undefined,
     cardTypes: [],
-    holdToDragEnabled: false,
   }),
 }));
 

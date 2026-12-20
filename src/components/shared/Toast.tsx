@@ -1,5 +1,7 @@
+import { useContext, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { tc } from "../../theme/classNames";
+import { ThemeContext } from "../../theme/ThemeContext";
 import type { ToastOptions } from "./ToastContext";
 
 export type ActiveToast = ToastOptions & Readonly<{ id: number }>;
@@ -11,24 +13,55 @@ type ToastProps = Readonly<{
 }>;
 
 export function Toast({ toast, onDismiss, onPauseChange }: ToastProps) {
+  // Remember where focus was before it moved into the toast so it can be
+  // restored when the toast goes away (dismissed or timed out).
+  // The owl buddy also lives in the bottom-left corner (40px button at
+  // left-4); start the toast past it. Read the context directly so the toast
+  // still renders without a ThemeProvider (e.g. in isolated tests).
+  const owlVisible = useContext(ThemeContext)?.owlModeEnabled ?? false;
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const focusInsideRef = useRef(false);
+
+  useEffect(() => {
+    if (toast || !focusInsideRef.current) return;
+    const target = returnFocusRef.current;
+    focusInsideRef.current = false;
+    returnFocusRef.current = null;
+    if (target?.isConnected) target.focus();
+  }, [toast]);
+
   return createPortal(
     <div
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-4 left-4 z-[60] pointer-events-none"
+      className={`fixed bottom-4 ${owlVisible ? "left-18" : "left-4"} z-[60] pointer-events-none`}
       data-testid="toast-region"
+      data-focus-trap-allow=""
     >
       {toast && (
         <div
           className={`pointer-events-auto flex items-center gap-3 rounded-lg border ${tc.border} ${tc.glassOpaque} ${tc.text} px-3.5 py-2.5 text-sm shadow-lg`}
           onMouseEnter={() => onPauseChange(true)}
           onMouseLeave={() => onPauseChange(false)}
-          onFocus={() => onPauseChange(true)}
+          onFocus={(e) => {
+            const related = e.relatedTarget;
+            if (
+              related instanceof HTMLElement &&
+              !e.currentTarget.contains(related)
+            ) {
+              returnFocusRef.current = related;
+              focusInsideRef.current = true;
+            }
+            onPauseChange(true);
+          }}
           onBlur={(e) => {
-            const related =
-              e.relatedTarget instanceof Node ? e.relatedTarget : null;
-            if (!e.currentTarget.contains(related)) {
+            const related = e.relatedTarget;
+            if (
+              !(related instanceof Node) ||
+              !e.currentTarget.contains(related)
+            ) {
+              focusInsideRef.current = false;
               onPauseChange(false);
             }
           }}
