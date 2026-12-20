@@ -5,6 +5,7 @@ import { layout, tc } from "../theme/classNames";
 import { useIsMobile } from "../hooks";
 
 import { CardTypeBadge } from "./shared/CardTypeBadge";
+import { ViewEmptyState } from "./shared/ViewEmptyState";
 import { CardDetailModal } from "./board/CardDetailModal";
 import { formatDate } from "../utils/formatDate";
 import { findCardWithColumn } from "../board/dragUtils";
@@ -254,7 +255,7 @@ export function ListView() {
     moveCard,
     archiveCard,
   } = useBoard();
-  const { cardTypes, cardDensity } = useTheme();
+  const { cardTypes, cardDensity, setViewMode } = useTheme();
 
   const [detailCardId, setDetailCardId] = useState<string | null>(null);
   const [sort, setSort] = useState<SortState | null>(null);
@@ -307,9 +308,10 @@ export function ListView() {
   return (
     <main className={`${layout.page} py-4 sm:py-6`}>
       {rows.length === 0 ? (
-        <p className={`text-center py-12 ${tc.textMuted}`}>
-          No cards yet. Switch to the board view to add some.
-        </p>
+        <ViewEmptyState
+          message="No cards yet. Add some on the board."
+          onGoToBoard={() => setViewMode("board")}
+        />
       ) : (
         <>
           {isMobile && (

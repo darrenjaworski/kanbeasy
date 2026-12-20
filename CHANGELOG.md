@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New and pasted cards are added at the bottom of their column, and the add row sits below the cards. The label stays "+ Add card"; Paste is a small secondary button beside it, with a tooltip showing the copied card title.
 - Card and column actions are visible instead of hover-only. Each card has a drag grip and a "⋯" menu (Open details, Copy card, Archive card). Each column has a grip, title, card count and a "⋯" menu (Rename column, Remove column). The count badge sits inline and no longer slides when controls appear. Touch targets for the menus are at least 44px.
 - On desktop, clicking a card outside its title opens its details. The title still edits in place, and a drag doesn't open details. The card type badge is a button, so keyboard users can open details with Enter.
+- List and Calendar views are always available, so the toggles are never disabled. Their empty states say what to do and offer a "Go to board" button. The command palette no longer hides the List, Calendar and Analytics commands when there are no cards or due dates.
 
 ### Fixed
 
@@ -74,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Card-order and copy-paste tests now count cards by their editors and check the bottom placement; `setup.ts` stubs jsdom's `scrollIntoView`.
 - Added `ActionMenu` unit tests (open, arrow keys, Escape, Tab, selection) and e2e helpers `openCardMenu` and `openColumnMenu`. New e2e checks: the menu trigger is 44px on a phone, Rename focuses the title, and the column grip shows its tooltip.
 - Card click tests cover the body, checklist bar and title, a drag that ends over a card, the badge by mouse and keyboard, and mobile opening once.
+- Updated view, palette and empty-state tests for the new behaviour, including Go to board switching back to the board.
 
 ### Changed
 

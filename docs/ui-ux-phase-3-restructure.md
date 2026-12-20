@@ -209,15 +209,15 @@ _Columns_
 
 **Steps:**
 
-- [ ] Delete `getDisabledReason` and every `disabled`/`Tooltip` wrapper that depends on it in `ViewToggle.tsx` (desktop and mobile).
-- [ ] `ListView` empty state (already "No cards yet. Switch to the board view to add some."): add a "Go to board" button that calls `setViewMode("board")`.
-- [ ] `CalendarView` empty state ("No cards with due dates…"): rephrase to "No cards have due dates yet. Open a card and set a due date to see it here." and add a "Go to board" button.
-- [ ] `CommandPalette`: remove the `!hasCards`/`!hasDueDates` conditions from `view-list`/`view-calendar` (keep "is the current view" as the only disabled condition). `open-analytics` is no longer disabled either (Analytics has an empty state from Task 2.2).
+- [x] Delete `getDisabledReason` and every `disabled`/`Tooltip` wrapper that depends on it in `ViewToggle.tsx` (desktop and mobile).
+- [x] `ListView` empty state (already "No cards yet. Switch to the board view to add some."): add a "Go to board" button that calls `setViewMode("board")`.
+- [x] `CalendarView` empty state ("No cards with due dates…"): rephrase to "No cards have due dates yet. Open a card and set a due date to see it here." and add a "Go to board" button.
+- [x] `CommandPalette`: remove the `!hasCards`/`!hasDueDates` conditions from `view-list`/`view-calendar` (keep "is the current view" as the only disabled condition). `open-analytics` is no longer disabled either (Analytics has an empty state from Task 2.2).
 
 **Tests:**
 
-- [ ] Update `src/components/__tests__/ViewToggle.test.tsx`, `src/__tests__/view-toggle-integration.test.tsx`, `CalendarView.test.tsx`, `ListView.test.tsx` and `CommandPalette.test.tsx`.
-- [ ] Update `tests-e2e/disabled-controls.spec.ts`: the view toggles are enabled on an empty board and show empty states. Rename the spec to `empty-states.spec.ts` if almost nothing "disabled" remains.
+- [x] Update `src/components/__tests__/ViewToggle.test.tsx`, `src/__tests__/view-toggle-integration.test.tsx`, `CalendarView.test.tsx`, `ListView.test.tsx` and `CommandPalette.test.tsx`.
+- [x] Update `tests-e2e/disabled-controls.spec.ts`: the view toggles are enabled on an empty board and show empty states. Rename the spec to `empty-states.spec.ts` if almost nothing "disabled" remains.
 
 **Acceptance criteria:** No view toggle is ever disabled, and every empty view says what to do and offers a way back.
 

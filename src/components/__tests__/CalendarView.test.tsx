@@ -32,7 +32,20 @@ describe("CalendarView", () => {
       }),
     ]);
     renderApp();
-    expect(screen.getByText(/no cards with due dates/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/no cards have due dates yet/i),
+    ).toBeInTheDocument();
+  });
+
+  it("offers a way back to the board from the empty state", async () => {
+    const user = userEvent.setup();
+    seedBoard([makeColumn({ id: "col-1", cards: [makeCard({ id: "c1" })] })]);
+    renderApp();
+    await user.click(screen.getByRole("radio", { name: /calendar view/i }));
+
+    await user.click(screen.getByRole("button", { name: "Go to board" }));
+
+    expect(screen.getByRole("radio", { name: /board view/i })).toBeChecked();
   });
 
   it("renders calendar grid when cards have due dates", () => {

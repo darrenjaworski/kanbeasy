@@ -130,24 +130,17 @@ describe("ViewToggle", () => {
     expect(kvGet(STORAGE_KEYS.VIEW_MODE, "")).toBe("calendar");
   });
 
-  it("disables list and calendar views when there are no cards", () => {
+  it("never disables list or calendar, even with no cards", () => {
     seedBoard([makeColumn({ id: "c1", title: "Empty", cards: [] })]);
     renderApp();
-    expect(screen.getByRole("radio", { name: /list view/i })).toBeDisabled();
-    expect(
-      screen.getByRole("radio", { name: /calendar view/i }),
-    ).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /list view/i })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: /calendar view/i })).toBeEnabled();
   });
 
-  it("disables calendar view when cards exist but none have due dates", () => {
+  it("never disables calendar, even when no card has a due date", () => {
     seedBoard([makeColumnWithCard()]);
     renderApp();
-    expect(
-      screen.getByRole("radio", { name: /list view/i }),
-    ).not.toBeDisabled();
-    expect(
-      screen.getByRole("radio", { name: /calendar view/i }),
-    ).toBeDisabled();
+    expect(screen.getByRole("radio", { name: /calendar view/i })).toBeEnabled();
   });
 
   it("enables calendar view when at least one card has a due date", () => {

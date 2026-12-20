@@ -37,7 +37,6 @@ export function CommandPalette({ open, onClose, onOpenModal }: Props) {
   }
 
   const hasCards = columns.some((c) => c.cards.length > 0);
-  const hasDueDates = columns.some((c) => c.cards.some((card) => card.dueDate));
 
   const actions = useMemo<Action[]>(
     () => [
@@ -56,14 +55,14 @@ export function CommandPalette({ open, onClose, onOpenModal }: Props) {
       {
         id: "view-list",
         label: "Switch to list view",
-        disabled: viewMode === "list" || !hasCards,
+        disabled: viewMode === "list",
       },
       {
         id: "view-calendar",
         label: "Switch to calendar view",
-        disabled: viewMode === "calendar" || !hasDueDates,
+        disabled: viewMode === "calendar",
       },
-      { id: "open-analytics", label: "Open analytics", disabled: !hasCards },
+      { id: "open-analytics", label: "Open analytics" },
       {
         id: "open-archive",
         label: "Open archive",
@@ -71,7 +70,7 @@ export function CommandPalette({ open, onClose, onOpenModal }: Props) {
       },
       { id: "open-settings", label: "Open settings" },
     ],
-    [columns.length, archive.length, hasCards, hasDueDates, viewMode],
+    [columns.length, archive.length, hasCards, viewMode],
   );
 
   const filtered = useMemo(() => {

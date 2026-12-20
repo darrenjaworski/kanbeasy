@@ -14,7 +14,10 @@ test("command palette closes when backdrop is clicked", async ({ page }) => {
   await page.keyboard.press(`${modifier}+k`);
   await expect(page.getByTestId("command-palette")).toBeVisible();
 
-  await page.getByTestId("command-palette-backdrop").click();
+  // Click near the corner: the palette now lists every command, so it covers the centre
+  await page
+    .getByTestId("command-palette-backdrop")
+    .click({ position: { x: 8, y: 8 } });
   await expect(page.getByTestId("command-palette")).not.toBeVisible();
 });
 
