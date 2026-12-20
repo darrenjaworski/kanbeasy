@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated dependencies to the latest semver-compatible versions (Vite 8.4, ESLint 10.17, Playwright 1.66, Vitest 5.1.2, jsdom 31.3, and others); `npm audit` now reports 0 vulnerabilities.
 - Added a UI/UX design review (`docs/ui-ux-design-review.md`) that consolidates three review passes into an overall assessment, scorecard and phased roadmap, with supporting screenshots in `docs/ui-ux-review-screenshots/`.
 - Added agent-ready implementation plans for the four UI/UX phases (`docs/ui-ux-phase-1-trust-fixes.md` through `docs/ui-ux-phase-4-polish.md`) and a shared `docs/ui-ux-implementation-guide.md` with conventions and the decision record; linked them from the design review.
+- Added Task 2.7 to the Phase 2 plan (`docs/ui-ux-phase-2-subtract.md`): let keyboard users reach a toast's Undo and Dismiss while a modal's focus trap is active, a limitation found while reviewing the Phase 1 undo toasts.
 
 ## [1.53.8] - 2026-11-14
 
