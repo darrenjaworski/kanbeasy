@@ -16,26 +16,20 @@ export function ToastProvider({
   const nextIdRef = useRef(1);
   const remainingRef = useRef(AUTO_DISMISS_MS);
   const startedAtRef = useRef(0);
+  // The current toast, kept in sync from the event handlers below (never during
+  // render) so `dismiss(id)` can check identity before React commits.
   const toastRef = useRef<ActiveToast | null>(null);
-  const previousRef = useRef<ActiveToast | null>(null);
 
-  // Keep refs in sync after commit so callbacks (called from event handlers)
-  // always read the current toast without mutating refs during render.
-  useEffect(() => {
-    if (!toast) return;
-    const previous = previousRef.current;
-    previousRef.current = toast;
-    toastRef.current = toast;
-    if (previous && previous.id !== toast.id) previous.onDismiss?.();
-  }, [toast]);
-
-  const dismiss = useCallback(() => {
+  const dismiss = useCallback((id?: number) => {
     const current = toastRef.current;
+    if (!current) return;
+    // A scoped dismiss only closes the toast it was issued for, so a stale
+    // caller can never close a newer, unrelated toast.
+    if (id !== undefined && current.id !== id) return;
     toastRef.current = null;
-    previousRef.current = null;
     setToast(null);
     setPaused(false);
-    current?.onDismiss?.();
+    current.onDismiss?.();
   }, []);
 
   const show = useCallback((options: ToastOptions) => {
@@ -43,16 +37,20 @@ export function ToastProvider({
       ...options,
       id: nextIdRef.current++,
     };
+    const previous = toastRef.current;
+    toastRef.current = next;
     remainingRef.current = AUTO_DISMISS_MS;
     setPaused(false);
     setToast(next);
+    previous?.onDismiss?.();
+    return next.id;
   }, []);
 
   useEffect(() => {
     if (!toast || paused) return;
     startedAtRef.current = Date.now();
     const timer = window.setTimeout(() => {
-      dismiss();
+      dismiss(toast.id);
     }, remainingRef.current);
 
     return () => {
@@ -70,7 +68,13 @@ export function ToastProvider({
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <Toast toast={toast} onDismiss={dismiss} onPauseChange={setPaused} />
+      <Toast
+        toast={toast}
+        onDismiss={() => {
+          if (toast) dismiss(toast.id);
+        }}
+        onPauseChange={setPaused}
+      />
     </ToastContext.Provider>
   );
 }

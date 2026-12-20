@@ -8,11 +8,33 @@ type ActiveUndoToast = {
   pending: boolean;
   columns: Column[];
   archive: ArchivedCard[];
+  /** Dismisses only the toast this undo entry showed. */
   dismiss: () => void;
 };
 
 let nextUndoToastId = 1;
 let activeUndoToast: ActiveUndoToast | null = null;
+
+/**
+ * Called after every board commit. The first commit after `showUndo` is the
+ * announced action itself: record its resulting state. Any later change means
+ * Undo would revert something else, so dismiss the toast.
+ */
+function syncActiveUndoToast(columns: Column[], archive: ArchivedCard[]) {
+  if (!activeUndoToast) return;
+  if (activeUndoToast.pending) {
+    activeUndoToast = { ...activeUndoToast, pending: false, columns, archive };
+    return;
+  }
+  if (
+    activeUndoToast.columns !== columns ||
+    activeUndoToast.archive !== archive
+  ) {
+    const toDismiss = activeUndoToast.dismiss;
+    activeUndoToast = null;
+    toDismiss();
+  }
+}
 
 /**
  * Keeps the active undo toast synchronized with board state so that any
@@ -25,24 +47,7 @@ export function useUndoToastGuard(): void {
   const { columns, archive } = useBoard();
 
   useEffect(() => {
-    if (!activeUndoToast) return;
-    if (activeUndoToast.pending) {
-      activeUndoToast = {
-        ...activeUndoToast,
-        pending: false,
-        columns,
-        archive,
-      };
-      return;
-    }
-    if (
-      activeUndoToast.columns !== columns ||
-      activeUndoToast.archive !== archive
-    ) {
-      const toDismiss = activeUndoToast.dismiss;
-      activeUndoToast = null;
-      toDismiss();
-    }
+    syncActiveUndoToast(columns, archive);
   }, [columns, archive]);
 }
 
@@ -52,38 +57,24 @@ export function useUndoToast() {
   const [seq, setSeq] = useState(0);
 
   useEffect(() => {
-    if (!activeUndoToast) return;
-    if (activeUndoToast.pending) {
-      activeUndoToast = {
-        ...activeUndoToast,
-        pending: false,
-        columns,
-        archive,
-      };
-      return;
-    }
-    if (
-      activeUndoToast.columns !== columns ||
-      activeUndoToast.archive !== archive
-    ) {
-      const toDismiss = activeUndoToast.dismiss;
-      activeUndoToast = null;
-      toDismiss();
-    }
+    syncActiveUndoToast(columns, archive);
   }, [columns, archive, seq]);
 
   const showUndo = useCallback(
     (message: string) => {
       const id = nextUndoToastId++;
+      let toastId: number | null = null;
       activeUndoToast = {
         id,
         pending: true,
         columns,
         archive,
-        dismiss,
+        dismiss: () => {
+          if (toastId !== null) dismiss(toastId);
+        },
       };
       setSeq((s) => s + 1);
-      show({
+      toastId = show({
         message,
         action: {
           label: "Undo",
@@ -105,4 +96,9 @@ export function useUndoToast() {
   );
 
   return { showUndo };
+}
+
+/** Test-only: clears module state so undo toasts don't leak between tests. */
+export function resetUndoToastStateForTests(): void {
+  activeUndoToast = null;
 }

@@ -19,6 +19,23 @@ function ToastTrigger({
   );
 }
 
+/** Shows "Old toast", then "New toast", then dismisses by the old toast's id. */
+function StaleDismissTrigger() {
+  const { show, dismiss } = useToast();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const oldId = show({ message: "Old toast" });
+        show({ message: "New toast" });
+        dismiss(oldId);
+      }}
+    >
+      Run stale dismiss
+    </button>
+  );
+}
+
 describe("Toast", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -113,5 +130,17 @@ describe("Toast", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show Second toast" }));
     expect(screen.queryByText("First toast")).not.toBeInTheDocument();
     expect(screen.getByText("Second toast")).toBeInTheDocument();
+  });
+
+  it("ignores a dismiss scoped to a toast that was already replaced", () => {
+    render(
+      <ToastProvider>
+        <StaleDismissTrigger />
+      </ToastProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Run stale dismiss" }));
+    expect(screen.queryByText("Old toast")).not.toBeInTheDocument();
+    expect(screen.getByText("New toast")).toBeInTheDocument();
   });
 });

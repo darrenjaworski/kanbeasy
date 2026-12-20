@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI: React Doctor now runs the pinned 0.9.23 CLI directly instead of the community action — the action expects a schemaVersion 1 report while 0.9.x emits 3, so it always failed its report check before gating. The check now fails only on error-level findings in changed files.
 - Removed an unused `undoBtn` from the e2e "undo deleting a card" test, which failed lint.
 - Undoing "Clear board" (or "Clear all") no longer leaves the card counter at 1, which made new cards reuse existing numbers. The counter now always stays above every card number on the board and in the archive.
+- An undo toast that goes stale (because the board changed again) now closes only itself, instead of whatever toast is showing; previously it could instantly hide a newer toast such as "Board imported". Toasts now return an id from `show()`, and `dismiss(id)` is scoped to that toast.
 
 ### Changed
 

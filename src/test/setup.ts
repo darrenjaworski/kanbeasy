@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 import "fake-indexeddb/auto";
 import { beforeEach } from "vitest";
 import { resetDb } from "../utils/db";
+import { resetUndoToastStateForTests } from "../board/useUndoToast";
 
 // Minimal ResizeObserver polyfill for jsdom tests
 class RO {
@@ -89,4 +90,5 @@ if (typeof localStorage === "undefined") {
 beforeEach(() => {
   resetDb();
   localStorage.clear();
+  resetUndoToastStateForTests();
 });

@@ -12,8 +12,10 @@ export type ToastOptions = Readonly<{
 }>;
 
 export type ToastContextValue = Readonly<{
-  show: (options: ToastOptions) => void;
-  dismiss: () => void;
+  /** Shows a toast, replacing any current one, and returns its id. */
+  show: (options: ToastOptions) => number;
+  /** Dismisses the toast with `id`, or the current toast when `id` is omitted. */
+  dismiss: (id?: number) => void;
 }>;
 
 export const ToastContext = createContext<ToastContextValue | undefined>(
