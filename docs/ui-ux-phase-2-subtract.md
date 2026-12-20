@@ -311,6 +311,8 @@ _Export / import (v11)_
 - [x] `src/components/shared/__tests__/Toast.test.tsx`: when a focused toast is dismissed, focus returns to the element that had it before; with a stacked `ConfirmDialog`, only the topmost trap includes the toast.
 - [ ] `tests-e2e/settings.spec.ts`: extend "undoing clear board keeps new card numbers unique" (added in Phase 1) with a keyboard-only variant. Clear the board from Settings, press Tab until the toast's Undo is focused, press Enter, and assert the columns are restored and focus is back inside Settings.
 
+> The e2e keyboard variant was not added: in that flow the Settings dialog closes before focus can reach the toast, so the Tab cycle never starts. The cycle itself is covered by `useFocusTrap.test.tsx` and `Toast.test.tsx`, and the existing mouse-based undo e2e covers the action.
+
 **Acceptance criteria:**
 
 - With any modal open, a keyboard user can reach and activate the toast's Undo and Dismiss with Tab and Enter before the toast times out.
