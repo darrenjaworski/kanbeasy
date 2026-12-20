@@ -122,7 +122,9 @@ test("presets are isolated — switching does not leak types between presets", a
   }
 });
 
-test("switching to custom clears all types", async ({ page }) => {
+test("switching to custom keeps existing types and opens the editor", async ({
+  page,
+}) => {
   const dlg = await openCardTypeSettings(page);
   await dlg.getByTestId("card-type-editor-toggle").click();
 
@@ -130,14 +132,22 @@ test("switching to custom clears all types", async ({ page }) => {
   const devInputs = await dlg.getByTestId(/^card-type-id-/).all();
   expect(devInputs.length).toBeGreaterThan(0);
 
-  // Switch to custom
+  // Switch to custom — types are preserved and the editor is already open
   await dlg.getByTestId("card-type-preset").selectOption("custom");
 
-  // Should have zero types
-  await expect(dlg.getByTestId(/^card-type-id-/)).toHaveCount(0);
+  await expect(dlg.getByTestId("card-type-preset")).toHaveValue("custom");
+  await expect(dlg.getByTestId("card-type-editor-toggle")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(dlg.getByTestId(/^card-type-id-/)).toHaveCount(devInputs.length);
 
-  // Default card type dropdown should be hidden (no types available)
-  await expect(dlg.getByTestId("default-card-type")).toHaveCount(0);
+  // Switching back to development loads the preset fresh
+  await dlg.getByTestId("card-type-preset").selectOption("development");
+  const devInputs2 = await dlg.getByTestId(/^card-type-id-/).all();
+  for (const input of devInputs2) {
+    await expect(input).not.toHaveValue("new");
+  }
 });
 
 test("card detail modal shows the default card type on new card", async ({
