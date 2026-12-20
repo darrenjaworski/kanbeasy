@@ -141,7 +141,9 @@ test("clear board asks for confirmation before emptying the board", async ({
   const columnsBefore = await page.locator('[data-testid^="column-"]').count();
   await confirmDlg.getByRole("button", { name: /cancel/i }).click();
   await expect(confirmDlg).not.toBeVisible();
-  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(columnsBefore);
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(
+    columnsBefore,
+  );
 
   // Confirm empties the board
   await dlg.getByRole("button", { name: /clear board data/i }).click();

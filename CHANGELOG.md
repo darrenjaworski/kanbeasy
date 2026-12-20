@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Starter card due dates and export file names now use local calendar dates (`toLocalDateString`) instead of UTC slices, so they don't land a day off in negative-offset timezones.
 - Settings → Data clear actions ("Clear board data", "Clear settings", and "Clear all data") now require confirmation via a dialog before wiping data.
 - Pressing Escape while editing a card's title or description now reverts the edit without closing the card detail modal; stacked modals now close only the topmost modal on Escape, and open modals trap keyboard focus and restore it on close.
+- CI: pinned React Doctor to `0.9.23` — the `latest` release exited 0 without writing its JSON report on `ubuntu-latest`, so the check failed before scanning. 0.9.23 matches the devDependency and produces a clean report.
+- Removed an unused `undoBtn` from the e2e "undo deleting a card" test, which failed lint.
 
 ### Changed
 

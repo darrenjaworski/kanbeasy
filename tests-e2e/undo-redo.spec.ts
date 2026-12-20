@@ -61,8 +61,6 @@ test("can undo adding a card", async ({ page }) => {
 });
 
 test("can undo deleting a card", async ({ page }) => {
-  const undoBtn = page.getByRole("button", { name: "Undo" });
-
   // Add a column and a card
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
