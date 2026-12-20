@@ -231,4 +231,26 @@ describe("undo/redo through BoardProvider", () => {
     act(() => result.current.undo());
     expect(result.current.columns).toHaveLength(0); // undid addColumn
   });
+
+  it("keeps new card numbers unique after undoing a board clear", () => {
+    const { result } = renderHook(() => useBoard(), { wrapper });
+    const before = result.current.columns.flatMap((c) =>
+      c.cards.map((card) => card.number),
+    );
+    expect(before.length).toBeGreaterThan(0);
+
+    // Same calls Settings → Data → Clear board makes
+    act(() => {
+      result.current.resetBoard();
+      result.current.setNextCardNumber(1);
+    });
+    act(() => result.current.undo());
+    act(() => result.current.addCard(result.current.columns[0].id, "New"));
+
+    const numbers = result.current.columns.flatMap((c) =>
+      c.cards.map((card) => card.number),
+    );
+    expect(new Set(numbers).size).toBe(numbers.length);
+    expect(Math.max(...numbers)).toBe(Math.max(...before) + 1);
+  });
 });

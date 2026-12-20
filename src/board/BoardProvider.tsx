@@ -181,8 +181,9 @@ function loadState(): LoadResult {
 export function BoardProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // Load once via the useState lazy initializer (runs before first render,
-  // read-only, so it is safe under StrictMode's double invocation).
+  // Load once via the useState lazy initializer. On first run loadState also
+  // saves the starter board; that is idempotent (a second StrictMode call reads
+  // back what the first saved), so double invocation in dev is safe.
   const [initialLoad] = useState(loadState);
 
   const { state, setState, replaceState, undo, redo, canUndo, canRedo } =
@@ -196,6 +197,18 @@ export function BoardProvider({
     nextCardNumberRef.current = n;
     kvSet(STORAGE_KEYS.NEXT_CARD_NUMBER, n);
   }, []);
+
+  // The counter lives outside undo history, so undoing a clear (or any state
+  // replacement) can bring back cards numbered at or above it. Keep it ahead of
+  // every number on the board or in the archive so new cards never reuse one.
+  useEffect(() => {
+    let max = 0;
+    for (const col of state.columns) {
+      for (const card of col.cards) max = Math.max(max, card.number);
+    }
+    for (const card of state.archive) max = Math.max(max, card.number);
+    if (nextCardNumberRef.current <= max) saveCounter(max + 1);
+  }, [state, saveCounter]);
 
   const initialStateRef = useRef(state);
   const externalStateRef = useRef<BoardState | null>(null);
