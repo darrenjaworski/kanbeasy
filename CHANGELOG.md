@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The header and every view (board, List, Calendar) now share one page container: the same left and right edges at desktop widths, with no max-width. Switching views no longer makes the content jump.
 - Board exports are now version 11 and no longer include the removed Compact header setting. Exports v1–v10 still import; a `compactHeader` value in a v8–v10 file is ignored.
 - Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
 
@@ -55,6 +56,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On desktop, the board fills the window under the header and scrolls inside itself, so its horizontal scrollbar sits at the bottom of the window instead of under the tallest column. List, Calendar and mobile keep normal page scrolling.
 
 ### Tests
+
+- Added `layout` tokens in `src/theme/classNames.ts`, and an e2e spec (`layout.spec.ts`) that checks the edges in every view.
 
 - Added an e2e test that clears the board, undoes from the toast and checks that a new card doesn't reuse a restored card's number.
 - E2E specs open Analytics and Archive through the More menu, and visual baselines are refreshed for the Phase 2 header, List view, Settings and welcome changes.

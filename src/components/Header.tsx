@@ -14,7 +14,7 @@ import { SearchInput } from "./SearchInput";
 import { ViewToggle } from "./ViewToggle";
 import { HeaderMenu } from "./HeaderMenu";
 import { useBoard } from "../board/useBoard";
-import { tc } from "../theme/classNames";
+import { layout, tc } from "../theme/classNames";
 
 export type ActiveModal = "settings" | "analytics" | "archive" | null;
 
@@ -46,7 +46,7 @@ export function Header({
         <header
           className={`border-b ${tc.borderSubtle} bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/60`}
         >
-          <div className="mx-auto max-w-6xl px-4 py-3 flex items-center gap-3">
+          <div className={`${layout.page} py-3 flex items-center gap-3`}>
             <h1
               className="text-lg font-semibold tracking-tight shrink-0"
               aria-level={1}

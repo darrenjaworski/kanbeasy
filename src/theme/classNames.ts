@@ -75,3 +75,9 @@ export const tc = {
   input,
   tooltip,
 } as const;
+
+/** Shared page layout. Every view and the header use the same edges. */
+export const layout = {
+  /** Horizontal page padding, full width (no max-width), so edges line up across views. */
+  page: "w-full px-4 sm:px-6",
+} as const;

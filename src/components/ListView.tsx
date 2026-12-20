@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
-import { tc } from "../theme/classNames";
+import { layout, tc } from "../theme/classNames";
 import { useIsMobile } from "../hooks";
 
 import { CardTypeBadge } from "./shared/CardTypeBadge";
@@ -305,7 +305,7 @@ export function ListView() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
+    <main className={`${layout.page} py-4 sm:py-6`}>
       {rows.length === 0 ? (
         <p className={`text-center py-12 ${tc.textMuted}`}>
           No cards yet. Switch to the board view to add some.

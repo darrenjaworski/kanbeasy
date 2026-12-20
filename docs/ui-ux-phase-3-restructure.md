@@ -39,7 +39,7 @@
 
 **Steps:**
 
-- [ ] In `classNames.ts`, export a layout token alongside `tc`:
+- [x] In `classNames.ts`, export a layout token alongside `tc`:
 
   ```ts
   export const layout = {
@@ -48,13 +48,13 @@
   } as const;
   ```
 
-- [ ] `Header.tsx`: replace `mx-auto max-w-6xl px-4` on the header row with `layout.page`, keeping `py-3`.
-- [ ] `Board.tsx` `<main>`: replace `mx-auto ${isMobile ? "p-4" : "p-6"}` with `${layout.page} py-4 sm:py-6`.
-- [ ] `ListView.tsx` and `CalendarView.tsx` `<main>`: use the same classes. Remove any centering wrapper that narrows the table (`mx-auto max-w-*`).
+- [x] `Header.tsx`: replace `mx-auto max-w-6xl px-4` on the header row with `layout.page`, keeping `py-3`.
+- [x] `Board.tsx` `<main>`: replace `mx-auto ${isMobile ? "p-4" : "p-6"}` with `${layout.page} py-4 sm:py-6`.
+- [x] `ListView.tsx` and `CalendarView.tsx` `<main>`: use the same classes. Remove any centering wrapper that narrows the table (`mx-auto max-w-*`).
 
 **Tests:**
 
-- [ ] New e2e `tests-e2e/layout.spec.ts`: at 1280×800 and 1440×900, for board, list and calendar views, `header-title`'s `boundingBox().x` is within 1px of the first content element's x (`column-0` for the board, the table for the list, the calendar grid for the calendar).
+- [x] New e2e `tests-e2e/layout.spec.ts`: at 1280×800 and 1440×900, for board, list and calendar views, `header-title`'s `boundingBox().x` is within 1px of the first content element's x (`column-0` for the board, the table for the list, the calendar grid for the calendar).
 
 **Acceptance criteria:** Header and content share one left edge in every view and at every desktop width.
 

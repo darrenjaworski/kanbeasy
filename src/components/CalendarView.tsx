@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
-import { tc } from "../theme/classNames";
+import { layout, tc } from "../theme/classNames";
 import { useIsMobile } from "../hooks";
 import { CardTypeBadge } from "./shared/CardTypeBadge";
 import { CardDetailModal } from "./board/CardDetailModal";
@@ -385,14 +385,17 @@ export function CalendarView() {
   };
 
   return (
-    <main className="p-6">
+    <main className={`${layout.page} py-4 sm:py-6`}>
       {totalDue === 0 ? (
         <p className={`text-center py-12 ${tc.textMuted}`}>
           No cards with due dates. Set due dates in the card detail modal to see
           them here.
         </p>
       ) : (
-        <div className={`rounded-lg border ${tc.border} bg-surface p-3`}>
+        <div
+          className={`rounded-lg border ${tc.border} bg-surface p-3`}
+          data-testid="calendar-panel"
+        >
           <CalendarHeader
             monthLabel={monthLabel}
             onPrev={prevMonth}

@@ -1,3 +1,4 @@
+import { layout } from "../../theme/classNames";
 import { useCallback, useEffect, useState } from "react";
 import { BoardColumnTabs } from "./BoardColumnTabs";
 import { CardDetailModal } from "./CardDetailModal";
@@ -56,9 +57,7 @@ export function Board() {
         />
       )}
       <main
-        className={
-          isMobile ? "mx-auto p-4" : "flex min-h-0 w-full flex-1 flex-col p-6"
-        }
+        className={`${layout.page} py-4 sm:py-6 ${isMobile ? "" : "flex min-h-0 flex-1 flex-col"}`}
       >
         {columns.length === 0 ? (
           <AddColumn handleOnClick={() => addColumn("New Column")} />
