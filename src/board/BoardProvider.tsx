@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoardContext } from "./BoardContext";
 import type { BoardContextValue, BoardState } from "./types";
 import {
@@ -181,18 +181,16 @@ function loadState(): LoadResult {
 export function BoardProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // Use lazy init to call loadState once and split state + counter
-  const loadResult = useRef<LoadResult | null>(null);
-  if (loadResult.current === null) {
-    loadResult.current = loadState();
-  }
+  // Load once via the useState lazy initializer (runs before first render,
+  // read-only, so it is safe under StrictMode's double invocation).
+  const [initialLoad] = useState(loadState);
 
   const { state, setState, replaceState, undo, redo, canUndo, canRedo } =
-    useUndoableState<BoardState>(() => loadResult.current!.state, {
+    useUndoableState<BoardState>(() => initialLoad.state, {
       maxHistory: MAX_UNDO_HISTORY,
     });
 
-  const nextCardNumberRef = useRef(loadResult.current.nextCardNumber);
+  const nextCardNumberRef = useRef(initialLoad.nextCardNumber);
 
   const saveCounter = useCallback((n: number) => {
     nextCardNumberRef.current = n;

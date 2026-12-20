@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Card, CardUpdates } from "../../board/types";
 import { useTheme } from "../../theme/useTheme";
 import { useColumnResize } from "./useColumnResize";
@@ -67,8 +67,12 @@ export function Column({
   // on `cards` — that would change identity on every add/remove and re-render
   // the whole list. The handlers below stay referentially stable so the
   // memoized cards skip re-rendering when only the Column re-renders.
+  // Sync in an effect, never during render: React may render without committing,
+  // and the ref must not observe a value the committed render didn't have.
   const cardsRef = useRef(cards);
-  cardsRef.current = cards;
+  useEffect(() => {
+    cardsRef.current = cards;
+  }, [cards]);
 
   const handleCopy = useCallback(
     (cardId: string) => {
