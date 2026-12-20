@@ -3,6 +3,7 @@ import type { Card } from "../../board/types";
 import { Column } from "./Column";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { asDOMAttributes } from "../../utils/dnd";
 
 export function SortableColumnItem({
   id,
@@ -23,10 +24,15 @@ export function SortableColumnItem({
   columnCount?: number;
   onOpenDetail?: (cardId: string) => void;
 }>) {
-  const { setNodeRef, transform, transition, isDragging } = useSortable({
-    id,
-    data: { type: "column" },
-  });
+  const {
+    attributes,
+    listeners,
+    setActivatorNodeRef,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id, data: { type: "column" } });
 
   const combinedStyle: CSSProperties = useMemo(
     () => ({
@@ -49,6 +55,11 @@ export function SortableColumnItem({
         columnCount={columnCount}
         onOpenDetail={onOpenDetail}
         isDragging={isDragging}
+        dragHandleRef={setActivatorNodeRef}
+        dragHandleProps={asDOMAttributes<HTMLButtonElement>(
+          attributes,
+          listeners,
+        )}
       />
     </div>
   );

@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clarified in the React Doctor workflow that its CLI version is pinned by hand and must be kept in step with the `react-doctor` devDependency.
 - Modal titles now get a unique `aria-labelledby` id from `useId()` instead of one derived from the title text, which collided when two modals shared a title and produced ids like `clear-all-data?-title`.
 - Toasts now render above modals. Previously the "Board cleared" and "Board imported" toasts appeared behind the Settings backdrop, where their Undo button couldn't be clicked.
+- Columns can be reordered by dragging their handle again. Removing hold-to-drag had also removed the drag listeners, so column drag silently stopped working.
 
 ### Tests
 

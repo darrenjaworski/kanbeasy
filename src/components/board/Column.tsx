@@ -27,6 +27,8 @@ type Props = Readonly<{
   onOpenDetail?: (cardId: string) => void;
   /** Mobile: expand to full available width instead of fixed w-80 */
   fullWidth?: boolean;
+  dragHandleRef?: (el: HTMLButtonElement | null) => void;
+  dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
 }>;
 
 export function Column({
@@ -40,6 +42,8 @@ export function Column({
   columnCount,
   onOpenDetail,
   fullWidth = false,
+  dragHandleRef,
+  dragHandleProps,
 }: Props) {
   const { width, onResizeMouseDown, stepWidth } = useColumnResize();
   const { addCard, removeColumn, archiveCard, updateCard } = useBoard();
@@ -129,7 +133,9 @@ export function Column({
           >
             <button
               type="button"
+              ref={dragHandleRef}
               aria-label={`Drag column ${title || "column"}`}
+              {...dragHandleProps}
               className={`${tc.iconButton} h-8 w-8 rounded-l-full hover:cursor-grab active:cursor-grabbing`}
               data-testid={`drag-column-button-${index}`}
             >
