@@ -291,6 +291,9 @@ describe("DataSection — clear confirmations", () => {
     expect(
       screen.getByRole("dialog", { name: "Clear all data?" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Settings can't be restored\./),
+    ).toBeInTheDocument();
     expect(screen.getByDisplayValue("Keep me")).toBeInTheDocument();
     expect(kvGet(STORAGE_KEYS.CARD_DENSITY, "")).toBe("large");
 

@@ -24,7 +24,8 @@ const CLEAR_CONFIRM_COPY: Record<
   },
   all: {
     title: "Clear all data?",
-    message: "Removes everything stored on this device. This can't be undone.",
+    message:
+      "Removes all columns and cards and resets every setting. Settings can't be restored.",
   },
 };
 
