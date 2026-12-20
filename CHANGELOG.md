@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The List view's redundant Type column is gone (the # badge already shows the type), and the card table has a single border.
 - Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
 - Board columns: the Add column control is a slim strip after the last column, so three columns fit at 1280px. An empty board still shows a large "Add your first column" box.
+- On mobile, a search button sits in the top bar beside the menu button, so search takes one tap. It opens a full-width search field with Cancel, which clears the query and closes the row. Search is no longer inside the mobile menu.
 
 ### Removed
 
@@ -76,6 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `ActionMenu` unit tests (open, arrow keys, Escape, Tab, selection) and e2e helpers `openCardMenu` and `openColumnMenu`. New e2e checks: the menu trigger is 44px on a phone, Rename focuses the title, and the column grip shows its tooltip.
 - Card click tests cover the body, checklist bar and title, a drag that ends over a card, the badge by mouse and keyboard, and mobile opening once.
 - Updated view, palette and empty-state tests for the new behaviour, including Go to board switching back to the board.
+- Mobile search unit tests (reveal and focus, Cancel clears and returns focus, menu no longer holds search) and a phone-size e2e case.
 
 ### Changed
 

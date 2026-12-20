@@ -233,15 +233,15 @@ _Columns_
 
 **Steps:**
 
-- [ ] Add `SearchIcon` (a 24×24 magnifier SVG in the same style as the existing icons).
-- [ ] In the mobile header row, put an icon button (`aria-label="Search cards"`, 44×44) to the left of the hamburger.
-- [ ] Tapping it replaces the title row's middle with a full-width `SearchInput` (autofocus) plus a "Cancel" text button that clears the query and collapses the row. While search is open, hide the title to make room.
-- [ ] Remove `SearchInput` from the mobile menu panel.
+- [x] Add `SearchIcon` (a 24×24 magnifier SVG in the same style as the existing icons).
+- [x] In the mobile header row, put an icon button (`aria-label="Search cards"`, 44×44) to the left of the hamburger.
+- [x] Tapping it replaces the title row's middle with a full-width `SearchInput` (autofocus) plus a "Cancel" text button that clears the query and collapses the row. While search is open, hide the title to make room.
+- [x] Remove `SearchInput` from the mobile menu panel.
 
 **Tests:**
 
-- [ ] `src/__tests__/header-mobile.test.tsx`: the search button reveals and focuses the input; Cancel clears and hides it; the menu no longer contains search.
-- [ ] `tests-e2e/search.spec.ts`: a mobile-viewport case using the new button.
+- [x] `src/__tests__/header-mobile.test.tsx`: the search button reveals and focuses the input; Cancel clears and hides it; the menu no longer contains search.
+- [x] `tests-e2e/search.spec.ts`: a mobile-viewport case using the new button.
 
 **Acceptance criteria:** Search is one tap away on mobile.
 
@@ -253,8 +253,8 @@ _Columns_
 
 **Steps:**
 
-- [ ] Run `npm run e2e:snapshot` (or the `/snapshot` skill) in the CI Playwright container image.
-- [ ] Review every changed PNG against the intent of Tasks 3.1–3.7 before committing. A diff that isn't explained by this phase is a bug.
+- [x] Run `npm run e2e:snapshot` (or the `/snapshot` skill) in the CI Playwright container image.
+- [x] Review every changed PNG against the intent of Tasks 3.1–3.7 before committing. A diff that isn't explained by this phase is a bug.
 
 ---
 

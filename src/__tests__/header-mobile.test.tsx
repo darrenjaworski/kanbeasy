@@ -201,3 +201,50 @@ describe("Header mobile menu", () => {
     ).toHaveAttribute("aria-checked", "true");
   });
 });
+
+describe("Header mobile search", () => {
+  beforeEach(() => {
+    resetCardNumber();
+    seedBoard();
+  });
+
+  it("the search button reveals the search field and focuses it", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Open search" }));
+
+    const row = screen.getByTestId("mobile-search-row");
+    expect(within(row).getByRole("searchbox")).toHaveFocus();
+  });
+
+  it("Cancel clears the query, collapses the row and returns focus to the search button", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Open search" }));
+    const row = screen.getByTestId("mobile-search-row");
+    await user.type(within(row).getByRole("searchbox"), "Task");
+
+    await user.click(within(row).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByTestId("mobile-search-row")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open search" })).toHaveFocus();
+
+    // Reopening starts with an empty query
+    await user.click(screen.getByRole("button", { name: "Open search" }));
+    expect(
+      within(screen.getByTestId("mobile-search-row")).getByRole("searchbox"),
+    ).toHaveValue("");
+  });
+
+  it("the mobile menu no longer contains search", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+
+    expect(
+      within(getMobileMenu() as HTMLElement).queryByRole("searchbox"),
+    ).not.toBeInTheDocument();
+  });
+});

@@ -14,6 +14,7 @@ export { ListViewIcon } from "./ListViewIcon";
 export { MenuIcon } from "./MenuIcon";
 export { CardDetailsIcon } from "./CardDetailsIcon";
 export { MoreIcon } from "./MoreIcon";
+export { SearchIcon } from "./SearchIcon";
 export { OwlIcon, SleepyOwlIcon } from "./OwlIcon";
 export { RedoIcon } from "./RedoIcon";
 export { SettingsGearIcon } from "./SettingsGearIcon";
