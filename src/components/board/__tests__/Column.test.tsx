@@ -284,7 +284,7 @@ describe("Column", () => {
     expect(clipCtx.pasteCard).toHaveBeenCalledWith("col-1");
   });
 
-  it("changes add button text to '+ New' when a card is copied", () => {
+  it("keeps the add button label and shows a Paste button when a card is copied", () => {
     renderColumn({
       clipboard: {
         copiedCard: {
@@ -296,7 +296,10 @@ describe("Column", () => {
     });
     expect(
       screen.getByRole("button", { name: /Add card to/ }),
-    ).toHaveTextContent("+ New");
+    ).toHaveTextContent("+ Add card");
+    expect(
+      screen.getByRole("button", { name: /Paste card/ }),
+    ).toBeInTheDocument();
   });
 
   // --- Inline title editing ---

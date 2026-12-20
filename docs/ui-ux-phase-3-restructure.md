@@ -96,17 +96,17 @@
 
 **Steps:**
 
-- [ ] In `useCardMutations.ts`, change both `addCard` and `duplicateCard` to append: `cards: [...c.cards, card]`.
-- [ ] In `Column.tsx`, move the add/paste row from above `<CardList>` to below it. Change its margin from `mb-3` to `mt-3`.
-- [ ] Paste becomes a secondary action: a small text button "Paste" to the right of "+ Add card" (no dashed box), wrapped in `Tooltip` with content `Paste "<copied title>"` from `useClipboard().copiedCard.title`. The add button's label is always "+ Add card" (delete the `"+ New"` variant).
-- [ ] Autofocus still targets the new card (`setAutoFocusCardId` is unchanged). Check that the new card scrolls into view: in `SortableCardItem`'s autofocus effect, call `textareaRef.current.scrollIntoView({ block: "nearest" })` before focusing.
-- [ ] `CommandPalette` "Add card" adds to the **end** of the first column (this follows automatically from the mutation change; check it).
+- [x] In `useCardMutations.ts`, change both `addCard` and `duplicateCard` to append: `cards: [...c.cards, card]`.
+- [x] In `Column.tsx`, move the add/paste row from above `<CardList>` to below it. Change its margin from `mb-3` to `mt-3`.
+- [x] Paste becomes a secondary action: a small text button "Paste" to the right of "+ Add card" (no dashed box), wrapped in `Tooltip` with content `Paste "<copied title>"` from `useClipboard().copiedCard.title`. The add button's label is always "+ Add card" (delete the `"+ New"` variant).
+- [x] Autofocus still targets the new card (`setAutoFocusCardId` is unchanged). Check that the new card scrolls into view: in `SortableCardItem`'s autofocus effect, call `textareaRef.current.scrollIntoView({ block: "nearest" })` before focusing.
+- [x] `CommandPalette` "Add card" adds to the **end** of the first column (this follows automatically from the mutation change; check it).
 
 **Tests:**
 
-- [ ] `src/board/__tests__/useBoardMutations.test.ts`: `addCard` and `duplicateCard` append.
-- [ ] Update `src/__tests__/column-add-card.test.tsx`, `src/__tests__/copy-paste-cards.test.tsx` and `src/board/__tests__/clipboard.test.tsx` for the new positions and labels.
-- [ ] Update `tests-e2e/cards.spec.ts`, `copy-paste.spec.ts` and `card-numbering.spec.ts`: new cards appear last; indices in `card-N` testids shift accordingly.
+- [x] `src/board/__tests__/useBoardMutations.test.ts`: `addCard` and `duplicateCard` append.
+- [x] Update `src/__tests__/column-add-card.test.tsx`, `src/__tests__/copy-paste-cards.test.tsx` and `src/board/__tests__/clipboard.test.tsx` for the new positions and labels.
+- [x] Update `tests-e2e/cards.spec.ts`, `copy-paste.spec.ts` and `card-numbering.spec.ts`: new cards appear last; indices in `card-N` testids shift accordingly.
 
 **Acceptance criteria:** New and pasted cards appear at the bottom of the column, directly above the add row, focused and visible.
 

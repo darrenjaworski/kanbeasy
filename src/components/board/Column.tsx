@@ -171,7 +171,19 @@ export function Column({
 
       <ColumnTitleEdit id={id} title={title} index={index} />
 
-      <div className="mb-3 flex gap-2">
+      <CardList
+        cards={cards}
+        onCopy={handleCopy}
+        onArchive={handleArchive}
+        onUpdate={handleUpdate}
+        onOpenDetail={handleOpenDetail}
+        density={cardDensity}
+        columnId={id}
+        autoFocusCardId={autoFocusCardId}
+        onAutoFocused={handleAutoFocused}
+      />
+
+      <div className="mt-3 flex items-center gap-2">
         <button
           type="button"
           className={`flex-1 rounded-md border border-dashed ${tc.border} px-3 py-1.5 text-sm ${tc.textFaint} ${tc.textHover} ${tc.bgHover} transition-colors ${tc.focusRing}`}
@@ -192,36 +204,26 @@ export function Column({
           aria-label={`Add card to ${title || "column"}`}
           data-testid={`add-card-button-${index}`}
         >
-          {copiedCard ? "+ New" : "+ Add card"}
+          + Add card
         </button>
         {copiedCard && (
-          <button
-            type="button"
-            className={`flex-1 rounded-md border border-dashed ${tc.border} px-3 py-1.5 text-sm ${tc.textFaint} ${tc.textHover} ${tc.bgHover} transition-colors ${tc.focusRing}`}
-            onClick={(e) => {
-              const cardId = pasteCard(id);
-              if (cardId) setAutoFocusCardId(cardId);
-              e.currentTarget.blur();
-            }}
-            aria-label={`Paste card to ${title || "column"}`}
-            data-testid={`paste-card-button-${index}`}
-          >
-            + Paste
-          </button>
+          <Tooltip content={`Paste "${copiedCard.title || "Untitled"}"`}>
+            <button
+              type="button"
+              className={`rounded-md px-2.5 py-1.5 text-sm ${tc.textFaint} ${tc.textHover} ${tc.bgHover} transition-colors ${tc.focusRing}`}
+              onClick={(e) => {
+                const cardId = pasteCard(id);
+                if (cardId) setAutoFocusCardId(cardId);
+                e.currentTarget.blur();
+              }}
+              aria-label={`Paste card to ${title || "column"}`}
+              data-testid={`paste-card-button-${index}`}
+            >
+              Paste
+            </button>
+          </Tooltip>
         )}
       </div>
-
-      <CardList
-        cards={cards}
-        onCopy={handleCopy}
-        onArchive={handleArchive}
-        onUpdate={handleUpdate}
-        onOpenDetail={handleOpenDetail}
-        density={cardDensity}
-        columnId={id}
-        autoFocusCardId={autoFocusCardId}
-        onAutoFocused={handleAutoFocused}
-      />
 
       <ConfirmDialog
         open={showDeleteConfirm}

@@ -104,7 +104,9 @@ test("can paste multiple times from a single copy", async ({ page }) => {
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(4);
 });
 
-test("add card button changes text when card is copied", async ({ page }) => {
+test("add card label stays and Paste appears when card is copied", async ({
+  page,
+}) => {
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
   await column.getByTestId("add-card-button-0").click();
@@ -118,6 +120,9 @@ test("add card button changes text when card is copied", async ({ page }) => {
   await column.getByTestId("card-0").hover();
   await column.getByTestId("card-copy-0").click();
 
-  // Button text changes to "+ New"
-  await expect(column.getByTestId("add-card-button-0")).toHaveText("+ New");
+  // The add button keeps its label; a Paste button appears beside it
+  await expect(column.getByTestId("add-card-button-0")).toHaveText(
+    "+ Add card",
+  );
+  await expect(column.getByTestId("paste-card-button-0")).toBeVisible();
 });

@@ -34,7 +34,7 @@ export function useCardMutations(
         ...s,
         columns: s.columns.map((c) =>
           c.id === columnId
-            ? { ...c, cards: [card, ...c.cards], updatedAt: now }
+            ? { ...c, cards: [...c.cards, card], updatedAt: now }
             : c,
         ),
       }));
@@ -150,7 +150,7 @@ export function useCardMutations(
         ...s,
         columns: s.columns.map((c) =>
           c.id === columnId
-            ? { ...c, cards: [card, ...c.cards], updatedAt: now }
+            ? { ...c, cards: [...c.cards, card], updatedAt: now }
             : c,
         ),
       }));

@@ -106,6 +106,8 @@ function SortableCardItemImpl({
 
   useEffect(() => {
     if (autoFocus && textareaRef.current) {
+      // New cards are added at the bottom of a column; bring them into view first
+      textareaRef.current.scrollIntoView({ block: "nearest" });
       textareaRef.current.focus();
       textareaRef.current.select();
       onAutoFocused?.();

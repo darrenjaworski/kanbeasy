@@ -37,6 +37,12 @@ if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = RO as unknown as typeof ResizeObserver;
 }
 
+// jsdom doesn't lay out, so it has no scrollIntoView; components call it to
+// bring new cards into view.
+if (typeof Element.prototype.scrollIntoView !== "function") {
+  Element.prototype.scrollIntoView = () => {};
+}
+
 // Minimal matchMedia polyfill for jsdom tests
 if (typeof window.matchMedia !== "function") {
   window.matchMedia = (query: string) =>
