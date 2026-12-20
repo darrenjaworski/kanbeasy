@@ -56,7 +56,6 @@ describe("settings modal", () => {
     const html = document.documentElement;
 
     // Expand Appearance section, then switch to dark mode
-    await user.click(within(dlg).getByRole("button", { name: /appearance/i }));
     await user.click(within(dlg).getByRole("button", { name: /dark/i }));
     const darkSwatch = within(dlg).getByRole("button", {
       name: /midnight theme/i,
@@ -88,7 +87,6 @@ describe("settings modal", () => {
     const dlg = await screen.findByRole("dialog", { name: /settings/i });
 
     // Expand Appearance section to access density controls
-    await user.click(within(dlg).getByRole("button", { name: /appearance/i }));
 
     // Find the fieldset via legend text and icon buttons by title
     const compactBtn = within(dlg).getByRole("button", { name: /compact/i });

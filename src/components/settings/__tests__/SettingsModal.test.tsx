@@ -73,6 +73,15 @@ describe("SettingsModal", () => {
     expect(kvGet(STORAGE_KEYS.CARD_DENSITY, "")).toBe("small");
   });
 
+  it("opens with the Appearance section expanded", () => {
+    renderSettingsModal(true);
+
+    // Theme tiles are visible without clicking "Appearance" first
+    expect(
+      screen.getAllByRole("button", { name: /theme$/i }).length,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
   it("renders the modal when open", () => {
     renderSettingsModal(true);
 

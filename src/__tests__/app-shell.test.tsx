@@ -41,7 +41,6 @@ describe("app shell", () => {
     await user.click(btn);
     const dlg = await screen.findByRole("dialog", { name: /settings/i });
     // Expand Appearance section, then switch to dark mode
-    await user.click(within(dlg).getByRole("button", { name: /appearance/i }));
     await user.click(within(dlg).getByRole("button", { name: /dark/i }));
     const darkSwatch = await screen.findByRole("button", {
       name: /midnight theme/i,

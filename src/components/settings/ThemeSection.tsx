@@ -8,6 +8,8 @@ import {
   DensityLargeIcon,
   DensityDynamicIcon,
 } from "../icons";
+import { Tooltip } from "../shared/Tooltip";
+import { useState } from "react";
 
 const lightThemes = themes.filter((t) => t.mode === "light");
 const darkThemes = themes.filter((t) => t.mode === "dark");
@@ -38,7 +40,18 @@ export function ThemeSection() {
     setThemePreference(pref);
   };
 
-  const visibleThemes = themesForMode(themeMode);
+  const [themesExpanded, setThemesExpanded] = useState(false);
+  const modeThemes = themesForMode(themeMode);
+  const firstThree = modeThemes.slice(0, 3);
+  const activeIncluded = firstThree.some((t) => t.id === themeId);
+  const visibleThemes = themesExpanded
+    ? modeThemes
+    : activeIncluded
+      ? firstThree
+      : [...firstThree, themes.find((t) => t.id === themeId)!];
+  const hiddenCount = modeThemes.length - visibleThemes.length;
+
+  const toggleThemes = () => setThemesExpanded((expanded) => !expanded);
 
   return (
     <fieldset className="border-0 p-0 m-0 space-y-3 text-sm font-medium">
@@ -94,6 +107,17 @@ export function ThemeSection() {
           </button>
         ))}
       </div>
+      {modeThemes.length > 3 && (
+        <button
+          type="button"
+          onClick={toggleThemes}
+          className={`text-xs font-normal ${tc.textFaint} ${tc.textHover} underline-offset-2 hover:underline ${tc.focusRing}`}
+        >
+          {themesExpanded
+            ? "Show fewer themes"
+            : `More themes (${hiddenCount})`}
+        </button>
+      )}
       <fieldset className="flex items-center justify-between gap-3 border-0 p-0 m-0">
         <legend className="sr-only">Card density</legend>
         <span aria-hidden>
@@ -103,53 +127,61 @@ export function ThemeSection() {
           </span>
         </span>
         <div className={`${tc.buttonGroup} rounded-full`}>
-          <button
-            type="button"
-            onClick={() => setCardDensity("small")}
-            aria-label="Compact"
-            aria-pressed={cardDensity === "small"}
-            className={`h-9 w-9 ${tc.iconButton} ${
-              cardDensity === "small" ? tc.pressed : ""
-            }`}
-          >
-            <DensitySmallIcon />
-          </button>
+          <Tooltip content="Compact">
+            <button
+              type="button"
+              onClick={() => setCardDensity("small")}
+              aria-label="Compact"
+              aria-pressed={cardDensity === "small"}
+              className={`h-9 w-9 ${tc.iconButton} ${
+                cardDensity === "small" ? tc.pressed : ""
+              }`}
+            >
+              <DensitySmallIcon />
+            </button>
+          </Tooltip>
           <span aria-hidden className={`${tc.separator} self-stretch w-px`} />
-          <button
-            type="button"
-            onClick={() => setCardDensity("medium")}
-            aria-label="Comfortable"
-            aria-pressed={cardDensity === "medium"}
-            className={`h-9 w-9 ${tc.iconButton} ${
-              cardDensity === "medium" ? tc.pressed : ""
-            }`}
-          >
-            <DensityMediumIcon />
-          </button>
+          <Tooltip content="Comfortable">
+            <button
+              type="button"
+              onClick={() => setCardDensity("medium")}
+              aria-label="Comfortable"
+              aria-pressed={cardDensity === "medium"}
+              className={`h-9 w-9 ${tc.iconButton} ${
+                cardDensity === "medium" ? tc.pressed : ""
+              }`}
+            >
+              <DensityMediumIcon />
+            </button>
+          </Tooltip>
           <span aria-hidden className={`${tc.separator} self-stretch w-px`} />
-          <button
-            type="button"
-            onClick={() => setCardDensity("large")}
-            aria-label="Spacious"
-            aria-pressed={cardDensity === "large"}
-            className={`h-9 w-9 ${tc.iconButton} ${
-              cardDensity === "large" ? tc.pressed : ""
-            }`}
-          >
-            <DensityLargeIcon />
-          </button>
+          <Tooltip content="Spacious">
+            <button
+              type="button"
+              onClick={() => setCardDensity("large")}
+              aria-label="Spacious"
+              aria-pressed={cardDensity === "large"}
+              className={`h-9 w-9 ${tc.iconButton} ${
+                cardDensity === "large" ? tc.pressed : ""
+              }`}
+            >
+              <DensityLargeIcon />
+            </button>
+          </Tooltip>
           <span aria-hidden className={`${tc.separator} self-stretch w-px`} />
-          <button
-            type="button"
-            onClick={() => setCardDensity("dynamic")}
-            aria-label="Dynamic"
-            aria-pressed={cardDensity === "dynamic"}
-            className={`h-9 w-9 ${tc.iconButton} ${
-              cardDensity === "dynamic" ? tc.pressed : ""
-            }`}
-          >
-            <DensityDynamicIcon />
-          </button>
+          <Tooltip content="Dynamic">
+            <button
+              type="button"
+              onClick={() => setCardDensity("dynamic")}
+              aria-label="Dynamic"
+              aria-pressed={cardDensity === "dynamic"}
+              className={`h-9 w-9 ${tc.iconButton} ${
+                cardDensity === "dynamic" ? tc.pressed : ""
+              }`}
+            >
+              <DensityDynamicIcon />
+            </button>
+          </Tooltip>
         </div>
       </fieldset>
     </fieldset>

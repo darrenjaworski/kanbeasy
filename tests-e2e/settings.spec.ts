@@ -6,7 +6,6 @@ test("can select a dark theme", async ({ page }) => {
   await expect(dlg).toBeVisible();
 
   // Expand the Appearance section
-  await dlg.getByRole("button", { name: /appearance/i }).click();
 
   // Switch to dark mode, then pick a dark theme
   await dlg.getByRole("button", { name: /dark/i }).click();
@@ -33,7 +32,6 @@ test("has a setting to adjust the size of the cards", async ({ page }) => {
   await page.getByRole("button", { name: /open settings/i }).click();
   const dlg = page.getByRole("dialog", { name: /settings/i });
   await expect(dlg).toBeVisible();
-  await dlg.getByRole("button", { name: /appearance/i }).click();
   const compactBtn = dlg.getByRole("button", { name: /compact/i });
   await expect(compactBtn).toHaveAttribute("aria-pressed", "true");
   await dlg.getByRole("button", { name: /close settings/i }).click();
@@ -74,12 +72,23 @@ test("header labels are always visible", async ({ page }) => {
   // Labels show by default, and there is no compact-header setting to change
   await expect(page.getByText("Settings")).toBeVisible();
   await expect(page.getByText("Board")).toBeVisible();
-  await expect(page.getByText("Analytics")).toBeVisible();
+  // Analytics lives in the "⋯" menu, which is always available
+  await expect(
+    page.getByRole("button", { name: "More", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: /analytics/i }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: /open settings/i }).click();
   const dlg = page.getByRole("dialog", { name: /settings/i });
-  await dlg.getByRole("button", { name: /^appearance$/i }).click();
-  await dlg.getByRole("button", { name: /^preferences$/i }).click();
+  const preferences = dlg.getByRole("button", { name: /^preferences$/i });
+  for (let i = 0; i < 3; i++) {
+    if ((await preferences.getAttribute("aria-expanded")) === "true") break;
+    await preferences.click();
+  }
 
   await expect(dlg.getByText("Compact header")).toBeHidden();
   await expect(dlg.getByText("Accent gradient")).toBeHidden();
@@ -87,13 +96,13 @@ test("header labels are always visible", async ({ page }) => {
   await expect(dlg.getByText("Lock column order")).toBeHidden();
   await expect(dlg.getByText("Keyboard shortcuts")).toBeHidden();
   await expect(
-    dlg.getByRole("button", { name: /column resizing/i }),
+    dlg.getByRole("switch", { name: /column resizing/i }),
   ).toBeVisible();
   await expect(
-    dlg.getByRole("button", { name: /warn before removing/i }),
+    dlg.getByRole("switch", { name: /warn before removing/i }),
   ).toBeVisible();
   await expect(
-    dlg.getByRole("button", { name: /owl assistant/i }),
+    dlg.getByRole("switch", { name: /owl assistant/i }),
   ).toBeVisible();
   await dlg.getByRole("button", { name: /close settings/i }).click();
 });

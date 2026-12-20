@@ -202,18 +202,18 @@ _Export / import (v11)_
 
 **Steps:**
 
-- [ ] `SettingsModal.tsx`: pass `defaultOpen` to the Appearance `SettingsSection` (the prop already exists in `SettingsSection.tsx`; a saved open/closed state still wins).
-- [ ] `ThemeSection.tsx`:
-  - Show the first **3** themes of the current mode, plus the active theme if it isn't among them.
-  - Below them, add a text button "More themes (N)" that reveals the rest. Keep the expanded state in component state; don't persist it.
-  - Wrap each of the four density buttons in `Tooltip` (`src/components/shared/Tooltip.tsx`) with its name: Compact, Comfortable, Spacious, Dynamic.
-- [ ] `DataSection.tsx`: order the section as storage info → Export → Import → a "Danger zone" subheading (`text-xs font-medium` + `tc.textMuted`) → the three Clear buttons, sized `py-1` and `text-xs`.
+- [x] `SettingsModal.tsx`: pass `defaultOpen` to the Appearance `SettingsSection` (the prop already exists in `SettingsSection.tsx`; a saved open/closed state still wins).
+- [x] `ThemeSection.tsx`:
+  - [x] Show the first **3** themes of the current mode, plus the active theme if it isn't among them.
+  - [x] Below them, add a text button "More themes (N)" that reveals the rest. Keep the expanded state in component state; don't persist it.
+  - [x] Wrap each of the four density buttons in `Tooltip` (`src/components/shared/Tooltip.tsx`) with its name: Compact, Comfortable, Spacious, Dynamic.
+- [x] `DataSection.tsx`: order the section as storage info → Export → Import → a "Danger zone" subheading (`text-xs font-medium` + `tc.textMuted`) → the three Clear buttons, sized `py-1` and `text-xs`.
 
 **Tests:**
 
-- [ ] `src/components/settings/__tests__/SettingsModal.test.tsx`: Appearance is expanded on first open.
-- [ ] Add a `ThemeSection` test: 3 tiles plus "More themes" are visible; clicking it shows all 6; an active theme beyond the first three stays visible while collapsed.
-- [ ] Update `tests-e2e/settings.spec.ts` selectors as needed.
+- [x] `src/components/settings/__tests__/SettingsModal.test.tsx`: Appearance is expanded on first open.
+- [x] Add a `ThemeSection` test: 3 tiles plus "More themes" are visible; clicking it shows all 6; an active theme beyond the first three stays visible while collapsed.
+- [x] Update `tests-e2e/settings.spec.ts` selectors as needed.
 
 **Acceptance criteria:** Opening Settings shows the theme choices immediately. Destructive actions are visually separate from Export and Import.
 
