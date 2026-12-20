@@ -26,12 +26,14 @@ function renderMetricCard(
 describe("MetricCard", () => {
   it("renders label, value, and description", () => {
     renderMetricCard({
-      label: "Total Cards",
+      label: "Total cards",
       value: "15",
       description: "Across all columns",
     });
 
-    expect(screen.getByText("Total Cards")).toBeInTheDocument();
+    const label = screen.getByText("Total cards");
+    expect(label).toBeInTheDocument();
+    expect(label).not.toHaveClass("uppercase");
     expect(screen.getByText("15")).toBeInTheDocument();
     expect(screen.getByText("Across all columns")).toBeInTheDocument();
   });

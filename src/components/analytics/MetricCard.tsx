@@ -18,11 +18,7 @@ export function MetricCard({
       className={`rounded-lg border ${tc.border} ${tc.glass} p-4`}
       data-testid={`metric-${label.toLowerCase().replace(/\s+/g, "-")}`}
     >
-      <p
-        className={`text-xs font-medium uppercase tracking-wide ${tc.textFaint} mb-1`}
-      >
-        {label}
-      </p>
+      <p className={`text-xs font-medium ${tc.textFaint} mb-1`}>{label}</p>
       {value !== null ? (
         <p className="text-2xl font-semibold tabular-nums">{value}</p>
       ) : (

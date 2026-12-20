@@ -161,14 +161,14 @@
 
 **Steps:**
 
-- [ ] Replace the paragraph with: "Cycle time and throughput measure cards moving from your first column to your last. Archived cards are included."
-- [ ] Change the labels passed to `MetricCard` and `MetricsTable` to sentence case: "Total cards", "Cards in flight", "Avg cycle time", "Avg reverse time", "Throughput", "Card cycle times", "Card reverse times".
-- [ ] Remove `uppercase tracking-wide` from the label element in `MetricCard.tsx` and the `<h3>` in `MetricsTable.tsx`.
+- [x] Replace the paragraph with: "Cycle time and throughput measure cards moving from your first column to your last. Archived cards are included."
+- [x] Change the labels passed to `MetricCard` and `MetricsTable` to sentence case: "Total cards", "Cards in flight", "Avg cycle time", "Avg reverse time", "Throughput", "Card cycle times", "Card reverse times".
+- [x] Remove `uppercase tracking-wide` from the label element in `MetricCard.tsx` and the `<h3>` in `MetricsTable.tsx`.
 
 **Tests:**
 
-- [ ] Update the text assertions in `src/components/analytics/__tests__/AnalyticsModal.test.tsx`, `MetricCard.test.tsx` and `tests-e2e/analytics.spec.ts`.
-- [ ] Add an assertion that the string "resets all data" isn't present.
+- [x] Update the text assertions in `src/components/analytics/__tests__/AnalyticsModal.test.tsx`, `MetricCard.test.tsx` and `tests-e2e/analytics.spec.ts`.
+- [x] Add an assertion that the string "resets all data" isn't present.
 
 **Acceptance criteria:** The disclaimer is one or two lines and accurate; no label uses CSS uppercase.
 

@@ -28,9 +28,9 @@ test("shows metric cards with a single card", async ({ page }) => {
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
-  await expect(dlg.getByText("Total Cards", { exact: true })).toBeVisible();
-  await expect(dlg.getByText("Cards in Flight", { exact: true })).toBeVisible();
-  await expect(dlg.getByText("Avg Cycle Time")).toBeVisible();
+  await expect(dlg.getByText("Total cards", { exact: true })).toBeVisible();
+  await expect(dlg.getByText("Cards in flight", { exact: true })).toBeVisible();
+  await expect(dlg.getByText("Avg cycle time")).toBeVisible();
   await expect(dlg.getByText("Throughput", { exact: true })).toBeVisible();
 
   // Cycle time should show "Not enough data" with only one card
@@ -50,7 +50,7 @@ test("shows correct total card count", async ({ page }) => {
 
   // The "2" should appear as the total card count
   const totalCardsSection = dlg
-    .getByText("Total Cards", { exact: true })
+    .getByText("Total cards", { exact: true })
     .locator("..");
   await expect(totalCardsSection.getByText("2")).toBeVisible();
 });
@@ -84,7 +84,6 @@ test("shows disclaimer text", async ({ page }) => {
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
-  await expect(
-    dlg.getByText(/reordering columns resets all data/i),
-  ).toBeVisible();
+  await expect(dlg.getByText(/archived cards are included/i)).toBeVisible();
+  await expect(dlg.getByText(/resets all data/i)).toHaveCount(0);
 });
