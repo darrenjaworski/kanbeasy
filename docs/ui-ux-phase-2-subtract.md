@@ -123,7 +123,7 @@ _Export / import (v11)_
 
 **Steps:**
 
-- [ ] Extract `Popover` from the filter popover in `SearchInput.tsx` (portal into `document.body`, fixed position under an anchor, click-outside to close):
+- [x] Extract `Popover` from the filter popover in `SearchInput.tsx` (portal into `document.body`, fixed position under an anchor, click-outside to close):
 
   ```ts
   type PopoverProps = Readonly<{
@@ -139,23 +139,23 @@ _Export / import (v11)_
 
   It closes on Escape (`stopPropagation` so a surrounding modal stays open) and returns focus to the anchor on close. Recompute the position on `resize`.
 
-- [ ] Change `SearchInput`'s type filter to use `Popover`, keeping `data-testid="card-type-filter-popover"`.
-- [ ] Create `HeaderMenu` with a "⋯" icon button (`aria-label="More"`, `aria-haspopup="menu"`, `aria-expanded`, `Tooltip` "More") opening a `Popover` that lists:
+- [x] Change `SearchInput`'s type filter to use `Popover`, keeping `data-testid="card-type-filter-popover"`.
+- [x] Create `HeaderMenu` with a "⋯" icon button (`aria-label="More"`, `aria-haspopup="menu"`, `aria-expanded`, `Tooltip` "More") opening a `Popover` that lists:
   - **Analytics** (always shown) → `onOpenModal("analytics")`.
   - **Archive (N)** → `onOpenModal("archive")`, **rendered only when `archive.length > 0`**.
 
   Items are `role="menuitem"` buttons in a `role="menu"` container. Up and Down arrows move focus between them.
 
-- [ ] Desktop `Header` layout: **title · search · view toggle · (spacer) · ⋯ · Settings**. Delete the standalone Analytics and Archive buttons. Keep `aria-label="Open settings"` on Settings.
-- [ ] Mobile menu in `Header`: keep the Analytics, Archive and Settings tiles, but render **Archive only when it has cards** (the grid becomes `grid-cols-2` when hidden). Analytics is never disabled.
-- [ ] `AnalyticsModal`: when the board and archive have no cards, render an empty state instead of the metrics: "Add a few cards and move them across your columns to see metrics here."
+- [x] Desktop `Header` layout: **title · search · view toggle · (spacer) · ⋯ · Settings**. Delete the standalone Analytics and Archive buttons. Keep `aria-label="Open settings"` on Settings.
+- [x] Mobile menu in `Header`: keep the Analytics, Archive and Settings tiles, but render **Archive only when it has cards** (the grid becomes `grid-cols-2` when hidden). Analytics is never disabled.
+- [x] `AnalyticsModal`: when the board and archive have no cards, render an empty state instead of the metrics: "Add a few cards and move them across your columns to see metrics here."
 
 **Tests:**
 
-- [ ] `src/components/__tests__/HeaderMenu.test.tsx`: the menu opens and closes (click, Escape, click outside); Archive is hidden when empty and shown with a count otherwise; arrow-key navigation works; focus returns to the trigger.
-- [ ] `src/components/__tests__/SearchInput.test.tsx`: the filter popover still works through `Popover`.
-- [ ] `src/components/analytics/__tests__/AnalyticsModal.test.tsx`: the empty state renders with no cards.
-- [ ] Update `src/__tests__/header-mobile.test.tsx`, `src/__tests__/app-shell.test.tsx`, `tests-e2e/disabled-controls.spec.ts` (no disabled Archive or Analytics in the header) and `tests-e2e/card-archive.spec.ts` (open Archive through ⋯).
+- [x] `src/components/__tests__/HeaderMenu.test.tsx`: the menu opens and closes (click, Escape, click outside); Archive is hidden when empty and shown with a count otherwise; arrow-key navigation works; focus returns to the trigger.
+- [x] `src/components/__tests__/SearchInput.test.tsx`: the filter popover still works through `Popover`.
+- [x] `src/components/analytics/__tests__/AnalyticsModal.test.tsx`: the empty state renders with no cards.
+- [x] Update `src/__tests__/header-mobile.test.tsx`, `src/__tests__/app-shell.test.tsx`, `tests-e2e/disabled-controls.spec.ts` (no disabled Archive or Analytics in the header) and `tests-e2e/card-archive.spec.ts` (open Archive through ⋯).
 
 **Acceptance criteria:**
 

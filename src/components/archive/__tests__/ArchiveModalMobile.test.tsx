@@ -18,6 +18,7 @@ vi.mock("../../../hooks", async (importOriginal) => ({
 }));
 
 async function openArchive(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Open menu" }));
   await user.click(screen.getByTestId("archive-button"));
   return screen.findByRole("dialog", { name: /archive/i });
 }

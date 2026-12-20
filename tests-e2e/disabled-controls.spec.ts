@@ -1,29 +1,38 @@
 import { test, expect } from "./fixtures";
 
-test("analytics button is disabled when there are no cards", async ({
+test("analytics opens from the more menu when there are no cards", async ({
   page,
 }) => {
-  await expect(
-    page.getByRole("button", { name: /open analytics/i }),
-  ).toBeDisabled();
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: /analytics/i }).click();
+
+  await expect(page.getByRole("dialog", { name: /analytics/i })).toBeVisible();
 });
 
-test("analytics button is enabled when a card exists", async ({ page }) => {
+test("archive is not offered in the more menu while it is empty", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "More" }).click();
+
+  await expect(
+    page.getByRole("menuitem", { name: /archive/i }),
+  ).not.toBeInTheDocument();
+});
+
+test("archive appears in the more menu with a count when cards are archived", async ({
+  page,
+}) => {
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
   await column.getByTestId("add-card-button-0").click();
 
-  await expect(
-    page.getByRole("button", { name: /open analytics/i }),
-  ).toBeEnabled();
-});
+  await column.getByTestId("card-0").hover();
+  await column.getByTestId("card-archive-0").click();
 
-test("archive button is disabled when no cards are archived", async ({
-  page,
-}) => {
+  await page.getByRole("button", { name: "More" }).click();
   await expect(
-    page.getByRole("button", { name: /open archive/i }),
-  ).toBeDisabled();
+    page.getByRole("menuitem", { name: /archive \(1\)/i }),
+  ).toBeVisible();
 });
 
 test("search input is disabled when there are no cards", async ({ page }) => {

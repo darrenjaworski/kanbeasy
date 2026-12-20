@@ -7,7 +7,8 @@ import type { ArchivedCard } from "../../../board/types";
 import { seedBoard } from "../../../utils/db";
 
 async function openAnalytics(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: /open analytics/i }));
+  await user.click(screen.getByRole("button", { name: "More" }));
+  await user.click(screen.getByRole("menuitem", { name: /analytics/i }));
   return screen.findByRole("dialog", { name: /analytics/i });
 }
 
@@ -16,16 +17,24 @@ describe("AnalyticsModal", () => {
     resetCardNumber();
   });
 
-  it("disables analytics button when there are no cards", () => {
+  it("shows an empty state when the board and archive have no cards", async () => {
     seedBoard({
       columns: [makeColumn({ id: "c1", title: "Todo" })],
       archive: [],
     });
+
+    const user = userEvent.setup();
     renderApp();
 
+    const dialog = await openAnalytics(user);
+
     expect(
-      screen.getByRole("button", { name: /open analytics/i }),
-    ).toBeDisabled();
+      within(dialog).getByText(
+        "Add a few cards and move them across your columns to see metrics here.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText("Total cards")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("Throughput")).not.toBeInTheDocument();
   });
 
   it("opens and displays metric cards for a board with one card", async () => {

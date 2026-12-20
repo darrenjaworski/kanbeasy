@@ -12,6 +12,7 @@ import {
 } from "./icons";
 import { SearchInput } from "./SearchInput";
 import { ViewToggle } from "./ViewToggle";
+import { HeaderMenu } from "./HeaderMenu";
 import { useBoard } from "../board/useBoard";
 import { tc } from "../theme/classNames";
 
@@ -28,10 +29,9 @@ export function Header({
   onOpenModal,
   onCloseModal,
 }: HeaderProps) {
-  const { columns, archive } = useBoard();
+  const { archive } = useBoard();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const hasCards = columns.some((c) => c.cards.length > 0);
   const hasArchive = archive.length > 0;
 
   return (
@@ -61,29 +61,12 @@ export function Header({
               <ViewToggle />
             </div>
 
-            {/* Desktop: action buttons */}
-            <div className="hidden sm:flex ml-auto items-center gap-2">
-              <button
-                type="button"
-                className={`${tc.button} rounded-md p-1.5 px-2.5 inline-flex items-center gap-1.5 justify-center disabled:opacity-40 disabled:pointer-events-none`}
-                aria-label="Open analytics"
-                onClick={() => onOpenModal("analytics")}
-                disabled={!hasCards}
-              >
-                <AnalyticsIcon className="size-4" />
-                <span className="text-xs font-medium">Analytics</span>
-              </button>
-              <button
-                type="button"
-                className={`${tc.button} rounded-md p-1.5 px-2.5 inline-flex items-center gap-1.5 justify-center disabled:opacity-40 disabled:pointer-events-none`}
-                aria-label="Open archive"
-                onClick={() => onOpenModal("archive")}
-                data-testid="archive-button"
-                disabled={!hasArchive}
-              >
-                <ArchiveIcon className="size-4" />
-                <span className="text-xs font-medium">Archive</span>
-              </button>
+            {/* Desktop: occasional destinations live in the "⋯" menu */}
+            <div className="hidden sm:flex ml-auto items-center gap-1">
+              <HeaderMenu
+                archiveCount={archive.length}
+                onOpenModal={onOpenModal}
+              />
               <button
                 type="button"
                 className={`${tc.button} rounded-md p-1.5 px-2.5 inline-flex items-center gap-1.5 justify-center`}
@@ -129,34 +112,36 @@ export function Header({
             <div className="relative z-10 px-4 pt-3 pb-4 flex flex-col gap-3">
               <SearchInput fullWidth />
               <ViewToggle mobile />
-              <div className="grid grid-cols-3 gap-2 pt-1">
+              <div
+                className={`grid gap-2 pt-1 ${hasArchive ? "grid-cols-3" : "grid-cols-2"}`}
+              >
                 <button
                   type="button"
-                  className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1 disabled:opacity-40 disabled:pointer-events-none`}
+                  className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1`}
                   aria-label="Open analytics"
                   onClick={() => {
                     onOpenModal("analytics");
                     setMenuOpen(false);
                   }}
-                  disabled={!hasCards}
                 >
                   <AnalyticsIcon className="size-5" />
                   <span className="text-xs font-medium">Analytics</span>
                 </button>
-                <button
-                  type="button"
-                  className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1 disabled:opacity-40 disabled:pointer-events-none`}
-                  aria-label="Open archive"
-                  onClick={() => {
-                    onOpenModal("archive");
-                    setMenuOpen(false);
-                  }}
-                  data-testid="archive-button"
-                  disabled={!hasArchive}
-                >
-                  <ArchiveIcon className="size-5" />
-                  <span className="text-xs font-medium">Archive</span>
-                </button>
+                {hasArchive && (
+                  <button
+                    type="button"
+                    className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1`}
+                    aria-label="Open archive"
+                    onClick={() => {
+                      onOpenModal("archive");
+                      setMenuOpen(false);
+                    }}
+                    data-testid="archive-button"
+                  >
+                    <ArchiveIcon className="size-5" />
+                    <span className="text-xs font-medium">Archive</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1`}

@@ -1,4 +1,11 @@
 import { test, expect } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+/** Open Archive through the header "⋯" menu (the standalone Archive button is gone). */
+async function openArchive(page: Page) {
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: /archive/i }).click();
+}
 
 test("archive card via controls, verify removed from board", async ({
   page,
@@ -31,7 +38,7 @@ test("open archive modal and verify archived card is listed", async ({
   await column.getByTestId("card-archive-0").click();
 
   // Open archive modal
-  await page.getByTestId("archive-button").click();
+  await openArchive(page);
 
   // Verify card is listed in archive table
   await expect(page.getByTestId("archive-list")).toBeVisible();
@@ -50,7 +57,7 @@ test("restore card from archive via bulk action", async ({ page }) => {
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
 
   // Open archive modal, select the card, and restore
-  await page.getByTestId("archive-button").click();
+  await openArchive(page);
   await page.getByTestId("archive-select-all").check();
   await page.getByTestId("archive-bulk-restore").click();
 
@@ -77,7 +84,7 @@ test("permanently delete card from archive via bulk action", async ({
   await column.getByTestId("card-archive-0").click();
 
   // Open archive modal, select the card, and delete
-  await page.getByTestId("archive-button").click();
+  await openArchive(page);
   await page.getByTestId("archive-select-all").check();
   await page.getByTestId("archive-bulk-delete").click();
 
@@ -104,7 +111,7 @@ test("select-all checkbox selects and deselects all cards", async ({
   await column.getByTestId("card-archive-0").click();
 
   // Open archive modal
-  await page.getByTestId("archive-button").click();
+  await openArchive(page);
   await expect(page.getByTestId("archive-card-row")).toHaveCount(2);
 
   // Select all
@@ -149,7 +156,7 @@ test("pressing Escape on delete confirmation keeps archive modal open", async ({
   await column.getByTestId("card-0").hover();
   await column.getByTestId("card-archive-0").click();
 
-  await page.getByTestId("archive-button").click();
+  await openArchive(page);
   await page.getByTestId("archive-select-all").check();
   await page.getByTestId("archive-bulk-delete").click();
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Features
+
+- Added a "⋯" menu to the header for Analytics and Archive. Archive appears only when it has cards and is labelled with the count; no header control is ever disabled.
+- Analytics now shows an empty state that explains what to do when there are no cards, instead of an empty metrics table.
+
 ### Removed
 
 - Removed the Compact header, Accent gradient, Hold to drag, Lock column order, and Keyboard shortcuts settings. ⌘K / Ctrl+K now always opens the command palette, and there is no floating "Shortcuts" pill.
