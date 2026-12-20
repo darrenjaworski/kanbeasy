@@ -266,18 +266,18 @@ _Export / import (v11)_
 
 **Steps:**
 
-- [ ] Keep the title "Welcome to Kanbeasy" and the `BoardViewIcon`.
-- [ ] Body: one line, "Your board is ready with a few example cards.", followed by a list:
-  - "Move cards to the right as work progresses."
-  - "Open a card to add notes, a checklist or a due date."
-  - "Everything stays on this device. Back it up from Settings → Data."
-  - Desktop only (`!useIsMobile()`): "Press ⌘K (Ctrl+K) to see every command." Use the same platform detection as Task 2.1.
-- [ ] Button text: "Get started". Keep `data-testid="get-started-button"` and `data-testid="welcome-description"`.
+- [x] Keep the title "Welcome to Kanbeasy" and the `BoardViewIcon`.
+- [x] Body: one line, "Your board is ready with a few example cards.", followed by a list:
+  - [x] "Move cards to the right as work progresses."
+  - [x] "Open a card to add notes, a checklist or a due date."
+  - [x] "Everything stays on this device. Back it up from Settings → Data."
+  - [x] Desktop only (`!useIsMobile()`): "Press ⌘K (Ctrl+K) to see every command." Use the same platform detection as Task 2.1.
+- [x] Button text: "Get started". Keep `data-testid="get-started-button"` and `data-testid="welcome-description"`.
 
 **Tests:**
 
-- [ ] `src/components/__tests__/WelcomeModal.test.tsx`: the three tips render; the ⌘K tip is hidden on mobile; the button closes the modal and sets `HAS_SEEN_WELCOME`.
-- [ ] `tests-e2e/welcome.spec.ts`: update the text assertions.
+- [x] `src/components/__tests__/WelcomeModal.test.tsx`: the three tips render; the ⌘K tip is hidden on mobile; the button closes the modal and sets `HAS_SEEN_WELCOME`.
+- [x] `tests-e2e/welcome.spec.ts`: update the text assertions.
 
 **Acceptance criteria:** The modal fits in a 390×844 viewport without scrolling and never contradicts the seeded board.
 

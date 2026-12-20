@@ -57,7 +57,7 @@ describe("ListView mobile card list", () => {
     seedBoard();
     renderApp();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
-    expect(screen.getByRole("list")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Cards" })).toBeInTheDocument();
   });
 
   it("shows the card title", () => {

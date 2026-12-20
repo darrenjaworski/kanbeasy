@@ -218,7 +218,7 @@ function CardTable({
 
 function CardList({ rows, matchingCardIds, hasSearch, onSelect }: ListProps) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul aria-label="Cards" className="flex flex-col gap-2">
       {rows.map((row) => {
         const highlighted = hasSearch && matchingCardIds.has(row.id);
         return (
