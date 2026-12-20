@@ -4,10 +4,12 @@
 # Docs: https://www.react.doctor/ci
 # Source: https://github.com/millionco/react-doctor
 #
-# Runs the CLI directly, pinned to the devDependency version, instead of the
-# community action: the action expects a report with schemaVersion 1, while
-# react-doctor 0.9.x emits schemaVersion 3, so the action failed its report
-# check before it could gate anything.
+# Runs the CLI directly instead of the community action: the action expects a
+# report with schemaVersion 1, while react-doctor 0.9.x emits schemaVersion 3,
+# so the action failed its report check before it could gate anything.
+#
+# The version below is pinned by hand. Keep it in step with the
+# `react-doctor` devDependency in package.json when bumping either.
 
 name: React Doctor
 
