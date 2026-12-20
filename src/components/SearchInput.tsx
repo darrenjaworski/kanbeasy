@@ -5,6 +5,7 @@ import { useIsMobile } from "../hooks";
 import { tc } from "../theme/classNames";
 import { FilterIcon } from "./icons";
 import { Popover } from "./shared/Popover";
+import { commandPaletteShortcut } from "../utils/shortcutLabel";
 
 export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   const {
@@ -24,9 +25,7 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   const isMobile = useIsMobile();
   const placeholder = isMobile
     ? "Search cards"
-    : /Mac|iPhone|iPad/.test(navigator.userAgent)
-      ? "Search cards (⌘K for commands)"
-      : "Search cards (Ctrl+K for commands)";
+    : `Search cards (${commandPaletteShortcut()} for commands)`;
 
   const hasCards = columns.some((c) => c.cards.length > 0);
   const showMatchCount =

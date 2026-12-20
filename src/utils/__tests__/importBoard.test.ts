@@ -474,6 +474,33 @@ describe("validateExportData", () => {
     expect(result.data.settings.cardTypes.length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ["none", ""],
+    ["custom", "not-valid-json"],
+  ])(
+    "v11 import with the %s preset and no usable types has no card types",
+    (cardTypePreset, cardTypes) => {
+      const result = validateExportData(
+        makeExportData({
+          version: 11,
+          settings: {
+            theme: "light-slate",
+            themePreference: "light",
+            cardDensity: "medium",
+            columnResizingEnabled: "false",
+            deleteColumnWarning: "true",
+            cardTypePreset,
+            cardTypes,
+          },
+        }),
+      );
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.data.settings.cardTypePresetId).toBe(cardTypePreset);
+      expect(result.data.settings.cardTypes).toEqual([]);
+    },
+  );
+
   it("v7 import preserves defaultCardTypeId", () => {
     const types = [{ id: "feat", label: "Feature", color: "#6366f1" }];
     const result = validateExportData(

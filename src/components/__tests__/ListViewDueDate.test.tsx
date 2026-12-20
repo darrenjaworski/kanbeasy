@@ -44,7 +44,7 @@ describe("ListView due date column", () => {
     const headers = screen
       .getAllByRole("columnheader")
       .map((h) => h.textContent);
-    expect(headers).toContain("Due Date");
+    expect(headers).toContain("Due date");
     expect(headers).not.toContain("Description");
   });
 

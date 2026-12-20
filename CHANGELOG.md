@@ -24,10 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Board exports are now version 11 and no longer include the removed Compact header setting. Exports v1–v10 still import; a `compactHeader` value in a v8–v10 file is ignored.
 - Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
 
-### Features
-
-- Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
-
 ### Fixed
 
 - Replaced the misleading Analytics modal disclaimer with a concise description and switched metric labels and table headings to sentence case without CSS uppercase.
@@ -58,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export/import e2e tests write their fixture files into each test's own output directory, so parallel browser projects no longer delete each other's files.
 - Added an e2e test that moves between Settings and the toast with Tab and Shift+Tab and presses Enter on Undo, plus focus-trap unit tests for a toast that precedes the dialog in the DOM and for stacked dialogs.
 - Added `Popover` unit tests (portal, outside press, Escape inside a modal, focus return, viewport clamping, listener cleanup), More menu tests for reopening, a shrinking archive, Tab and toggling, and a keyboard e2e for opening Analytics from the More menu.
+- Added List view tests for numeric # sorting, moving the sort between headers and the mobile Sort select; importer tests for v11 files with the "none" or "custom" preset and no usable types; and tests for the platform shortcut label and the search placeholder.
 
 ### Changed
 
@@ -70,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The welcome modal now shows three quick tips instead of two essay paragraphs, with a desktop-only ⌘K tip and a "Get started" button.
 - Toast Undo/Dismiss are now reachable by keyboard while a modal is open: the focus trap includes the toast's focusable elements and returns focus to the previously focused element when the toast closes.
 - The host clipboard paste test now waits for the context menu to close instead of asserting immediately, removing a timing flake in CI.
+- Simplified Phase 2 code: the density buttons and List view headers render from option arrays, the always-true `showDragHandle` prop is gone from `CardControls`, `CardTypeSection` uses `NO_TYPES_PRESET_ID` and the shared `SelectChevron`, and a dead preset lookup is gone from the importer. The List view's due-date header now reads "Due date" (sentence case).
+- The ⌘K / Ctrl+K label comes from one `commandPaletteShortcut()` helper, so the search placeholder and the welcome tip both show only the current platform's shortcut ("⌘K" on Apple devices, "Ctrl+K" elsewhere).
+- The theme grid no longer asserts that the active theme exists (`!`); an unknown theme id just shows the first three tiles.
 
 ## [1.53.8] - 2026-11-14
 

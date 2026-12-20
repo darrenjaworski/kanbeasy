@@ -1,6 +1,6 @@
 import { useTheme } from "../../theme/useTheme";
 import { themes } from "../../theme/themes";
-import type { ThemePreference } from "../../theme/types";
+import type { CardDensity, ThemePreference } from "../../theme/types";
 import { tc } from "../../theme/classNames";
 import {
   DensitySmallIcon,
@@ -9,7 +9,7 @@ import {
   DensityDynamicIcon,
 } from "../icons";
 import { Tooltip } from "../shared/Tooltip";
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 
 const lightThemes = themes.filter((t) => t.mode === "light");
 const darkThemes = themes.filter((t) => t.mode === "dark");
@@ -17,6 +17,35 @@ const darkThemes = themes.filter((t) => t.mode === "dark");
 function themesForMode(mode: "light" | "dark") {
   return mode === "light" ? lightThemes : darkThemes;
 }
+
+/** Themes shown before "More themes" is expanded */
+const COLLAPSED_THEME_COUNT = 3;
+
+/**
+ * The collapsed grid shows the first few themes of the mode, plus the active
+ * theme when it is further down the list so the selection is always visible.
+ */
+function getVisibleThemes(
+  modeThemes: typeof themes,
+  activeId: string,
+  expanded: boolean,
+) {
+  if (expanded) return modeThemes;
+  const visible = modeThemes.slice(0, COLLAPSED_THEME_COUNT);
+  const active = modeThemes.find((t) => t.id === activeId);
+  return active && !visible.includes(active) ? [...visible, active] : visible;
+}
+
+const DENSITY_OPTIONS: {
+  value: CardDensity;
+  label: string;
+  Icon: ComponentType;
+}[] = [
+  { value: "small", label: "Compact", Icon: DensitySmallIcon },
+  { value: "medium", label: "Comfortable", Icon: DensityMediumIcon },
+  { value: "large", label: "Spacious", Icon: DensityLargeIcon },
+  { value: "dynamic", label: "Dynamic", Icon: DensityDynamicIcon },
+];
 
 const MODE_OPTIONS: { value: ThemePreference; label: string }[] = [
   { value: "light", label: "Light" },
@@ -42,16 +71,8 @@ export function ThemeSection() {
 
   const [themesExpanded, setThemesExpanded] = useState(false);
   const modeThemes = themesForMode(themeMode);
-  const firstThree = modeThemes.slice(0, 3);
-  const activeIncluded = firstThree.some((t) => t.id === themeId);
-  const visibleThemes = themesExpanded
-    ? modeThemes
-    : activeIncluded
-      ? firstThree
-      : [...firstThree, themes.find((t) => t.id === themeId)!];
+  const visibleThemes = getVisibleThemes(modeThemes, themeId, themesExpanded);
   const hiddenCount = modeThemes.length - visibleThemes.length;
-
-  const toggleThemes = () => setThemesExpanded((expanded) => !expanded);
 
   return (
     <fieldset className="border-0 p-0 m-0 space-y-3 text-sm font-medium">
@@ -107,10 +128,10 @@ export function ThemeSection() {
           </button>
         ))}
       </div>
-      {modeThemes.length > 3 && (
+      {modeThemes.length > COLLAPSED_THEME_COUNT && (
         <button
           type="button"
-          onClick={toggleThemes}
+          onClick={() => setThemesExpanded((expanded) => !expanded)}
           className={`text-xs font-normal ${tc.textFaint} ${tc.textHover} underline-offset-2 hover:underline ${tc.focusRing}`}
         >
           {themesExpanded
@@ -127,61 +148,29 @@ export function ThemeSection() {
           </span>
         </span>
         <div className={`${tc.buttonGroup} rounded-full`}>
-          <Tooltip content="Compact">
-            <button
-              type="button"
-              onClick={() => setCardDensity("small")}
-              aria-label="Compact"
-              aria-pressed={cardDensity === "small"}
-              className={`h-9 w-9 ${tc.iconButton} ${
-                cardDensity === "small" ? tc.pressed : ""
-              }`}
-            >
-              <DensitySmallIcon />
-            </button>
-          </Tooltip>
-          <span aria-hidden className={`${tc.separator} self-stretch w-px`} />
-          <Tooltip content="Comfortable">
-            <button
-              type="button"
-              onClick={() => setCardDensity("medium")}
-              aria-label="Comfortable"
-              aria-pressed={cardDensity === "medium"}
-              className={`h-9 w-9 ${tc.iconButton} ${
-                cardDensity === "medium" ? tc.pressed : ""
-              }`}
-            >
-              <DensityMediumIcon />
-            </button>
-          </Tooltip>
-          <span aria-hidden className={`${tc.separator} self-stretch w-px`} />
-          <Tooltip content="Spacious">
-            <button
-              type="button"
-              onClick={() => setCardDensity("large")}
-              aria-label="Spacious"
-              aria-pressed={cardDensity === "large"}
-              className={`h-9 w-9 ${tc.iconButton} ${
-                cardDensity === "large" ? tc.pressed : ""
-              }`}
-            >
-              <DensityLargeIcon />
-            </button>
-          </Tooltip>
-          <span aria-hidden className={`${tc.separator} self-stretch w-px`} />
-          <Tooltip content="Dynamic">
-            <button
-              type="button"
-              onClick={() => setCardDensity("dynamic")}
-              aria-label="Dynamic"
-              aria-pressed={cardDensity === "dynamic"}
-              className={`h-9 w-9 ${tc.iconButton} ${
-                cardDensity === "dynamic" ? tc.pressed : ""
-              }`}
-            >
-              <DensityDynamicIcon />
-            </button>
-          </Tooltip>
+          {DENSITY_OPTIONS.map(({ value, label, Icon }, i) => (
+            <span key={value} className="contents">
+              {i > 0 && (
+                <span
+                  aria-hidden
+                  className={`${tc.separator} self-stretch w-px`}
+                />
+              )}
+              <Tooltip content={label}>
+                <button
+                  type="button"
+                  onClick={() => setCardDensity(value)}
+                  aria-label={label}
+                  aria-pressed={cardDensity === value}
+                  className={`h-9 w-9 ${tc.iconButton} ${
+                    cardDensity === value ? tc.pressed : ""
+                  }`}
+                >
+                  <Icon />
+                </button>
+              </Tooltip>
+            </span>
+          ))}
         </div>
       </fieldset>
     </fieldset>

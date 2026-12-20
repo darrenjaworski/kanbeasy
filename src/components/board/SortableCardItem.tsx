@@ -141,7 +141,6 @@ function SortableCardItemImpl({
         <CardControls
           index={index}
           canDrag={canDrag}
-          showDragHandle
           cardTitle={card.title}
           onCopy={handleCopy}
           onArchive={handleArchive}

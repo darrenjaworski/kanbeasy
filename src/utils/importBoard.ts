@@ -148,12 +148,8 @@ export function validateExportData(parsed: unknown): ImportResult {
   // Card type settings (v5+). The default preset is "none", so boards that
   // predate card types import with no types. Support both new (cardType*)
   // and legacy (ticketType*) export field names.
-  const defaultPreset = CARD_TYPE_PRESETS.find(
-    (p) => p.id === NO_TYPES_PRESET_ID,
-  );
-
   let cardTypePresetId = NO_TYPES_PRESET_ID;
-  let cardTypes: CardType[] = defaultPreset ? [...defaultPreset.types] : [];
+  let cardTypes: CardType[] = [];
 
   if (version >= 5) {
     // Parse preset ID (accept both old and new field names)

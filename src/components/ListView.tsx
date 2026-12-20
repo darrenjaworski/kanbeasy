@@ -128,36 +128,15 @@ function CardTable({
       <table className="w-full text-sm">
         <thead>
           <tr className={`${tc.glass} border-b ${tc.border}`}>
-            <SortHeader
-              label="#"
-              sort={sort}
-              onCycleSort={onCycleSort}
-              sortKey="number"
-            />
-            <SortHeader
-              label="Title"
-              sort={sort}
-              onCycleSort={onCycleSort}
-              sortKey="title"
-            />
-            <SortHeader
-              label="Due Date"
-              sort={sort}
-              onCycleSort={onCycleSort}
-              sortKey="dueDate"
-            />
-            <SortHeader
-              label="Column"
-              sort={sort}
-              onCycleSort={onCycleSort}
-              sortKey="column"
-            />
-            <SortHeader
-              label="Created"
-              sort={sort}
-              onCycleSort={onCycleSort}
-              sortKey="created"
-            />
+            {SORT_OPTIONS.map(({ key, label }) => (
+              <SortHeader
+                key={key}
+                label={label}
+                sortKey={key}
+                sort={sort}
+                onCycleSort={onCycleSort}
+              />
+            ))}
           </tr>
         </thead>
         <tbody>

@@ -5,6 +5,7 @@ import { tc } from "../theme/classNames";
 import { STORAGE_KEYS } from "../constants/storage";
 import { kvGet, kvSet } from "../utils/db";
 import { useIsMobile } from "../hooks";
+import { commandPaletteShortcut } from "../utils/shortcutLabel";
 
 export function WelcomeModal() {
   const isMobile = useIsMobile();
@@ -40,7 +41,9 @@ export function WelcomeModal() {
           <li>
             Everything stays on this device. Back it up from Settings → Data.
           </li>
-          {!isMobile && <li>Press ⌘K (Ctrl+K) to see every command.</li>}
+          {!isMobile && (
+            <li>Press {commandPaletteShortcut()} to see every command.</li>
+          )}
         </ul>
       </div>
       <button

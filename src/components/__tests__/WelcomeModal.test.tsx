@@ -58,14 +58,15 @@ describe("WelcomeModal", () => {
     mockMatchMedia(false);
     render(<WelcomeModal />);
     expect(
-      screen.getByText(/Press ⌘K \(Ctrl\+K\) to see every command/),
+      // jsdom's user agent is neither Mac nor iOS
+      screen.getByText("Press Ctrl+K to see every command."),
     ).toBeInTheDocument();
   });
 
   it("hides the keyboard shortcut tip on mobile", () => {
     mockMatchMedia(true);
     render(<WelcomeModal />);
-    expect(screen.queryByText(/Press ⌘K/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/to see every command/)).not.toBeInTheDocument();
     expect(
       screen.getByText("Move cards to the right as work progresses."),
     ).toBeInTheDocument();

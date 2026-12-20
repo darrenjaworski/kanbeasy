@@ -54,7 +54,7 @@ test.describe("List view", () => {
     await expect(headers).toHaveCount(5);
     await expect(headers.nth(0)).toHaveText("#");
     await expect(headers.nth(1)).toHaveText("Title");
-    await expect(headers.nth(2)).toHaveText("Due Date");
+    await expect(headers.nth(2)).toHaveText("Due date");
     await expect(headers.nth(3)).toHaveText("Column");
     await expect(headers.nth(4)).toHaveText("Created");
     await expect(page.getByRole("columnheader", { name: "Type" })).toHaveCount(

@@ -153,6 +153,31 @@ describe("ListView sorting", () => {
     expect(cardTitles()).toEqual(["In done first", "In todo"]);
   });
 
+  it("sorts by card number and moves the sort indicator between headers", async () => {
+    const user = userEvent.setup();
+    const now = Date.now();
+    seedBoard([
+      seedCard("card-1", 2, "Second", "col-1", "To Do", now),
+      seedCard("card-2", 10, "Tenth", "col-1", "To Do", now),
+      seedCard("card-3", 1, "First", "col-2", "Done", now),
+    ]);
+    renderApp();
+
+    const numberHeader = screen.getByRole("columnheader", { name: "#" });
+    const titleHeader = screen.getByRole("columnheader", { name: /title/i });
+
+    await user.click(within(numberHeader).getByRole("button"));
+    // Numeric, not lexical: 10 sorts after 2
+    expect(cardTitles()).toEqual(["First", "Second", "Tenth"]);
+    expect(numberHeader).toHaveAttribute("aria-sort", "ascending");
+
+    await user.click(within(titleHeader).getByRole("button"));
+    expect(numberHeader).toHaveAttribute("aria-sort", "none");
+    // A new column always starts ascending
+    expect(titleHeader).toHaveAttribute("aria-sort", "ascending");
+    expect(cardTitles()).toEqual(["First", "Second", "Tenth"]);
+  });
+
   it("has no Type header and renders # through Created", () => {
     const now = Date.now();
     seedBoard([seedCard("card-1", 1, "Only", "col-1", "To Do", now)]);
@@ -161,7 +186,7 @@ describe("ListView sorting", () => {
     const headers = screen
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).toEqual(["#", "Title", "Due Date", "Column", "Created"]);
+    expect(headers).toEqual(["#", "Title", "Due date", "Column", "Created"]);
     expect(
       screen.queryByRole("columnheader", { name: "Type" }),
     ).not.toBeInTheDocument();
