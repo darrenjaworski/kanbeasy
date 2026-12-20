@@ -391,12 +391,43 @@ describe("validateExportData", () => {
     expect(result.data.archive[0].title).toBe("Valid");
   });
 
-  it("v1-4 imports default cardTypePresetId to development", () => {
+  it("v4 imports default cardTypePresetId to development", () => {
     const result = validateExportData(makeExportData({ version: 4 }));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.data.settings.cardTypePresetId).toBe("development");
     expect(result.data.settings.cardTypes.length).toBeGreaterThan(0);
+  });
+
+  it.each([8, 9, 10, 11])("accepts v%i export data", (version) => {
+    const result = validateExportData(makeExportData({ version }));
+    expect(result.ok).toBe(true);
+  });
+
+  it("ignores a removed compactHeader key in v8-v10 exports", () => {
+    const result = validateExportData(
+      makeExportData({
+        version: 10,
+        settings: {
+          theme: "light-slate",
+          themePreference: "light",
+          cardDensity: "medium",
+          columnResizingEnabled: "false",
+          deleteColumnWarning: "true",
+          compactHeader: "true",
+        },
+      }),
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.settings).not.toHaveProperty("compactHeader");
+  });
+
+  it("rejects version 12 with the v11 error message", () => {
+    const result = validateExportData(makeExportData({ version: 12 }));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toContain("Only versions 1–11 are supported.");
   });
 
   it("v5 import preserves card type settings", () => {

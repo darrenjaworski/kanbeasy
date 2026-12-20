@@ -13,7 +13,7 @@ vi.mock("../../../hooks", () => ({
 }));
 
 vi.mock("../../../theme/useTheme", () => ({
-  useTheme: () => ({ holdToDragEnabled: false }),
+  useTheme: () => ({}),
 }));
 
 const mockUseSortable = vi.fn();

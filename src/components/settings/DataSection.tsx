@@ -131,7 +131,6 @@ export function DataSection() {
     setCardTypePresetId,
     setCardTypes,
     setDefaultCardTypeId,
-    setCompactHeader,
     resetSettings,
   } = useTheme();
   const { setColumns, resetBoard, setNextCardNumber } = useBoard();
@@ -208,7 +207,6 @@ export function DataSection() {
     setCardTypePresetId(settings.cardTypePresetId);
     setCardTypes(settings.cardTypes);
     setDefaultCardTypeId(settings.defaultCardTypeId);
-    setCompactHeader(settings.compactHeader);
 
     setImportStatus("complete");
     show({ message: "Board imported" });

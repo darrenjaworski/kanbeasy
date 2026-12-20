@@ -11,12 +11,6 @@ export function BoardSettingsSection() {
     setDeleteColumnWarningEnabled,
     owlModeEnabled,
     setOwlModeEnabled,
-    keyboardShortcutsEnabled,
-    setKeyboardShortcutsEnabled,
-    columnOrderLocked,
-    setColumnOrderLocked,
-    holdToDragEnabled,
-    setHoldToDragEnabled,
   } = useTheme();
 
   return (
@@ -30,24 +24,6 @@ export function BoardSettingsSection() {
           onChange={setColumnResizingEnabled}
         />
       )}
-      {!isMobile && (
-        <ToggleSwitch
-          id="hold-to-drag"
-          label="Hold to drag (hide handles)"
-          description="Press and hold to drag cards and columns instead of using grip buttons"
-          checked={holdToDragEnabled}
-          onChange={setHoldToDragEnabled}
-        />
-      )}
-      {!isMobile && (
-        <ToggleSwitch
-          id="column-order-locked"
-          label="Lock column order"
-          description="Prevent columns from being reordered by drag and drop"
-          checked={columnOrderLocked}
-          onChange={setColumnOrderLocked}
-        />
-      )}
       <ToggleSwitch
         id="delete-column-warning"
         label="Warn before removing columns with cards"
@@ -55,15 +31,6 @@ export function BoardSettingsSection() {
         checked={deleteColumnWarningEnabled}
         onChange={setDeleteColumnWarningEnabled}
       />
-      {!isMobile && (
-        <ToggleSwitch
-          id="keyboard-shortcuts"
-          label="Keyboard shortcuts"
-          description="Use Cmd+K to open the command palette"
-          checked={keyboardShortcutsEnabled}
-          onChange={setKeyboardShortcutsEnabled}
-        />
-      )}
       <ToggleSwitch
         id="owl-mode"
         label="Owl assistant"

@@ -13,7 +13,6 @@ import {
 import { SearchInput } from "./SearchInput";
 import { ViewToggle } from "./ViewToggle";
 import { useBoard } from "../board/useBoard";
-import { useTheme } from "../theme/useTheme";
 import { tc } from "../theme/classNames";
 
 export type ActiveModal = "settings" | "analytics" | "archive" | null;
@@ -30,7 +29,6 @@ export function Header({
   onCloseModal,
 }: HeaderProps) {
   const { columns, archive } = useBoard();
-  const { compactHeader } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const hasCards = columns.some((c) => c.cards.length > 0);
@@ -73,9 +71,7 @@ export function Header({
                 disabled={!hasCards}
               >
                 <AnalyticsIcon className="size-4" />
-                {!compactHeader && (
-                  <span className="text-xs font-medium">Analytics</span>
-                )}
+                <span className="text-xs font-medium">Analytics</span>
               </button>
               <button
                 type="button"
@@ -86,9 +82,7 @@ export function Header({
                 disabled={!hasArchive}
               >
                 <ArchiveIcon className="size-4" />
-                {!compactHeader && (
-                  <span className="text-xs font-medium">Archive</span>
-                )}
+                <span className="text-xs font-medium">Archive</span>
               </button>
               <button
                 type="button"
@@ -97,9 +91,7 @@ export function Header({
                 onClick={() => onOpenModal("settings")}
               >
                 <SettingsGearIcon className="size-4" />
-                {!compactHeader && (
-                  <span className="text-xs font-medium">Settings</span>
-                )}
+                <span className="text-xs font-medium">Settings</span>
               </button>
             </div>
 

@@ -37,15 +37,5 @@ export type ThemeContextValue = Readonly<{
   setCardTypePresetId: (id: string) => void;
   defaultCardTypeId: string | null;
   setDefaultCardTypeId: (id: string | null) => void;
-  compactHeader: boolean;
-  setCompactHeader: (enabled: boolean) => void;
-  keyboardShortcutsEnabled: boolean;
-  setKeyboardShortcutsEnabled: (enabled: boolean) => void;
-  columnOrderLocked: boolean;
-  setColumnOrderLocked: (locked: boolean) => void;
-  accentGradientEnabled: boolean;
-  setAccentGradientEnabled: (enabled: boolean) => void;
-  holdToDragEnabled: boolean;
-  setHoldToDragEnabled: (enabled: boolean) => void;
   resetSettings: () => void;
 }>;

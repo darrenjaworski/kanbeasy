@@ -21,7 +21,6 @@ interface ValidatedImport {
     cardTypePresetId: string;
     cardTypes: CardType[];
     defaultCardTypeId: string | null;
-    compactHeader: boolean;
   };
 }
 
@@ -65,12 +64,13 @@ export function validateExportData(parsed: unknown): ImportResult {
     version !== 7 &&
     version !== 8 &&
     version !== 9 &&
-    version !== 10
+    version !== 10 &&
+    version !== 11
   ) {
     return {
       ok: false,
       error: version
-        ? `Unsupported export version: ${typeof version === "number" || typeof version === "string" ? String(version) : "unknown"}. Only versions 1–10 are supported.`
+        ? `Unsupported export version: ${typeof version === "number" || typeof version === "string" ? String(version) : "unknown"}. Only versions 1–11 are supported.`
         : "Missing export version.",
     };
   }
@@ -202,16 +202,6 @@ export function validateExportData(parsed: unknown): ImportResult {
     }
   }
 
-  // Compact header (v8+). Fall back to false for older versions.
-  const compactHeader =
-    version >= 8
-      ? typeof s.compactHeader === "string"
-        ? s.compactHeader === "true"
-        : typeof s.compactHeader === "boolean"
-          ? s.compactHeader
-          : false
-      : false;
-
   return {
     ok: true,
     data: {
@@ -229,7 +219,6 @@ export function validateExportData(parsed: unknown): ImportResult {
         cardTypePresetId,
         cardTypes,
         defaultCardTypeId,
-        compactHeader,
       },
     },
   };

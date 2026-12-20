@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
+import { useIsMobile } from "../hooks";
 import { tc } from "../theme/classNames";
 import { FilterIcon } from "./icons";
 
@@ -22,6 +23,13 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const [popoverPos, setPopoverPos] = useState({ top: 0, right: 0 });
+
+  const isMobile = useIsMobile();
+  const placeholder = isMobile
+    ? "Search cards"
+    : /Mac|iPhone|iPad/.test(navigator.userAgent)
+      ? "Search cards (⌘K for commands)"
+      : "Search cards (Ctrl+K for commands)";
 
   const hasCards = columns.some((c) => c.cards.length > 0);
   const showMatchCount =
@@ -82,7 +90,7 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
       <input
         id="search-cards"
         type="search"
-        placeholder="Search titles & descriptions..."
+        placeholder={placeholder}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         disabled={!hasCards}

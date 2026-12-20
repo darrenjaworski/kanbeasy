@@ -15,7 +15,7 @@ export function Board() {
   const { columns, addColumn, setColumns, updateCard, moveCard, archiveCard } =
     useBoard();
   const { showUndo } = useUndoToast();
-  const { cardDensity, cardTypes, columnOrderLocked } = useTheme();
+  const { cardDensity, cardTypes } = useTheme();
   const isMobile = useIsMobile();
 
   // Mobile: active column tab index
@@ -73,7 +73,6 @@ export function Board() {
         ) : (
           <DesktopBoard
             columns={columns}
-            columnOrderLocked={columnOrderLocked}
             activeType={activeType}
             activeCard={activeCard}
             handleDragStart={handleDragStart}

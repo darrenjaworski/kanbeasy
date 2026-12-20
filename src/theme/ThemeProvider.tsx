@@ -9,7 +9,7 @@ import type {
 import type { ThemeId, ThemeMode } from "./themes";
 import { getDefaultThemeForMode, getThemeById } from "./themes";
 import { kvGet, kvSet, kvRemove } from "../utils/db";
-import { STORAGE_KEYS } from "../constants/storage";
+import { STORAGE_KEYS, LEGACY_SETTING_KEYS } from "../constants/storage";
 import { updateFavicon } from "./favicon";
 import type { CardType } from "../constants/cardTypes";
 import { DEFAULT_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
@@ -142,31 +142,6 @@ export function ThemeProvider({
     STORAGE_KEYS.OWL_MODE_ENABLED,
     false,
   );
-  const [compactHeader, setCompactHeader] = useStoredBool(
-    STORAGE_KEYS.COMPACT_HEADER,
-    false,
-  );
-  const [keyboardShortcutsEnabled, setKeyboardShortcutsEnabled] = useStoredBool(
-    STORAGE_KEYS.KEYBOARD_SHORTCUTS_ENABLED,
-    false,
-  );
-  const [columnOrderLocked, setColumnOrderLocked] = useStoredBool(
-    STORAGE_KEYS.COLUMN_ORDER_LOCKED,
-    false,
-  );
-  const [accentGradientEnabled, setAccentGradientEnabled] = useStoredBool(
-    STORAGE_KEYS.ACCENT_GRADIENT_ENABLED,
-    false,
-  );
-  const [holdToDragEnabled, setHoldToDragEnabled] = useStoredBool(
-    STORAGE_KEYS.HOLD_TO_DRAG_ENABLED,
-    false,
-  );
-
-  // ── Accent gradient class on body ────────────────────────────────────────
-  useEffect(() => {
-    document.body.classList.toggle("accent-gradient", accentGradientEnabled);
-  }, [accentGradientEnabled]);
 
   // ── Card types (complex: preset lookup, conditional remove) ───────────────
   const [cardTypes, setCardTypes] = useState<CardType[]>(() =>
@@ -175,6 +150,14 @@ export function ThemeProvider({
   const [defaultCardTypeId, setDefaultCardTypeId] = useState<string | null>(
     () => kvGet<string>(STORAGE_KEYS.DEFAULT_CARD_TYPE, "") || null,
   );
+
+  // Settings removed in an earlier release: clear them from the device so
+  // they don't linger in storage or in exports.
+  useEffect(() => {
+    for (const key of LEGACY_SETTING_KEYS) {
+      kvRemove(key);
+    }
+  }, []);
 
   // ── Theme side-effects ────────────────────────────────────────────────────
 
@@ -254,12 +237,13 @@ export function ThemeProvider({
     kvRemove(STORAGE_KEYS.COLUMN_RESIZING_ENABLED);
     kvRemove(STORAGE_KEYS.DELETE_COLUMN_WARNING);
     kvRemove(STORAGE_KEYS.OWL_MODE_ENABLED);
-    kvRemove(STORAGE_KEYS.COMPACT_HEADER);
-    kvRemove(STORAGE_KEYS.KEYBOARD_SHORTCUTS_ENABLED);
-    kvRemove(STORAGE_KEYS.COLUMN_ORDER_LOCKED);
-    kvRemove(STORAGE_KEYS.ACCENT_GRADIENT_ENABLED);
-    kvRemove(STORAGE_KEYS.HOLD_TO_DRAG_ENABLED);
     kvRemove(STORAGE_KEYS.HAS_SEEN_WELCOME);
+
+    // Settings removed in an earlier release: clear them from the device so
+    // they don't linger in storage or in exports.
+    for (const key of LEGACY_SETTING_KEYS) {
+      kvRemove(key);
+    }
 
     setThemePreferenceState("system");
     setThemeId(getDefaultThemeForMode(getSystemTheme()).id);
@@ -272,21 +256,11 @@ export function ThemeProvider({
     const preset = CARD_TYPE_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
     if (preset) setCardTypes([...preset.types]);
     setDefaultCardTypeId(null);
-    setCompactHeader(false);
-    setKeyboardShortcutsEnabled(false);
-    setColumnOrderLocked(false);
-    setAccentGradientEnabled(false);
-    setHoldToDragEnabled(false);
   }, [
     setCardDensity,
     setCardTypePresetId,
-    setAccentGradientEnabled,
-    setHoldToDragEnabled,
-    setColumnOrderLocked,
     setColumnResizingEnabled,
-    setCompactHeader,
     setDeleteColumnWarningEnabled,
-    setKeyboardShortcutsEnabled,
     setOwlModeEnabled,
     setThemePreferenceState,
     setViewMode,
@@ -318,16 +292,6 @@ export function ThemeProvider({
       setCardTypePresetId,
       defaultCardTypeId,
       setDefaultCardTypeId,
-      compactHeader,
-      setCompactHeader,
-      keyboardShortcutsEnabled,
-      setKeyboardShortcutsEnabled,
-      columnOrderLocked,
-      setColumnOrderLocked,
-      accentGradientEnabled,
-      setAccentGradientEnabled,
-      holdToDragEnabled,
-      setHoldToDragEnabled,
       resetSettings,
     }),
     [
@@ -349,16 +313,7 @@ export function ThemeProvider({
       cardTypePresetId,
       setCardTypePresetId,
       defaultCardTypeId,
-      compactHeader,
-      setCompactHeader,
-      keyboardShortcutsEnabled,
-      setKeyboardShortcutsEnabled,
-      columnOrderLocked,
-      setColumnOrderLocked,
-      accentGradientEnabled,
-      setAccentGradientEnabled,
-      holdToDragEnabled,
-      setHoldToDragEnabled,
+      setDefaultCardTypeId,
       resetSettings,
     ],
   );

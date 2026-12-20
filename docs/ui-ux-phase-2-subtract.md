@@ -49,9 +49,9 @@
 
 _Theme state_
 
-- [ ] In `src/theme/ThemeProvider.tsx`, delete the `useStoredBool` state for `compactHeader`, `accentGradientEnabled`, `holdToDragEnabled`, `columnOrderLocked` and `keyboardShortcutsEnabled`, together with their setters, their lines in `resetSettings`, the `accent-gradient` body-class effect, and their fields in the context `value` and its dependency list.
-- [ ] Remove the same fields from `ThemeContextValue` in `src/theme/types.ts`.
-- [ ] In `src/constants/storage.ts`, remove the five keys from `STORAGE_KEYS` and add:
+- [x]] In `src/theme/ThemeProvider.tsx`, delete the `useStoredBool` state for `compactHeader`, `accentGradientEnabled`, `holdToDragEnabled`, `columnOrderLocked` and `keyboardShortcutsEnabled`, together with their setters, their lines in `resetSettings`, the `accent-gradient` body-class effect, and their fields in the context `value` and its dependency list.
+- [x]] Remove the same fields from `ThemeContextValue` in `src/theme/types.ts`.
+- [x]] In `src/constants/storage.ts`, remove the five keys from `STORAGE_KEYS` and add:
 
   ```ts
   /** Keys for settings that no longer exist. Removed from the device on load. */
@@ -64,44 +64,44 @@ _Theme state_
   ] as const;
   ```
 
-- [ ] In `ThemeProvider`, add a mount effect that calls `kvRemove(key)` for each legacy key. Include it in `resetSettings` too.
+- [x]] In `ThemeProvider`, add a mount effect that calls `kvRemove(key)` for each legacy key. Include it in `resetSettings` too.
 
 _UI_
 
-- [ ] `ThemeSection.tsx`: delete the Accent gradient and Compact header toggles.
-- [ ] `BoardSettingsSection.tsx`: delete the Hold to drag, Lock column order and Keyboard shortcuts toggles. What remains: Column resizing (desktop), Warn before removing columns, Owl assistant.
-- [ ] `src/index.css`: delete the `body.accent-gradient` rules (both the light and dark blocks).
-- [ ] `Header.tsx` and `ViewToggle.tsx`: remove `compactHeader`. Labels always show on desktop.
+- [x]] `ThemeSection.tsx`: delete the Accent gradient and Compact header toggles.
+- [x]] `BoardSettingsSection.tsx`: delete the Hold to drag, Lock column order and Keyboard shortcuts toggles. What remains: Column resizing (desktop), Warn before removing columns, Owl assistant.
+- [x]] `src/index.css`: delete the `body.accent-gradient` rules (both the light and dark blocks).
+- [x]] `Header.tsx` and `ViewToggle.tsx`: remove `compactHeader`. Labels always show on desktop.
 
 _Drag behavior_
 
-- [ ] `SortableCardItem.tsx`: remove `holdToDragEnabled` and the `rootDragProps` hold branch. The root always gets `ref={setNodeRef}`, and `CardControls` always gets `showDragHandle`.
-- [ ] `DesktopBoard.tsx`: `MouseSensor` uses `{ distance: 5 }` unconditionally. Remove the `holdToDrag` prop passed to `SortableColumnItem`.
-- [ ] `SortableColumnItem.tsx` and `Column.tsx`: remove the `holdToDrag`/`showDragHandle=false` paths.
-- [ ] `Board.tsx` and `DesktopBoard.tsx`: remove `columnOrderLocked`. Use `canDrag = columns.length > 1` and drop the `disabled` prop.
+- [x]] `SortableCardItem.tsx`: remove `holdToDragEnabled` and the `rootDragProps` hold branch. The root always gets `ref={setNodeRef}`, and `CardControls` always gets `showDragHandle`.
+- [x]] `DesktopBoard.tsx`: `MouseSensor` uses `{ distance: 5 }` unconditionally. Remove the `holdToDrag` prop passed to `SortableColumnItem`.
+- [x]] `SortableColumnItem.tsx` and `Column.tsx`: remove the `holdToDrag`/`showDragHandle=false` paths.
+- [x]] `Board.tsx` and `DesktopBoard.tsx`: remove `columnOrderLocked`. Use `canDrag = columns.length > 1` and drop the `disabled` prop.
 
 _⌘K always on_
 
-- [ ] `App.tsx`: remove the `keyboardShortcutsEnabled` guard in the `useCommandPaletteShortcut` callback.
-- [ ] `BottomBar.tsx`: delete the `keyboard-shortcut-hint` button and the `onOpenCommandPalette` prop, and update `App.tsx` to match.
-- [ ] `SearchInput.tsx`: on non-mobile, set the placeholder to `Search cards (⌘K for commands)` on Apple platforms (`/Mac|iPhone|iPad/.test(navigator.userAgent)`) and `Search cards (Ctrl+K for commands)` otherwise. Mobile: `Search cards`.
+- [x]] `App.tsx`: remove the `keyboardShortcutsEnabled` guard in the `useCommandPaletteShortcut` callback.
+- [x]] `BottomBar.tsx`: delete the `keyboard-shortcut-hint` button and the `onOpenCommandPalette` prop, and update `App.tsx` to match.
+- [x]] `SearchInput.tsx`: on non-mobile, set the placeholder to `Search cards (⌘K for commands)` on Apple platforms (`/Mac|iPhone|iPad/.test(navigator.userAgent)`) and `Search cards (Ctrl+K for commands)` otherwise. Mobile: `Search cards`.
 
 _Export / import (v11)_
 
-- [ ] `exportBoard.ts`: add `11` to the `version` union, emit `version: 11`, and remove `compactHeader` from `settings`.
-- [ ] `importBoard.ts`: accept `version === 11`; update the error text to "Only versions 1–11 are supported."; delete the v8+ `compactHeader` parsing and remove `compactHeader` from `ValidatedImport`. A v8–v10 file that contains `compactHeader` must still import successfully, with the key ignored.
-- [ ] `DataSection.tsx` `handleImport`: remove `setCompactHeader(...)`. Remove `setCompactHeader` from the destructured `useTheme()`.
+- [x]] `exportBoard.ts`: add `11` to the `version` union, emit `version: 11`, and remove `compactHeader` from `settings`.
+- [x]] `importBoard.ts`: accept `version === 11`; update the error text to "Only versions 1–11 are supported."; delete the v8+ `compactHeader` parsing and remove `compactHeader` from `ValidatedImport`. A v8–v10 file that contains `compactHeader` must still import successfully, with the key ignored.
+- [x]] `DataSection.tsx` `handleImport`: remove `setCompactHeader(...)`. Remove `setCompactHeader` from the destructured `useTheme()`.
 
 **Tests:**
 
-- [ ] Delete `src/__tests__/compact-header.test.tsx`.
-- [ ] Update `src/components/settings/__tests__/BoardSettingsSection.test.tsx`, `SettingsModal.test.tsx`, `src/__tests__/settings-modal.test.tsx` and `src/components/__tests__/BottomBar.test.tsx`.
-- [ ] `src/__tests__/export-board.test.tsx`: the export has `version: 11` and no `compactHeader`.
-- [ ] `src/__tests__/import-board.test.tsx`: a v10 file with `compactHeader: "true"` imports with `ok: true`; a v11 file imports; version 12 is rejected.
-- [ ] Update `src/theme/__tests__/resetSettings.test.tsx` (the five settings are no longer reset because they no longer exist; the legacy keys are removed).
-- [ ] Add a `ThemeProvider` test in `src/theme/__tests__/`: a pre-seeded `kanbeasy:holdToDragEnabled` key is removed after mount.
-- [ ] `tests-e2e/fixtures.ts`: remove `keyboardShortcutsEnabled` from `SeedConfig` and `buildStorageEntries`. Update `tests-e2e/command-palette.spec.ts` (⌘K works with no seed) and `tests-e2e/settings.spec.ts` (the toggles are gone).
-- [ ] `src/components/__tests__/CommandPalette.test.tsx`: the palette opens without any setting.
+- [x]] Delete `src/__tests__/compact-header.test.tsx`.
+- [x]] Update `src/components/settings/__tests__/BoardSettingsSection.test.tsx`, `SettingsModal.test.tsx`, `src/__tests__/settings-modal.test.tsx` and `src/components/__tests__/BottomBar.test.tsx`.
+- [x]] `src/__tests__/export-board.test.tsx`: the export has `version: 11` and no `compactHeader`.
+- [x]] `src/__tests__/import-board.test.tsx`: a v10 file with `compactHeader: "true"` imports with `ok: true`; a v11 file imports; version 12 is rejected.
+- [x]] Update `src/theme/__tests__/resetSettings.test.tsx` (the five settings are no longer reset because they no longer exist; the legacy keys are removed).
+- [x]] Add a `ThemeProvider` test in `src/theme/__tests__/`: a pre-seeded `kanbeasy:holdToDragEnabled` key is removed after mount.
+- [x]] `tests-e2e/fixtures.ts`: remove `keyboardShortcutsEnabled` from `SeedConfig` and `buildStorageEntries`. Update `tests-e2e/command-palette.spec.ts` (⌘K works with no seed) and `tests-e2e/settings.spec.ts` (the toggles are gone).
+- [x]] `src/components/__tests__/CommandPalette.test.tsx`: the palette opens without any setting.
 
 **Acceptance criteria:**
 

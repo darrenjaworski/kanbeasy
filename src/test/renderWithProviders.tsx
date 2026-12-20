@@ -36,10 +36,6 @@ export function makeThemeContext(
     setCardTypePresetId: noop,
     defaultCardTypeId: null,
     setDefaultCardTypeId: noop,
-    compactHeader: false,
-    setCompactHeader: noop,
-    keyboardShortcutsEnabled: false,
-    setKeyboardShortcutsEnabled: noop,
     resetSettings: noop,
     ...overrides,
   };

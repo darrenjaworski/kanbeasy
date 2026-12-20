@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Removed the Compact header, Accent gradient, Hold to drag, Lock column order, and Keyboard shortcuts settings. ⌘K / Ctrl+K now always opens the command palette, and there is no floating "Shortcuts" pill.
+
+### Changed
+
+- Board exports are now version 11 and no longer include the removed Compact header setting. Exports v1–v10 still import; a `compactHeader` value in a v8–v10 file is ignored.
+- Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
+
 ### Features
 
 - Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.

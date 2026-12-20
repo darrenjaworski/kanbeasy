@@ -27,7 +27,7 @@ const modes: readonly {
 ];
 
 export function ViewToggle({ mobile = false }: { mobile?: boolean }) {
-  const { viewMode, setViewMode, compactHeader } = useTheme();
+  const { viewMode, setViewMode } = useTheme();
   const { columns } = useBoard();
   const hasCards = columns.some((c) => c.cards.length > 0);
   const hasDueDates = columns.some((c) => c.cards.some((card) => card.dueDate));
@@ -92,9 +92,7 @@ export function ViewToggle({ mobile = false }: { mobile?: boolean }) {
             onClick={() => setViewMode(mode)}
           >
             <Icon className="size-4" />
-            {!compactHeader && (
-              <span className="text-xs font-medium">{shortLabel}</span>
-            )}
+            <span className="text-xs font-medium">{shortLabel}</span>
           </button>
         );
         return disabledReason ? (

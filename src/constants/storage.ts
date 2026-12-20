@@ -40,24 +40,18 @@ export const STORAGE_KEYS = {
   /** Default card type for new cards */
   DEFAULT_CARD_TYPE: "kanbeasy:defaultTicketType",
 
-  /** Compact header buttons (icon-only, no text labels) */
-  COMPACT_HEADER: "kanbeasy:compactHeader",
-
-  /** Keyboard shortcuts enabled */
-  KEYBOARD_SHORTCUTS_ENABLED: "kanbeasy:keyboardShortcutsEnabled",
-
-  /** Lock column order — prevents drag-to-reorder of columns */
-  COLUMN_ORDER_LOCKED: "kanbeasy:columnOrderLocked",
-
-  /** Accent gradient background enabled */
-  ACCENT_GRADIENT_ENABLED: "kanbeasy:accentGradientEnabled",
-
-  /** Whether the user has seen the welcome modal */
-  HAS_SEEN_WELCOME: "hasSeenWelcome",
-
   /** Settings section open/closed states (JSON object) */
   SETTINGS_SECTIONS: "kanbeasy:settingsSections",
 
-  /** Hold-to-drag mode — hides grip buttons and activates drag via press-and-hold */
-  HOLD_TO_DRAG_ENABLED: "kanbeasy:holdToDragEnabled",
+  /** Whether the user has seen the welcome modal */
+  HAS_SEEN_WELCOME: "hasSeenWelcome",
 } as const;
+
+/** Keys for settings that no longer exist. Removed from the device on load. */
+export const LEGACY_SETTING_KEYS = [
+  "kanbeasy:compactHeader",
+  "kanbeasy:accentGradientEnabled",
+  "kanbeasy:holdToDragEnabled",
+  "kanbeasy:columnOrderLocked",
+  "kanbeasy:keyboardShortcutsEnabled",
+] as const;

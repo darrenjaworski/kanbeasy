@@ -62,6 +62,12 @@ describe("CommandPalette", () => {
     expect(screen.getByTestId("command-palette-input")).toBeInTheDocument();
   });
 
+  it("opens without any keyboard-shortcuts setting", () => {
+    // ⌘K is unconditional: the palette must not depend on a stored preference
+    renderPalette(true, vi.fn(), {}, {});
+    expect(screen.getByTestId("command-palette")).toBeInTheDocument();
+  });
+
   it("shows all enabled actions", () => {
     const col = makeColumn({ id: "col-1", title: "To Do" });
     renderPalette(true, vi.fn(), { columns: [col] });

@@ -97,7 +97,7 @@ describe("exportBoard", () => {
 
     const data = JSON.parse(capturedJson);
 
-    expect(data.version).toBe(10);
+    expect(data.version).toBe(11);
     expect(data.exportedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(data.board).toEqual(boardData);
     expect(data.settings).toEqual({
@@ -111,8 +111,8 @@ describe("exportBoard", () => {
       cardTypePreset: "",
       cardTypes: "",
       defaultCardType: "",
-      compactHeader: "",
     });
+    expect(data.settings).not.toHaveProperty("compactHeader");
   });
 
   it("generates filename with YYYY-MM-DD pattern", () => {
@@ -128,7 +128,7 @@ describe("exportBoard", () => {
 
     const data = JSON.parse(capturedJson);
 
-    expect(data.version).toBe(10);
+    expect(data.version).toBe(11);
     expect(data.board).toBeNull();
     expect(data.settings.theme).toBe("");
     expect(data.settings.cardDensity).toBe("");

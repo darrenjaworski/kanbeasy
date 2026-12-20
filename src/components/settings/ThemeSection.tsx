@@ -8,8 +8,6 @@ import {
   DensityLargeIcon,
   DensityDynamicIcon,
 } from "../icons";
-import { ToggleSwitch } from "../shared/ToggleSwitch";
-import { useIsMobile } from "../../hooks";
 
 const lightThemes = themes.filter((t) => t.mode === "light");
 const darkThemes = themes.filter((t) => t.mode === "dark");
@@ -25,7 +23,6 @@ const MODE_OPTIONS: { value: ThemePreference; label: string }[] = [
 ];
 
 export function ThemeSection() {
-  const isMobile = useIsMobile();
   const {
     themeId,
     setThemeId,
@@ -34,10 +31,6 @@ export function ThemeSection() {
     setThemePreference,
     cardDensity,
     setCardDensity,
-    compactHeader,
-    setCompactHeader,
-    accentGradientEnabled,
-    setAccentGradientEnabled,
   } = useTheme();
 
   const handleModeSwitch = (pref: ThemePreference) => {
@@ -159,23 +152,6 @@ export function ThemeSection() {
           </button>
         </div>
       </fieldset>
-      <div className="h-0.5" />
-      <ToggleSwitch
-        id="accent-gradient"
-        label="Accent gradient"
-        description="Subtle background glow using the accent color"
-        checked={accentGradientEnabled}
-        onChange={setAccentGradientEnabled}
-      />
-      {!isMobile && (
-        <ToggleSwitch
-          id="compact-header"
-          label="Compact header"
-          description="Hide text labels on header buttons"
-          checked={compactHeader}
-          onChange={setCompactHeader}
-        />
-      )}
     </fieldset>
   );
 }

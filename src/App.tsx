@@ -14,15 +14,14 @@ import { useUndoToastGuard } from "./board/useUndoToast";
 
 function App() {
   useUndoToastGuard();
-  const { viewMode, keyboardShortcutsEnabled } = useTheme();
+  const { viewMode } = useTheme();
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
 
   useCommandPaletteShortcut(
     useCallback(() => {
-      if (!keyboardShortcutsEnabled) return;
       setCommandPaletteOpen((prev) => !prev);
-    }, [keyboardShortcutsEnabled]),
+    }, []),
   );
 
   return (
@@ -36,7 +35,7 @@ function App() {
       {viewMode === "board" && <Board />}
       {viewMode === "list" && <ListView />}
       {viewMode === "calendar" && <CalendarView />}
-      <BottomBar onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
+      <BottomBar />
       <OwlBuddy />
       <HostClipboardBridge />
       <CommandPalette

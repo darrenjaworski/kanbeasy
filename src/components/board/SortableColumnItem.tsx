@@ -1,5 +1,4 @@
 import { useMemo, type CSSProperties } from "react";
-import { asDOMAttributes } from "../../utils/dnd";
 import type { Card } from "../../board/types";
 import { Column } from "./Column";
 import { useSortable } from "@dnd-kit/sortable";
@@ -10,33 +9,24 @@ export function SortableColumnItem({
   title,
   cards,
   canDrag,
-  disabled,
   style,
   index,
   columnCount,
   onOpenDetail,
-  holdToDrag = false,
 }: Readonly<{
   id: string;
   title: string;
   cards: Card[];
   canDrag: boolean;
-  disabled?: boolean;
   style?: React.CSSProperties;
   index?: number;
   columnCount?: number;
   onOpenDetail?: (cardId: string) => void;
-  holdToDrag?: boolean;
 }>) {
-  const {
-    attributes,
-    listeners,
-    setActivatorNodeRef,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id, data: { type: "column" }, disabled });
+  const { setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    data: { type: "column" },
+  });
 
   const combinedStyle: CSSProperties = useMemo(
     () => ({
@@ -48,12 +38,8 @@ export function SortableColumnItem({
     [style, transform, transition, isDragging],
   );
 
-  const rootListeners = holdToDrag
-    ? asDOMAttributes<HTMLDivElement>(attributes, listeners)
-    : undefined;
-
   return (
-    <div ref={setNodeRef} style={combinedStyle} {...rootListeners}>
+    <div ref={setNodeRef} style={combinedStyle}>
       <Column
         index={index}
         id={id}
@@ -63,13 +49,6 @@ export function SortableColumnItem({
         columnCount={columnCount}
         onOpenDetail={onOpenDetail}
         isDragging={isDragging}
-        showDragHandle={!holdToDrag}
-        dragHandleRef={holdToDrag ? undefined : setActivatorNodeRef}
-        dragHandleProps={
-          holdToDrag
-            ? undefined
-            : asDOMAttributes<HTMLButtonElement>(attributes, listeners)
-        }
       />
     </div>
   );
