@@ -4,7 +4,7 @@ import type { CardType } from "../constants/cardTypes";
 import { isArchivedCard, isColumn } from "../board/validation";
 import { themes } from "../theme/themes";
 import { migrateColumnsWithNumbering } from "../board/migration";
-import { DEFAULT_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
+import { NO_TYPES_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
 
 interface ValidatedImport {
   columns: Column[];
@@ -145,14 +145,15 @@ export function validateExportData(parsed: unknown): ImportResult {
       ? (s.viewMode as ViewMode)
       : "board";
 
-  // Card type settings (v5+). Fall back to Development preset for older versions.
-  // Support both new (cardType*) and legacy (ticketType*) export field names.
+  // Card type settings (v5+). The default preset is "none", so boards that
+  // predate card types import with no types. Support both new (cardType*)
+  // and legacy (ticketType*) export field names.
   const defaultPreset = CARD_TYPE_PRESETS.find(
-    (p) => p.id === DEFAULT_PRESET_ID,
-  )!;
+    (p) => p.id === NO_TYPES_PRESET_ID,
+  );
 
-  let cardTypePresetId = DEFAULT_PRESET_ID;
-  let cardTypes: CardType[] = [...defaultPreset.types];
+  let cardTypePresetId = NO_TYPES_PRESET_ID;
+  let cardTypes: CardType[] = defaultPreset ? [...defaultPreset.types] : [];
 
   if (version >= 5) {
     // Parse preset ID (accept both old and new field names)
@@ -187,6 +188,10 @@ export function validateExportData(parsed: unknown): ImportResult {
       )
     ) {
       cardTypes = parsedTypes as CardType[];
+    } else {
+      // Invalid types: fall back to the selected preset, if it has any.
+      const preset = CARD_TYPE_PRESETS.find((p) => p.id === cardTypePresetId);
+      cardTypes = preset ? [...preset.types] : [];
     }
   }
 

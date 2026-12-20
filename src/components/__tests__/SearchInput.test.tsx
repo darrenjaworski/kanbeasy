@@ -61,6 +61,7 @@ describe("SearchInput — card type filter button", () => {
   it("filter button is enabled when card types exist and board has cards", () => {
     seedBoardWithCards();
     seedKv(STORAGE_KEYS.CARD_TYPES, TWO_CARD_TYPES);
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "custom");
     renderApp();
     expect(
       screen.getByRole("button", { name: /filter by card type/i }),
@@ -73,6 +74,7 @@ describe("SearchInput — card type filter popover", () => {
     resetCardNumber();
     seedBoardWithCards();
     seedKv(STORAGE_KEYS.CARD_TYPES, TWO_CARD_TYPES);
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "custom");
   });
 
   it("clicking the filter button opens the popover", async () => {

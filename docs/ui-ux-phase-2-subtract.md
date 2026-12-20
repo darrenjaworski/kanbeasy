@@ -229,25 +229,25 @@ _Export / import (v11)_
 
 **Steps:**
 
-- [ ] `cardTypes.ts`: add `export const NO_TYPES_PRESET_ID = "none";` and change `DEFAULT_PRESET_ID` to `NO_TYPES_PRESET_ID`.
-- [ ] `ThemeProvider.tsx`:
-  - `getInitialCardTypePresetId` accepts `"none"` as a valid stored value.
-  - `getInitialCardTypes("none")` returns `[]`.
-  - `resetSettings` resets to `"none"` with `[]` types.
-- [ ] **Existing users are unaffected:** `useStoredString` persists the preset on first render, so any existing install already has `"development"` (or another value) stored. Add a test proving it.
-- [ ] `CardTypeSection.tsx`: add a "None" option at the top of the Preset select. When the preset is `"none"`, hide "Default type for new cards" and the "Edit types" disclosure, and show a hint: "Card types add a colored label like `bug-12`. Pick a preset to start." Picking a preset from None loads that preset's types (existing behavior).
-- [ ] `CardDetailModal.tsx`: don't render the Type field when `cardTypes.length === 0`.
-- [ ] `BoardProvider.tsx` `createInitialBoard`: seed all four starter cards with `cardTypeId: null` and no `cardTypeLabel` or `cardTypeColor`. Keep the titles, descriptions, checklists and due dates. They now display as `#1`–`#4`.
-- [ ] `importBoard.ts`: the pre-v5 fallback already uses `DEFAULT_PRESET_ID`. Confirm it now resolves to `"none"` with `[]` types, which is correct because those files predate types.
+- [x] `cardTypes.ts`: add `export const NO_TYPES_PRESET_ID = "none";` and change `DEFAULT_PRESET_ID` to `NO_TYPES_PRESET_ID`.
+- [x] `ThemeProvider.tsx`:
+  - [x] `getInitialCardTypePresetId` accepts `"none"` as a valid stored value.
+  - [x] `getInitialCardTypes("none")` returns `[]`.
+  - [x] `resetSettings` resets to `"none"` with `[]` types.
+- [x] **Existing users are unaffected:** `useStoredString` persists the preset on first render, so any existing install already has `"development"` (or another value) stored. Add a test proving it.
+- [x] `CardTypeSection.tsx`: add a "None" option at the top of the Preset select. When the preset is `"none"`, hide "Default type for new cards" and the "Edit types" disclosure, and show a hint: "Card types add a colored label like `bug-12`. Pick a preset to start." Picking a preset from None loads that preset's types (existing behavior).
+- [x] `CardDetailModal.tsx`: don't render the Type field when `cardTypes.length === 0`.
+- [x] `BoardProvider.tsx` `createInitialBoard`: seed all four starter cards with `cardTypeId: null` and no `cardTypeLabel` or `cardTypeColor`. Keep the titles, descriptions, checklists and due dates. They now display as `#1`–`#4`.
+- [x] `importBoard.ts`: the pre-v5 fallback already uses `DEFAULT_PRESET_ID`. Confirm it now resolves to `"none"` with `[]` types, which is correct because those files predate types.
 
 **Tests:**
 
-- [ ] `src/__tests__/initial-board.test.tsx`: starter cards have no type and render as `#1`…`#4`.
-- [ ] Add a `ThemeProvider` test in `src/theme/__tests__/`: with no stored preset → `"none"` and `[]`; with stored `"development"` → the Development types survive. Update `src/theme/__tests__/defaultCardType.test.tsx` and `resetSettings.test.tsx` for the new default.
-- [ ] `src/components/settings/__tests__/CardTypeSection.test.tsx`: the None option exists and hides the editor; switching to Personal loads its types.
-- [ ] `src/components/board/__tests__/CardDetailModal.test.tsx`: no Type field without types.
-- [ ] `src/__tests__/import-board.test.tsx`: a v4 file imports with preset `"none"`.
-- [ ] Update `tests-e2e/welcome.spec.ts`, `default-card-type.spec.ts`, `card-numbering.spec.ts` and `card-type-filter.spec.ts`. Specs that need types must seed `cardTypePreset` and `cardTypes` explicitly through `fixtures.ts`.
+- [x] `src/__tests__/initial-board.test.tsx`: starter cards have no type and render as `#1`…`#4`.
+- [x] Add a `ThemeProvider` test in `src/theme/__tests__/`: with no stored preset → `"none"` and `[]`; with stored `"development"` → the Development types survive. Update `src/theme/__tests__/defaultCardType.test.tsx` and `resetSettings.test.tsx` for the new default.
+- [x] `src/components/settings/__tests__/CardTypeSection.test.tsx`: the None option exists and hides the editor; switching to Personal loads its types.
+- [x] `src/components/board/__tests__/CardDetailModal.test.tsx`: no Type field without types.
+- [x] `src/__tests__/import-board.test.tsx`: a v4 file imports with preset `"none"`.
+- [x] Update `tests-e2e/welcome.spec.ts`, `default-card-type.spec.ts`, `card-numbering.spec.ts` and `card-type-filter.spec.ts`. Specs that need types must seed `cardTypePreset` and `cardTypes` explicitly through `fixtures.ts`.
 
 **Acceptance criteria:**
 

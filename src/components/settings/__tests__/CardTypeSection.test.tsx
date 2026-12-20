@@ -4,10 +4,23 @@ import { CardTypeSection } from "../CardTypeSection";
 import { ThemeProvider } from "../../../theme/ThemeProvider";
 import { BoardProvider } from "../../../board/BoardProvider";
 import { CARD_TYPE_PRESETS } from "../../../constants/cardTypes";
+import { STORAGE_KEYS } from "../../../constants/storage";
 import { describe, beforeEach, it, expect, vi } from "vitest";
-import { seedBoard, getBoard } from "../../../utils/db";
+import { seedBoard, seedKv, getBoard } from "../../../utils/db";
 
 function renderSection() {
+  seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
+  return render(
+    <BoardProvider>
+      <ThemeProvider>
+        <CardTypeSection />
+      </ThemeProvider>
+    </BoardProvider>,
+  );
+}
+
+function renderNoneSection() {
+  seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "none");
   return render(
     <BoardProvider>
       <ThemeProvider>
@@ -467,6 +480,31 @@ describe("CardTypeSection", () => {
 
       // Same number of color buttons (one palette, not two)
       expect(secondPickers).toHaveLength(firstPickers.length);
+    });
+  });
+
+  describe("None preset", () => {
+    it("shows None and hides the default type and editor", () => {
+      renderNoneSection();
+      expect(screen.getByTestId("card-type-preset")).toHaveValue("none");
+      expect(
+        screen.queryByTestId("card-type-editor-toggle"),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByTestId("default-card-type")).not.toBeInTheDocument();
+      expect(screen.getByText(/Pick a preset to start/)).toBeInTheDocument();
+    });
+
+    it("loads Personal types when a preset is picked from None", () => {
+      renderNoneSection();
+      fireEvent.change(screen.getByTestId("card-type-preset"), {
+        target: { value: "personal" },
+      });
+
+      expect(screen.getByTestId("card-type-editor-toggle")).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId("card-type-editor-toggle"));
+      for (const type of personalPreset.types) {
+        expect(screen.getByDisplayValue(type.id)).toBeInTheDocument();
+      }
     });
   });
 });

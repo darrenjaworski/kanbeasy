@@ -12,7 +12,7 @@ import { kvGet, kvSet, kvRemove } from "../utils/db";
 import { STORAGE_KEYS, LEGACY_SETTING_KEYS } from "../constants/storage";
 import { updateFavicon } from "./favicon";
 import type { CardType } from "../constants/cardTypes";
-import { DEFAULT_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
+import { NO_TYPES_PRESET_ID, CARD_TYPE_PRESETS } from "../constants/cardTypes";
 import { useStoredBool, useStoredString } from "./useStoredSetting";
 
 function getSystemTheme(): ThemeMode {
@@ -90,13 +90,18 @@ function getInitialViewMode(): ViewMode {
 
 function getInitialCardTypePresetId(): string {
   const stored = kvGet<string>(STORAGE_KEYS.CARD_TYPE_PRESET, "");
-  if (CARD_TYPE_PRESETS.some((p) => p.id === stored) || stored === "custom") {
+  if (
+    stored === NO_TYPES_PRESET_ID ||
+    CARD_TYPE_PRESETS.some((p) => p.id === stored) ||
+    stored === "custom"
+  ) {
     return stored;
   }
-  return DEFAULT_PRESET_ID;
+  return NO_TYPES_PRESET_ID;
 }
 
 function getInitialCardTypes(presetId: string): CardType[] {
+  if (presetId === NO_TYPES_PRESET_ID) return [];
   const stored = kvGet<CardType[] | null>(STORAGE_KEYS.CARD_TYPES, null);
   if (Array.isArray(stored) && stored.length > 0) {
     return stored;
@@ -252,9 +257,9 @@ export function ThemeProvider({
     setDeleteColumnWarningEnabled(true);
     setOwlModeEnabled(false);
     setViewMode("board");
-    setCardTypePresetId(DEFAULT_PRESET_ID);
-    const preset = CARD_TYPE_PRESETS.find((p) => p.id === DEFAULT_PRESET_ID);
-    if (preset) setCardTypes([...preset.types]);
+    setCardTypePresetId(NO_TYPES_PRESET_ID);
+    // The default preset ("none") carries no types
+    setCardTypes([]);
     setDefaultCardTypeId(null);
   }, [
     setCardDensity,

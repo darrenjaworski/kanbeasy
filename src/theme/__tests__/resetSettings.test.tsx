@@ -75,17 +75,19 @@ describe("resetSettings", () => {
     expect(result.current.viewMode).toBe("board");
   });
 
-  it("resets card type preset to development", () => {
+  it("resets card type preset to none with no types", () => {
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     act(() => result.current.setCardTypePresetId("personal"));
     expect(result.current.cardTypePresetId).toBe("personal");
 
     act(() => result.current.resetSettings());
-    expect(result.current.cardTypePresetId).toBe("development");
+    expect(result.current.cardTypePresetId).toBe("none");
+    expect(result.current.cardTypes).toEqual([]);
   });
 
   it("resets default card type to null", () => {
+    seedKv(STORAGE_KEYS.CARD_TYPE_PRESET, "development");
     const { result } = renderHook(() => useTheme(), { wrapper });
 
     act(() => result.current.setDefaultCardTypeId("feat"));

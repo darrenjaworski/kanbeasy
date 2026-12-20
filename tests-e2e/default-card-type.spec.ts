@@ -1,6 +1,25 @@
 import { test, expect, idbKvGet } from "./fixtures";
 import type { Page } from "@playwright/test";
 
+test.use({
+  seed: {
+    cardTypePreset: "development",
+    cardTypes: [
+      { id: "feat", label: "Feature", color: "#22c55e" },
+      { id: "fix", label: "Fix", color: "#ef4444" },
+      { id: "refactor", label: "Refactor", color: "#6366f1" },
+      { id: "chore", label: "Chore", color: "#64748b" },
+      { id: "test", label: "Test", color: "#f59e0b" },
+      { id: "docs", label: "Docs", color: "#06b6d4" },
+      { id: "style", label: "Style", color: "#ec4899" },
+      { id: "ci", label: "CI", color: "#8b5cf6" },
+      { id: "build", label: "Build", color: "#f97316" },
+      { id: "perf", label: "Perf", color: "#14b8a6" },
+      { id: "revert", label: "Revert", color: "#a855f7" },
+    ],
+  },
+});
+
 /** Open settings, expand Ticket Types section, return the dialog locator. */
 async function openCardTypeSettings(page: Page) {
   await page.getByRole("button", { name: /open settings/i }).click();
@@ -33,16 +52,18 @@ test("new cards get the default card type", async ({ page }) => {
   await expect(card.locator("text=feat-1")).toBeVisible();
 });
 
-test("new cards have no type when default is None", async ({ page }) => {
+test("new cards have no type when the preset is None", async ({ page }) => {
   // Create a column
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
   await expect(column).toBeVisible();
 
-  // Verify default type is None by default
+  // Switch to the None preset: the default-type dropdown disappears
   const dlg = await openCardTypeSettings(page);
-  const defaultSelect = dlg.getByTestId("default-card-type");
-  await expect(defaultSelect).toHaveValue("");
+  await dlg.getByTestId("card-type-preset").selectOption("none");
+  await expect(dlg.getByTestId("card-type-preset")).toHaveValue("none");
+  await expect(dlg.getByTestId("default-card-type")).toHaveCount(0);
+  await expect(dlg.getByText(/Pick a preset to start/)).toBeVisible();
   await dlg.getByRole("button", { name: /close settings/i }).click();
 
   // Add a card — badge should show "#1" (no type prefix)

@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added agent-ready implementation plans for the four UI/UX phases (`docs/ui-ux-phase-1-trust-fixes.md` through `docs/ui-ux-phase-4-polish.md`) and a shared `docs/ui-ux-implementation-guide.md` with conventions and the decision record; linked them from the design review.
 - Added Task 2.7 to the Phase 2 plan (`docs/ui-ux-phase-2-subtract.md`): let keyboard users reach a toast's Undo and Dismiss while a modal's focus trap is active, a limitation found while reviewing the Phase 1 undo toasts.
 - Settings now opens with Appearance expanded, shows three theme tiles plus a "More themes (N)" reveal instead of the full grid, and tooltips the density buttons. Data actions are grouped under a "Danger zone" heading with compact buttons.
+- New boards and new installs start with no card types (the "None" preset); the starter cards render as #1–#4 with no type prefix. Existing users keep their stored preset, and importing older files still resolves to the "None" preset with no types.
 
 ## [1.53.8] - 2026-11-14
 

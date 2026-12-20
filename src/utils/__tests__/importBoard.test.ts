@@ -391,12 +391,12 @@ describe("validateExportData", () => {
     expect(result.data.archive[0].title).toBe("Valid");
   });
 
-  it("v4 imports default cardTypePresetId to development", () => {
+  it("v4 imports the none preset with no card types", () => {
     const result = validateExportData(makeExportData({ version: 4 }));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.settings.cardTypePresetId).toBe("development");
-    expect(result.data.settings.cardTypes.length).toBeGreaterThan(0);
+    expect(result.data.settings.cardTypePresetId).toBe("none");
+    expect(result.data.settings.cardTypes).toEqual([]);
   });
 
   it.each([8, 9, 10, 11])("accepts v%i export data", (version) => {
@@ -452,7 +452,7 @@ describe("validateExportData", () => {
     expect(result.data.settings.cardTypes).toEqual(types);
   });
 
-  it("v5 import with invalid cardTypes JSON defaults to development preset", () => {
+  it("v5 import with invalid cardTypes JSON falls back to the development preset", () => {
     const result = validateExportData(
       makeExportData({
         version: 5,

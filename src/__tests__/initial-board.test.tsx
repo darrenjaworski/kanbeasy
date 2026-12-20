@@ -31,6 +31,15 @@ describe("initial board seeding", () => {
     ).toBeInTheDocument();
   });
 
+  it("seeds starter cards without types, numbered #1–#4", () => {
+    renderApp();
+
+    for (const n of [1, 2, 3, 4]) {
+      expect(screen.getAllByText(`#${n}`).length).toBeGreaterThan(0);
+    }
+    expect(screen.queryByText(/^(feat|chore)-\d$/)).not.toBeInTheDocument();
+  });
+
   it("does not re-seed after board is cleared", () => {
     seedBoard({ columns: [], archive: [] });
 
