@@ -68,14 +68,14 @@ function SortableCardItemImpl({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cardValue = card.title || "New card";
 
-  // Sync uncontrolled textarea when title changes externally (e.g. from modal)
-  const prevTitle = useRef(card.title);
-  if (prevTitle.current !== card.title) {
-    prevTitle.current = card.title;
-    if (textareaRef.current && document.activeElement !== textareaRef.current) {
-      textareaRef.current.value = cardValue;
+  // Sync uncontrolled textarea when title changes externally (e.g. from modal).
+  // Skipped while the user is editing this card so their keystrokes aren't overwritten.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (el && document.activeElement !== el) {
+      el.value = cardValue;
     }
-  }
+  }, [cardValue]);
 
   // Stable per-card handlers: the parent passes a single callback reference for
   // the whole list, and each card binds its own id here without creating fresh
