@@ -292,13 +292,20 @@ test.describe("opening details by clicking a card", () => {
   test("clicking the checklist bar opens the card's details", async ({
     page,
   }) => {
-    await page.getByTestId("card-0").getByTestId("checklist-progress").click();
+    await page.getByTestId("card-0").getByTestId("checklist-progress").click({
+      // The card's open-area cover sits over the bar, so Playwright's hit-target
+      // check would wait forever. A real press here reaches the cover, which opens details.
+      force: true,
+    });
 
     await expect(page.getByTestId("card-detail-title")).toBeVisible();
   });
 
   test("clicking the card body opens the card's details", async ({ page }) => {
-    await page.getByTestId("card-0").click({ position: { x: 8, y: 8 } });
+    const card = page.getByTestId("card-0");
+    const { height } = (await card.boundingBox())!;
+    // Bottom padding, below the title and footer: neither is a control
+    await card.click({ position: { x: 8, y: height - 4 } });
 
     await expect(page.getByTestId("card-detail-title")).toBeVisible();
   });

@@ -157,11 +157,11 @@ describe("opening a card's details", () => {
     mockUseSortable.mockReturnValue(sortableDefaults());
   });
 
-  it("opens details when the card's padding is clicked", async () => {
+  it("opens details when the card's open area is clicked", async () => {
     const onOpenDetail = vi.fn();
     render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
 
-    await userEvent.click(screen.getByTestId("card-0"));
+    await userEvent.click(screen.getByTestId("card-open-area-0"));
 
     expect(onOpenDetail).toHaveBeenCalledWith("c1");
   });
@@ -196,27 +196,14 @@ describe("opening a card's details", () => {
     expect(onOpenDetail).toHaveBeenCalledTimes(1);
   });
 
-  it("does not open details at the end of a drag", () => {
+  it("does not open details when the card itself is clicked, as after a drag", () => {
     const onOpenDetail = vi.fn();
     render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
-    const card = screen.getByTestId("card-0");
 
-    // Pressed at one spot, released 40px away: a drag, not a click
-    fireEvent.pointerDown(card, { clientX: 10, clientY: 10 });
-    fireEvent.click(card, { clientX: 50, clientY: 10 });
+    // A drag that ends over the card produces a click on the card, not on the cover
+    fireEvent.click(screen.getByTestId("card-0"));
 
     expect(onOpenDetail).not.toHaveBeenCalled();
-  });
-
-  it("still opens details for a click that barely moves", () => {
-    const onOpenDetail = vi.fn();
-    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
-    const card = screen.getByTestId("card-0");
-
-    fireEvent.pointerDown(card, { clientX: 10, clientY: 10 });
-    fireEvent.click(card, { clientX: 12, clientY: 11 });
-
-    expect(onOpenDetail).toHaveBeenCalledTimes(1);
   });
 
   it("opens details once on mobile, from the card's own button", async () => {
