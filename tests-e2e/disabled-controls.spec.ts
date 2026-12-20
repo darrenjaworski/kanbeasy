@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures";
 test("analytics opens from the more menu when there are no cards", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: /analytics/i }).click();
 
   await expect(page.getByRole("dialog", { name: /analytics/i })).toBeVisible();
@@ -12,11 +12,9 @@ test("analytics opens from the more menu when there are no cards", async ({
 test("archive is not offered in the more menu while it is empty", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
 
-  await expect(
-    page.getByRole("menuitem", { name: /archive/i }),
-  ).not.toBeInTheDocument();
+  await expect(page.getByRole("menuitem", { name: /archive/i })).toHaveCount(0);
 });
 
 test("archive appears in the more menu with a count when cards are archived", async ({
@@ -29,7 +27,7 @@ test("archive appears in the more menu with a count when cards are archived", as
   await column.getByTestId("card-0").hover();
   await column.getByTestId("card-archive-0").click();
 
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(
     page.getByRole("menuitem", { name: /archive \(1\)/i }),
   ).toBeVisible();

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 
 /** Open Archive through the header "⋯" menu (the standalone Archive button is gone). */
 async function openArchive(page: Page) {
-  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("menuitem", { name: /archive/i }).click();
 }
 

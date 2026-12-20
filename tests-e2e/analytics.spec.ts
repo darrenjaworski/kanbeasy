@@ -1,7 +1,12 @@
 import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-/** Add a column with a card so analytics button is enabled. */
+async function openAnalytics(page: Page) {
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: /analytics/i }).click();
+}
+
+/** Add a column with a card so analytics is reachable. */
 async function addColumnWithCard(page: Page) {
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
@@ -10,7 +15,7 @@ async function addColumnWithCard(page: Page) {
 
 test("can open and close the analytics modal", async ({ page }) => {
   await addColumnWithCard(page);
-  await page.getByRole("button", { name: /open analytics/i }).click();
+  await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
@@ -24,7 +29,7 @@ test("can open and close the analytics modal", async ({ page }) => {
 
 test("shows metric cards with a single card", async ({ page }) => {
   await addColumnWithCard(page);
-  await page.getByRole("button", { name: /open analytics/i }).click();
+  await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
@@ -44,7 +49,7 @@ test("shows correct total card count", async ({ page }) => {
   await column.getByTestId("add-card-button-0").click();
   await column.getByTestId("add-card-button-0").click();
 
-  await page.getByRole("button", { name: /open analytics/i }).click();
+  await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
@@ -57,7 +62,7 @@ test("shows correct total card count", async ({ page }) => {
 
 test("can close analytics with Escape key", async ({ page }) => {
   await addColumnWithCard(page);
-  await page.getByRole("button", { name: /open analytics/i }).click();
+  await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
@@ -67,7 +72,7 @@ test("can close analytics with Escape key", async ({ page }) => {
 
 test("can close analytics by clicking backdrop", async ({ page }) => {
   await addColumnWithCard(page);
-  await page.getByRole("button", { name: /open analytics/i }).click();
+  await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
@@ -80,7 +85,7 @@ test("can close analytics by clicking backdrop", async ({ page }) => {
 
 test("shows disclaimer text", async ({ page }) => {
   await addColumnWithCard(page);
-  await page.getByRole("button", { name: /open analytics/i }).click();
+  await openAnalytics(page);
   const dlg = page.getByRole("dialog", { name: /analytics/i });
   await expect(dlg).toBeVisible();
 
