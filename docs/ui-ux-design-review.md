@@ -279,6 +279,21 @@ These were measured or reproduced live, not inferred from code:
 
 This supersedes the three-phase roadmap above, keeping all its items. Ordering principle: **trust → subtract → restructure → polish.**
 
+**Implementation plans:** Each phase has a detailed, agent-ready plan with files, steps, tests and acceptance criteria. Start with the [implementation guide](ui-ux-implementation-guide.md), which holds the shared rules and the full decision record.
+
+| Phase           | Plan                                                           |
+| --------------- | -------------------------------------------------------------- |
+| 1 — Trust fixes | [`ui-ux-phase-1-trust-fixes.md`](ui-ux-phase-1-trust-fixes.md) |
+| 2 — Subtract    | [`ui-ux-phase-2-subtract.md`](ui-ux-phase-2-subtract.md)       |
+| 3 — Restructure | [`ui-ux-phase-3-restructure.md`](ui-ux-phase-3-restructure.md) |
+| 4 — Polish      | [`ui-ux-phase-4-polish.md`](ui-ux-phase-4-polish.md)           |
+
+**Decisions (2026-12-19, with the project owner):**
+
+- **List view is improved, not removed:** sortable headers, keyboard-reachable rows, no redundant Type column.
+- **New boards start with no card types.** Types are opt-in; existing users keep theirs.
+- **Five settings are removed:** Compact header, Accent gradient, Hold to drag, Lock column order, and the Keyboard shortcuts toggle (⌘K is always on).
+
 #### Phase 1: Trust fixes (small, low risk, ship first)
 
 - [ ] Stop Escape from closing `CardDetailModal` while editing the title or description (`useInlineEdit`, `DescriptionField`); add a real focus trap and focus restore to `Modal`. `[A, verified C3]`
