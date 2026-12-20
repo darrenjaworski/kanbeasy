@@ -174,19 +174,19 @@ _Export / import (v11)_
 
 **Steps:**
 
-- [ ] Add local state `const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" } | null>(null)`, where `SortKey = "number" | "title" | "dueDate" | "column" | "created"`. `null` means **board order** (the current order, which is the default).
-- [ ] Each sortable `<th>` contains a `<button>` that cycles the column through asc → desc → board order. Set `aria-sort="ascending" | "descending" | "none"` on the `<th>` and show a small ▲/▼ on the active column.
-- [ ] Comparators: `number` numeric; `title` with `localeCompare` (case-insensitive); `dueDate` ascending with **empty dates last** in both directions; `column` by the column's index on the board; `created` by `createdAt`.
-- [ ] Delete the Type column. The `#` column's `CardTypeBadge` already shows the type.
-- [ ] Remove `onClick` from `<tr>`. Render the title cell's content as a `<button type="button">` with `onClick={() => onSelect(row.id)}`, styled like plain text, with a visible focus ring (`tc.focusRing`), so Tab reaches every row and Enter/Space opens it.
-- [ ] Remove the outer `rounded-lg border … bg-surface p-3` wrapper in `CardTable`, keeping the inner bordered `overflow-hidden rounded-lg` container.
-- [ ] Check the mobile list (`ListViewMobile` path inside `ListView.tsx`) still renders, and add a sort `<select>` above it with the same keys.
+- [x] Add local state `const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" } | null>(null)`, where `SortKey = "number" | "title" | "dueDate" | "column" | "created"`. `null` means **board order** (the current order, which is the default).
+- [x] Each sortable `<th>` contains a `<button>` that cycles the column through asc → desc → board order. Set `aria-sort="ascending" | "descending" | "none"` on the `<th>` and show a small ▲/▼ on the active column.
+- [x] Comparators: `number` numeric; `title` with `localeCompare` (case-insensitive); `dueDate` ascending with **empty dates last** in both directions; `column` by the column's index on the board; `created` by `createdAt`.
+- [x] Delete the Type column. The `#` column's `CardTypeBadge` already shows the type.
+- [x] Remove `onClick` from `<tr>`. Render the title cell's content as a `<button type="button">` with `onClick={() => onSelect(row.id)}`, styled like plain text, with a visible focus ring (`tc.focusRing`), so Tab reaches every row and Enter/Space opens it.
+- [x] Remove the outer `rounded-lg border … bg-surface p-3` wrapper in `CardTable`, keeping the inner bordered `overflow-hidden rounded-lg` container.
+- [x] Check the mobile list (`ListViewMobile` path inside `ListView.tsx`) still renders, and add a sort `<select>` above it with the same keys.
 
 **Tests:**
 
-- [ ] `src/components/__tests__/ListView.test.tsx`: clicking a header sorts and sets `aria-sort`; a third click restores board order; empty due dates sort last both ways; Tab reaches the title buttons and Enter opens details; there's no "Type" header.
-- [ ] Update `ListViewDueDate.test.tsx` and `ListViewMobile.test.tsx` if they assert the Type column.
-- [ ] `tests-e2e/list-view.spec.ts`: sort by due date, then open a card with the keyboard.
+- [x] `src/components/__tests__/ListView.test.tsx`: clicking a header sorts and sets `aria-sort`; a third click restores board order; empty due dates sort last both ways; Tab reaches the title buttons and Enter opens details; there's no "Type" header.
+- [x] Update `ListViewDueDate.test.tsx` and `ListViewMobile.test.tsx` if they assert the Type column.
+- [x] `tests-e2e/list-view.spec.ts`: sort by due date, then open a card with the keyboard.
 
 **Acceptance criteria:** Every column except `#`'s badge is sortable, every row is keyboard-operable, and the table has a single border.
 

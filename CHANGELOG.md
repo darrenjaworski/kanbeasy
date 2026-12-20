@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added a "⋯" menu to the header for Analytics and Archive. Archive appears only when it has cards and is labelled with the count; no header control is ever disabled.
 - Analytics now shows an empty state that explains what to do when there are no cards, instead of an empty metrics table.
+- List view is sortable by #, Title, Due date, Column and Created, with `aria-sort` state and ▲/▼ indicators; every row is a keyboard-operable button.
+- The List view's redundant Type column is gone (the # badge already shows the type), and the card table has a single border.
+- Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
 
 ### Removed
 

@@ -54,9 +54,9 @@ describe("ListView due date column", () => {
     const table = screen.getByRole("table");
     const rows = within(table).getAllByRole("row");
     const cells = within(rows[1]).getAllByRole("cell");
-    // Due Date is the 4th cell (index 3): #, Type, Title, Due Date, Column, Created
-    expect(cells[3].textContent).toMatch(/Jun/);
-    expect(cells[3].textContent).toMatch(/15/);
+    // Due Date is the 3rd cell (index 2): #, Title, Due Date, Column, Created
+    expect(cells[2].textContent).toMatch(/Jun/);
+    expect(cells[2].textContent).toMatch(/15/);
   });
 
   it("displays em dash when card has no due date", () => {
@@ -65,17 +65,16 @@ describe("ListView due date column", () => {
     const table = screen.getByRole("table");
     const rows = within(table).getAllByRole("row");
     const cells = within(rows[1]).getAllByRole("cell");
-    expect(cells[3]).toHaveTextContent("\u2014");
+    expect(cells[2]).toHaveTextContent("\u2014");
   });
 
-  it("opens card detail modal when clicking a row", async () => {
+  it("opens card detail modal when clicking the title", async () => {
     seedBoard("2025-06-15");
     renderApp();
     const user = userEvent.setup();
 
-    const table = screen.getByRole("table");
-    const rows = within(table).getAllByRole("row");
-    await user.click(rows[1]);
+    const titleButton = screen.getByRole("button", { name: "Test Card" });
+    await user.click(titleButton);
 
     // Card detail modal should open with the due date field
     expect(screen.getByTestId("card-detail-due-date")).toBeInTheDocument();
