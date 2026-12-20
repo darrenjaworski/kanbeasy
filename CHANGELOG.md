@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated dependencies to the latest semver-compatible versions (Vite 8.4, ESLint 10.17, Playwright 1.66, Vitest 5.1.2, jsdom 31.3, and others); `npm audit` now reports 0 vulnerabilities.
+- Added a UI/UX design review (`docs/ui-ux-design-review.md`) that consolidates three review passes into an overall assessment, scorecard and phased roadmap, with supporting screenshots in `docs/ui-ux-review-screenshots/`.
 
 ## [1.53.8] - 2026-11-14
 
