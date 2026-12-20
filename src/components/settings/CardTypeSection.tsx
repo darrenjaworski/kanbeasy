@@ -29,7 +29,7 @@ export function CardTypeSection() {
   const handlePresetChange = (presetId: string) => {
     setCardTypePresetId(presetId);
     if (presetId === "custom") {
-      setCardTypes([]);
+      setEditorOpen(true);
       return;
     }
     const preset = CARD_TYPE_PRESETS.find((p) => p.id === presetId);

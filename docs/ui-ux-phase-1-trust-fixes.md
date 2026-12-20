@@ -115,12 +115,12 @@
 
 **Steps:**
 
-- [ ] In `handlePresetChange`, when `presetId === "custom"`, call `setCardTypePresetId("custom")` and return **without** touching `cardTypes`.
-- [ ] Open the "Edit types" disclosure automatically when switching to Custom, so the user sees what they're now editing (`setEditorOpen(true)`).
+- [x] In `handlePresetChange`, when `presetId === "custom"`, call `setCardTypePresetId("custom")` and return **without** touching `cardTypes`.
+- [x] Open the "Edit types" disclosure automatically when switching to Custom, so the user sees what they're now editing (`setEditorOpen(true)`).
 
 **Tests:**
 
-- [ ] `src/components/settings/__tests__/CardTypeSection.test.tsx`: with the Development preset active, select Custom → the 11 types are still listed and the editor is open.
+- [x] `src/components/settings/__tests__/CardTypeSection.test.tsx`: with the Development preset active, select Custom → the 11 types are still listed and the editor is open.
 
 **Acceptance criteria:** Switching to Custom never removes types.
 
