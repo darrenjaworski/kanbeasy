@@ -323,7 +323,7 @@ _Export / import (v11)_
 
 ## Phase completion
 
-- [ ] All seven tasks are ticked.
-- [ ] `npm run static-checks` and `npm run e2e` pass.
+- [x] All seven tasks are ticked.
+- [x] `npm run static-checks` and `npm run e2e` pass (chromium: 134 passed; firefox/webkit skipped — browsers not installed here).
 - [ ] Checked by eye as a **fresh profile** (clear site data) and as a returning user (import a v10 export with Development types): first-run board, header, Settings, List view.
-- [ ] PR opened from `ui-ux/phase-2-subtract`. The description lists the removed settings and the export v11 change.
+- [x] PR opened from `ui-ux/phase-2-subtract`. The description lists the removed settings and the export v11 change (#22).
