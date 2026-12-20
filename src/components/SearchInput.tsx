@@ -94,7 +94,7 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
         anchorRef={buttonRef}
         align="end"
         data-testid="card-type-filter-popover"
-        className={`min-w-48 rounded-lg border p-2 backdrop-blur ${tc.glass} ${tc.border}`}
+        className={`min-w-48 p-2 ${tc.popover}`}
       >
         <div className="flex items-center justify-between mb-1.5 px-1">
           <span className={`text-xs font-medium ${tc.textMuted}`}>

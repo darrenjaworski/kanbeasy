@@ -46,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tab from the last control in a modal now reaches an open toast's Undo. The toast region sits before modals in the DOM, so the trap relied on the browser's next-in-document order and focus left the page instead. The trap now moves focus itself on every Tab, and with stacked dialogs only the topmost one responds.
 - The header's More menu kept stale entries after closing, so reopening it left focus nowhere and arrow keys stopped wrapping. Items are now read from the rendered menu. Tab closes the menu and returns focus to More, and closing Analytics or Archive opened from the menu returns focus to More instead of `<body>`.
 - Popovers no longer call `onClose` twice per outside click (they listened to both `pointerdown` and `mousedown`), and only Escape moves focus back to the anchor, so a menu choice that opens a modal can't pull focus back out of it. `onClose` is read through `useEffectEvent`, so the document listeners no longer re-subscribe on every render.
+- The header's More button now shows a "⋯" icon instead of a document icon. The old `MoreIcon` was Material's "description" icon, so it is renamed `CardDetailsIcon` for the card details button and modal, which keep it.
+- The More menu and the card type filter popover now have a solid surface with a border and shadow (new `tc.popover` token) instead of translucent glass that let the board show through.
+- The More tooltip no longer peeks out from under the open menu; it is hidden while the menu is open.
 
 ### Tests
 

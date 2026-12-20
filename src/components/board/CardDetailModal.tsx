@@ -4,7 +4,7 @@ import type { CardType } from "../../constants/cardTypes";
 import { ROWS_FOR_DENSITY, type CardDensity } from "../../theme/types";
 import { Modal } from "../shared/Modal";
 import { DescriptionField } from "./DescriptionField";
-import { ArchiveIcon, MoreIcon } from "../icons";
+import { ArchiveIcon, CardDetailsIcon } from "../icons";
 import { ChecklistProgress } from "../shared/ChecklistProgress";
 import { SelectChevron } from "../shared/SelectChevron";
 import { tc } from "../../theme/classNames";
@@ -64,7 +64,7 @@ export function CardDetailModal({
     <Modal
       open={open}
       onClose={onClose}
-      icon={MoreIcon}
+      icon={CardDetailsIcon}
       title={`${card.cardTypeId ? `${card.cardTypeId}-${card.number}` : `#${card.number}`} Card Details`}
       className="max-w-lg"
     >

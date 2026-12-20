@@ -1,4 +1,4 @@
-import { ArchiveIcon, CardDragIcon, CopyIcon, MoreIcon } from "../icons";
+import { ArchiveIcon, CardDragIcon, CopyIcon, CardDetailsIcon } from "../icons";
 import type { HTMLAttributes } from "react";
 import { asDOMAttributes } from "../../utils/dnd";
 import { Tooltip } from "../shared/Tooltip";
@@ -69,7 +69,7 @@ export function CardControls({
           className={`${tc.iconButton} h-6 w-6`}
           data-testid={`card-detail-${index}`}
         >
-          <MoreIcon className="size-4" />
+          <CardDetailsIcon className="size-4" />
         </button>
       </Tooltip>
       <span aria-hidden className={`${tc.separator} h-6 w-px`} />

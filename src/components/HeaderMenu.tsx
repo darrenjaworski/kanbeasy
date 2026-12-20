@@ -70,7 +70,7 @@ export function HeaderMenu({ archiveCount, onOpenModal }: HeaderMenuProps) {
 
   return (
     <>
-      <Tooltip content="More">
+      <Tooltip content="More" disabled={open}>
         <button
           ref={triggerRef}
           type="button"
@@ -96,7 +96,7 @@ export function HeaderMenu({ archiveCount, onOpenModal }: HeaderMenuProps) {
           role="menu"
           aria-label="More"
           tabIndex={-1}
-          className={`min-w-48 rounded-lg border p-1 ${tc.glass} ${tc.border}`}
+          className={`min-w-48 p-1 ${tc.popover}`}
           onKeyDown={handleMenuKeyDown}
         >
           <button

@@ -165,6 +165,23 @@ describe("HeaderMenu", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("hides the More tooltip while the menu is open so it can't peek out underneath", async () => {
+    const user = userEvent.setup();
+    renderMenu(0);
+    const trigger = screen.getByRole("button", { name: "More" });
+    expect(screen.getByRole("tooltip", { hidden: true })).toHaveTextContent(
+      "More",
+    );
+
+    await user.click(trigger);
+    expect(
+      screen.queryByRole("tooltip", { hidden: true }),
+    ).not.toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("tooltip", { hidden: true })).toBeInTheDocument();
+  });
+
   it("opens Analytics when the item is clicked", async () => {
     const user = userEvent.setup();
     const { onOpenModal } = renderMenu(0);
