@@ -1,8 +1,11 @@
 import { createPortal } from "react-dom";
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { tc } from "../../theme/classNames";
 import { ModalHeader } from "./ModalHeader";
+
+const openModals: symbol[] = [];
 
 type ModalProps = Readonly<{
   open: boolean;
@@ -14,7 +17,13 @@ type ModalProps = Readonly<{
 }>;
 
 /**
- * Accessible modal dialog. Handles Escape key, backdrop click, and focus trap.
+ * Accessible modal dialog with stacked-modal Escape handling, backdrop click,
+ * and keyboard focus trapping.
+ *
+ * Open modals are tracked on a module-level stack so Escape closes only the
+ * topmost modal (and ignores events already handled via `preventDefault()`).
+ * While open, Tab/Shift+Tab cycle within the dialog and focus is restored to
+ * the previously focused element on close.
  *
  * When `title` is provided, renders a standard ModalHeader automatically
  * (with optional `icon`) and derives `aria-labelledby` from the title.
@@ -32,23 +41,39 @@ export function Modal({
   children,
   className = "",
 }: ModalProps) {
-  const titleId = title
-    ? `${title.toLowerCase().replace(/\s+/g, "-")}-title`
-    : undefined;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const onCloseRef = useRef(onClose);
+  // useId guarantees a unique, valid id even when two modals share a title.
+  const generatedTitleId = useId();
+  const titleId = title ? generatedTitleId : undefined;
+
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useFocusTrap(dialogRef, open);
 
   useEffect(() => {
     if (!open) return;
+    const token = Symbol("modal");
+    openModals.push(token);
     document.body.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (e.defaultPrevented) return;
+      if (openModals[openModals.length - 1] !== token) return;
+      onCloseRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+
     return () => {
-      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      const index = openModals.indexOf(token);
+      if (index !== -1) openModals.splice(index, 1);
+      if (openModals.length === 0) {
+        document.body.style.overflow = "";
+      }
     };
   }, [open]);
 
@@ -65,6 +90,7 @@ export function Modal({
         data-testid="modal-backdrop"
       />
       <dialog
+        ref={dialogRef}
         open
         aria-modal="true"
         aria-labelledby={titleId}
@@ -75,7 +101,7 @@ export function Modal({
             <ModalHeader
               icon={icon}
               title={title}
-              titleId={titleId!}
+              titleId={generatedTitleId}
               onClose={onClose}
             />
           </div>

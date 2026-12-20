@@ -51,10 +51,10 @@ describe("AnalyticsModal", () => {
 
     const dlg = await openAnalytics(user);
 
-    expect(within(dlg).getByText("Total Cards")).toBeInTheDocument();
-    expect(within(dlg).getByText("Cards in Flight")).toBeInTheDocument();
-    expect(within(dlg).getByText("Avg Cycle Time")).toBeInTheDocument();
-    expect(within(dlg).getByText("Avg Reverse Time")).toBeInTheDocument();
+    expect(within(dlg).getByText("Total cards")).toBeInTheDocument();
+    expect(within(dlg).getByText("Cards in flight")).toBeInTheDocument();
+    expect(within(dlg).getByText("Avg cycle time")).toBeInTheDocument();
+    expect(within(dlg).getByText("Avg reverse time")).toBeInTheDocument();
     expect(within(dlg).getByText("Throughput")).toBeInTheDocument();
   });
 
@@ -199,7 +199,7 @@ describe("AnalyticsModal", () => {
 
     const dlg = await openAnalytics(user);
 
-    expect(within(dlg).getByText("Card Cycle Times")).toBeInTheDocument();
+    expect(within(dlg).getByText("Card cycle times")).toBeInTheDocument();
     // Card title now includes #N prefix from card number
     expect(
       within(dlg).getByText((text) => text.includes("Completed task")),
@@ -314,7 +314,7 @@ describe("AnalyticsModal", () => {
     const dlg = await openAnalytics(user);
 
     // The archived card should appear in the cycle time table
-    expect(within(dlg).getByText("Card Cycle Times")).toBeInTheDocument();
+    expect(within(dlg).getByText("Card cycle times")).toBeInTheDocument();
     expect(
       within(dlg).getByText((text) => text.includes("Archived task")),
     ).toBeInTheDocument();
@@ -447,8 +447,9 @@ describe("AnalyticsModal", () => {
     const dlg = await openAnalytics(user);
 
     expect(
-      within(dlg).getByText(/include archived cards/i),
+      within(dlg).getByText(/archived cards are included/i),
     ).toBeInTheDocument();
+    expect(within(dlg).queryByText(/resets all data/i)).not.toBeInTheDocument();
   });
 
   it("shows reverse time table with show more pagination", async () => {
@@ -481,7 +482,7 @@ describe("AnalyticsModal", () => {
 
     const dlg = await openAnalytics(user);
 
-    expect(within(dlg).getByText("Card Reverse Times")).toBeInTheDocument();
+    expect(within(dlg).getByText("Card reverse times")).toBeInTheDocument();
 
     // Both cycle time and reverse time tables should have show more buttons
     const showMoreButtons = within(dlg).getAllByRole("button", {

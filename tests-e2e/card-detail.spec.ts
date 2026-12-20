@@ -179,6 +179,25 @@ test("close modal with Escape key", async ({ page }) => {
   await expect(page.getByTestId("card-detail-title")).not.toBeVisible();
 });
 
+test("pressing Escape while editing title reverts edit and keeps modal open", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  const column = page.getByTestId("column-0");
+  await column.getByTestId("add-card-button-0").click();
+
+  const card = column.getByTestId("card-0");
+  await card.hover();
+  await column.getByTestId("card-detail-0").click();
+
+  const titleField = page.getByTestId("card-detail-title");
+  await titleField.click();
+  await titleField.fill("Temporary");
+  await page.keyboard.press("Escape");
+
+  await expect(titleField).toBeVisible();
+});
+
 test("close modal by clicking backdrop", async ({ page }) => {
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");

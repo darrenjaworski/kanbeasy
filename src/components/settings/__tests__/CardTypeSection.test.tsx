@@ -106,27 +106,41 @@ describe("CardTypeSection", () => {
       }
     });
 
-    it("switching to custom clears all types", () => {
+    it("switching to custom keeps existing types and opens the editor", () => {
       renderSection();
-      expandEditor();
+      expect(screen.getByTestId("card-type-editor-toggle")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+
       fireEvent.change(screen.getByTestId("card-type-preset"), {
         target: { value: "custom" },
       });
 
       expect(screen.getByTestId("card-type-preset")).toHaveValue("custom");
-      // No type rows should remain
-      expect(screen.queryAllByTestId(/^card-type-id-/)).toHaveLength(0);
+      expect(screen.getByTestId("card-type-editor-toggle")).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      expect(screen.queryAllByTestId(/^card-type-id-/)).toHaveLength(
+        devPreset.types.length,
+      );
+      for (const type of devPreset.types) {
+        expect(screen.getByDisplayValue(type.id)).toBeInTheDocument();
+      }
     });
 
     it("selecting a preset after custom loads the preset types fresh", () => {
       renderSection();
-      expandEditor();
 
-      // Go to custom (clears types)
+      // Switch to custom and remove a type
       fireEvent.change(screen.getByTestId("card-type-preset"), {
         target: { value: "custom" },
       });
-      expect(screen.queryAllByTestId(/^card-type-id-/)).toHaveLength(0);
+      fireEvent.click(screen.getByTestId("card-type-remove-0"));
+      expect(screen.queryAllByTestId(/^card-type-id-/)).toHaveLength(
+        devPreset.types.length - 1,
+      );
 
       // Switch back to development
       fireEvent.change(screen.getByTestId("card-type-preset"), {

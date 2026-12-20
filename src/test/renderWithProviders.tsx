@@ -3,6 +3,7 @@ import { render, type RenderOptions } from "@testing-library/react";
 import { BoardContext } from "../board/BoardContext";
 import { ClipboardContext } from "../board/ClipboardContext";
 import { ThemeContext } from "../theme/ThemeContext";
+import { ToastProvider } from "../components/shared/ToastProvider";
 import type { BoardContextValue } from "../board/types";
 import type { ClipboardContextValue } from "../board/ClipboardContext";
 import type { ThemeContextValue } from "../theme/types";
@@ -115,9 +116,11 @@ export function renderWithProviders(
   const Wrapper = ({ children }: { children: React.ReactNode }) => (
     <BoardContext.Provider value={board}>
       <ThemeContext.Provider value={theme}>
-        <ClipboardContext.Provider value={clipboard}>
-          {children}
-        </ClipboardContext.Provider>
+        <ToastProvider>
+          <ClipboardContext.Provider value={clipboard}>
+            {children}
+          </ClipboardContext.Provider>
+        </ToastProvider>
       </ThemeContext.Provider>
     </BoardContext.Provider>
   );

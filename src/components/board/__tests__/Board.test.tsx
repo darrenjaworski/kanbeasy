@@ -41,6 +41,10 @@ vi.mock("../../../board/useBoard", () => ({
   }),
 }));
 
+vi.mock("../../../board/useUndoToast", () => ({
+  useUndoToast: () => ({ showUndo: vi.fn() }),
+}));
+
 const mockColumnOrderLocked = vi.fn(() => false);
 
 vi.mock("../../../theme/useTheme", () => ({

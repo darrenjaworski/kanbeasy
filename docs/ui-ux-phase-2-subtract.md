@@ -32,6 +32,7 @@
 | Modify | `src/components/ListView.tsx`                                                                                                         | Sorting, keyboard, single border            |
 | Modify | `src/constants/cardTypes.ts`, `src/board/BoardProvider.tsx`, `src/components/board/CardDetailModal.tsx`                               | No types by default                         |
 | Modify | `src/components/WelcomeModal.tsx`                                                                                                     | New copy                                    |
+| Modify | `src/hooks/useFocusTrap.ts`, `src/components/shared/Toast.tsx`, `src/components/shared/ToastProvider.tsx`                             | Keyboard access to toasts inside modals     |
 | Delete | `src/__tests__/compact-header.test.tsx`                                                                                               | Setting removed                             |
 
 ---
@@ -282,9 +283,45 @@ _Export / import (v11)_
 
 ---
 
+## Task 2.7 — Reach the toast from the keyboard while a modal is open
+
+**Commit:** `fix(a11y): let keyboard users reach toast actions while a modal is open`
+
+**Why:** Phase 1 (PR #21) added undo toasts. Several are shown while Settings is still open ("Board cleared", "Board imported"). Since Phase 1 they render above modals (`z-[60]`), so a mouse user can click Undo. But the modal's focus trap (`src/hooks/useFocusTrap.ts`) keeps Tab inside the dialog, so a keyboard user can't reach the toast's Undo or Dismiss buttons before it auto-dismisses. The current workaround is ⌘Z/Ctrl+Z (`useUndoRedoKeyboard`), and it only works when focus isn't in a text field. That makes the toast's main action mouse-only. This fails WCAG 2.1.1 (Keyboard).
+
+**Files:** `src/hooks/useFocusTrap.ts`, `src/components/shared/Toast.tsx`, `src/components/shared/ToastProvider.tsx`
+
+**Steps:**
+
+- [ ] Mark the toast region as a region the focus trap allows: add `data-focus-trap-allow` to the `toast-region` element in `Toast.tsx`.
+- [ ] In `useFocusTrap`, build the Tab cycle from the container's focusable elements **followed by** the focusable elements inside any `[data-focus-trap-allow]` region in the document. When a toast is visible:
+  - Tab from the dialog's last element moves to the toast's first button (Undo).
+  - Tab from the toast's last button (Dismiss) wraps back to the dialog's first element.
+  - Shift+Tab does the reverse.
+  - Treat focus inside an allowed region as "inside" the trap, so the trap doesn't pull focus back.
+  - When no toast is visible, the cycle is unchanged.
+- [ ] Attach the trap's `keydown` listener to `document` (still only while active), not to the container, so Tab presses made while focus is in the toast are handled. Keep the topmost-modal rule: only the topmost trap handles Tab (reuse the modal stack in `Modal.tsx`, or keep a matching stack in the hook).
+- [ ] Return focus when the toast closes while focused (Undo, Dismiss or timeout). In `ToastProvider`/`Toast`, remember the element that had focus just before focus entered the toast. On dismiss, if focus is inside the toast, move it back to that element, or to the topmost dialog when that element is gone. Otherwise focus falls to `<body>` and leaves the trap.
+- [ ] Keep the existing pause-on-focus behavior: focusing a toast button pauses auto-dismiss (`onFocus`/`onBlur` in `Toast.tsx` already do this; confirm it still fires).
+- [ ] Don't move focus into the toast automatically when it appears. It's a polite status message, and stealing focus would interrupt the user. The live region already announces it.
+
+**Tests:**
+
+- [ ] `src/hooks/__tests__/useFocusTrap.test.tsx` (or extend `src/components/shared/__tests__/Modal.test.tsx`): with a modal open and a toast shown, Tab from the last dialog element focuses the toast's Undo; Tab from Dismiss returns to the first dialog element; Shift+Tab reverses; with no toast, the cycle is unchanged.
+- [ ] `src/components/shared/__tests__/Toast.test.tsx`: when a focused toast is dismissed, focus returns to the element that had it before; with a stacked `ConfirmDialog`, only the topmost trap includes the toast.
+- [ ] `tests-e2e/settings.spec.ts`: extend "undoing clear board keeps new card numbers unique" (added in Phase 1) with a keyboard-only variant. Clear the board from Settings, press Tab until the toast's Undo is focused, press Enter, and assert the columns are restored and focus is back inside Settings.
+
+**Acceptance criteria:**
+
+- With any modal open, a keyboard user can reach and activate the toast's Undo and Dismiss with Tab and Enter before the toast times out.
+- Focus never ends up on `<body>` while a modal is open.
+- Showing a toast never moves focus.
+
+---
+
 ## Phase completion
 
-- [ ] All six tasks are ticked.
+- [ ] All seven tasks are ticked.
 - [ ] `npm run static-checks` and `npm run e2e` pass.
 - [ ] Checked by eye as a **fresh profile** (clear site data) and as a returning user (import a v10 export with Development types): first-run board, header, Settings, List view.
 - [ ] PR opened from `ui-ux/phase-2-subtract`. The description lists the removed settings and the export v11 change.

@@ -22,6 +22,8 @@ export function useInlineEdit({
         e.currentTarget.blur();
       }
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         escaping.current = true;
         onRevert();
         e.currentTarget.blur();

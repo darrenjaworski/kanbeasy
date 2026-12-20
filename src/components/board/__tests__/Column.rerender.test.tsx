@@ -71,8 +71,16 @@ vi.mock("../../../board/useBoard", () => ({
   useBoard: () => mockBoardApi,
 }));
 
+const mockUndoToastApi = {
+  showUndo: vi.fn(),
+};
+
 vi.mock("../../../board/useClipboard", () => ({
   useClipboard: () => mockClipboardApi,
+}));
+
+vi.mock("../../../board/useUndoToast", () => ({
+  useUndoToast: () => mockUndoToastApi,
 }));
 
 vi.mock("../useColumnResize", () => ({

@@ -6,15 +6,18 @@ import { AppLoader } from "./components/AppLoader";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { BoardProvider } from "./board/BoardProvider";
 import { ClipboardProvider } from "./board/ClipboardProvider";
+import { ToastProvider } from "./components/shared/ToastProvider";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AppLoader>
       <ThemeProvider>
         <BoardProvider>
-          <ClipboardProvider>
-            <App />
-          </ClipboardProvider>
+          <ToastProvider>
+            <ClipboardProvider>
+              <App />
+            </ClipboardProvider>
+          </ToastProvider>
         </BoardProvider>
       </ThemeProvider>
     </AppLoader>

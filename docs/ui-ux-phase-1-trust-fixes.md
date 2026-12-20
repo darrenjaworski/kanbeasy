@@ -42,29 +42,29 @@
 
 **Steps:**
 
-- [ ] In `Modal.tsx`, add a module-level stack (`const openModals: symbol[] = []`). Each open `Modal` pushes a unique token when it opens and removes it on close or unmount.
-- [ ] In the Escape handler: return early if `e.defaultPrevented`; return early unless this modal's token is the last element of the stack; otherwise call `onClose()`.
-- [ ] Create `useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean)`:
+- [x] In `Modal.tsx`, add a module-level stack (`const openModals: symbol[] = []`). Each open `Modal` pushes a unique token when it opens and removes it on close or unmount.
+- [x] In the Escape handler: return early if `e.defaultPrevented`; return early unless this modal's token is the last element of the stack; otherwise call `onClose()`.
+- [x] Create `useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean)`:
   - On activate, remember `document.activeElement`, then focus the first focusable descendant (`button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])`, skipping disabled and hidden elements), or the container if there are none.
   - On Tab from the last focusable element, move to the first; on Shift+Tab from the first, move to the last.
   - On deactivate, restore focus to the remembered element if it is still in the document.
-- [ ] Export it from `src/hooks/index.ts`. Use it in `Modal` on a ref attached to the `<dialog>`.
-- [ ] Don't steal focus from an element that is autofocused inside the modal. If `document.activeElement` is already inside the container after mount, leave it alone. (`CardDetailModal` focuses and selects its title; the command palette focuses its input.)
-- [ ] In `useInlineEdit` `onKeyDown`, add `e.preventDefault(); e.stopPropagation();` to the Escape branch.
-- [ ] In `DescriptionField` `handleDescriptionKeyDown`, add the same two calls to the Escape branch.
-- [ ] Update the `Modal` JSDoc to describe the stack and the trap accurately.
+- [x] Export it from `src/hooks/index.ts`. Use it in `Modal` on a ref attached to the `<dialog>`.
+- [x] Don't steal focus from an element that is autofocused inside the modal. If `document.activeElement` is already inside the container after mount, leave it alone. (`CardDetailModal` focuses and selects its title; the command palette focuses its input.)
+- [x] In `useInlineEdit` `onKeyDown`, add `e.preventDefault(); e.stopPropagation();` to the Escape branch.
+- [x] In `DescriptionField` `handleDescriptionKeyDown`, add the same two calls to the Escape branch.
+- [x] Update the `Modal` JSDoc to describe the stack and the trap accurately.
 
 **Tests:**
 
-- [ ] Create `src/components/shared/__tests__/Modal.test.tsx`:
+- [x] Create `src/components/shared/__tests__/Modal.test.tsx`:
   - Escape calls `onClose`.
   - With two modals open, Escape closes only the top one.
   - An Escape `keydown` whose React handler called `preventDefault` doesn't close the modal.
   - Tab from the last focusable element wraps to the first; Shift+Tab wraps the other way.
   - Closing restores focus to the element that opened the modal.
-- [ ] `src/components/board/__tests__/CardDetailModal.test.tsx`: type in the title, press Escape → the title reverts and the modal is still rendered. Same for the description textarea.
-- [ ] `tests-e2e/card-detail.spec.ts`: open details, focus the title, press Escape → `card-detail-title` is still visible.
-- [ ] `tests-e2e/card-archive.spec.ts`: open Archive, select a card, click Delete, press Escape → the confirm dialog closes and the Archive modal stays open.
+- [x] `src/components/board/__tests__/CardDetailModal.test.tsx`: type in the title, press Escape → the title reverts and the modal is still rendered. Same for the description textarea.
+- [x] `tests-e2e/card-detail.spec.ts`: open details, focus the title, press Escape → `card-detail-title` is still visible.
+- [x] `tests-e2e/card-archive.spec.ts`: open Archive, select a card, click Delete, press Escape → the confirm dialog closes and the Archive modal stays open.
 
 **Acceptance criteria:**
 
@@ -84,9 +84,9 @@
 
 **Steps:**
 
-- [ ] Add `const [pendingClear, setPendingClear] = useState<"board" | "settings" | "all" | null>(null)`.
-- [ ] The three buttons set `pendingClear` instead of acting.
-- [ ] Render one `ConfirmDialog` (`src/components/shared/ConfirmDialog.tsx`) with `open={pendingClear !== null}`, `confirmLabel="Clear"`, and copy chosen by key:
+- [x] Add `const [pendingClear, setPendingClear] = useState<"board" | "settings" | "all" | null>(null)`.
+- [x] The three buttons set `pendingClear` instead of acting.
+- [x] Render one `ConfirmDialog` (`src/components/shared/ConfirmDialog.tsx`) with `open={pendingClear !== null}`, `confirmLabel="Clear"`, and copy chosen by key:
 
 | Key        | Title             | Message                                                          |
 | ---------- | ----------------- | ---------------------------------------------------------------- |
@@ -94,12 +94,12 @@
 | `settings` | Clear settings?   | Resets appearance and preferences to their defaults.             |
 | `all`      | Clear all data?   | Removes everything stored on this device. This can't be undone.  |
 
-- [ ] On confirm, run the matching existing handler, then `setPendingClear(null)`.
+- [x] On confirm, run the matching existing handler, then `setPendingClear(null)`.
 
 **Tests:**
 
-- [ ] `src/components/settings/__tests__/DataSection.test.tsx`: for each button, clicking it doesn't call `resetBoard`/`resetSettings`; confirming does; Cancel doesn't.
-- [ ] `tests-e2e/settings.spec.ts`: Clear board → Cancel leaves the cards in place; Clear board → Clear empties the board.
+- [x] `src/components/settings/__tests__/DataSection.test.tsx`: for each button, clicking it doesn't call `resetBoard`/`resetSettings`; confirming does; Cancel doesn't.
+- [x] `tests-e2e/settings.spec.ts`: Clear board → Cancel leaves the cards in place; Clear board → Clear empties the board.
 
 **Acceptance criteria:** No Clear action runs without an explicit confirmation.
 
@@ -115,12 +115,12 @@
 
 **Steps:**
 
-- [ ] In `handlePresetChange`, when `presetId === "custom"`, call `setCardTypePresetId("custom")` and return **without** touching `cardTypes`.
-- [ ] Open the "Edit types" disclosure automatically when switching to Custom, so the user sees what they're now editing (`setEditorOpen(true)`).
+- [x] In `handlePresetChange`, when `presetId === "custom"`, call `setCardTypePresetId("custom")` and return **without** touching `cardTypes`.
+- [x] Open the "Edit types" disclosure automatically when switching to Custom, so the user sees what they're now editing (`setEditorOpen(true)`).
 
 **Tests:**
 
-- [ ] `src/components/settings/__tests__/CardTypeSection.test.tsx`: with the Development preset active, select Custom → the 11 types are still listed and the editor is open.
+- [x] `src/components/settings/__tests__/CardTypeSection.test.tsx`: with the Development preset active, select Custom → the 11 types are still listed and the editor is open.
 
 **Acceptance criteria:** Switching to Custom never removes types.
 
@@ -136,16 +136,16 @@
 
 **Steps:**
 
-- [ ] Export `type ActiveModal = "settings" | "analytics" | "archive" | null` from `Header.tsx` (or a small `src/types/ui.ts`).
-- [ ] Move `const [activeModal, setActiveModal] = useState<ActiveModal>(null)` from `Header` to `App`. Pass `activeModal` and `onOpenModal`/`onCloseModal` props to `Header`. `Header` keeps rendering the three modals, driven by props.
-- [ ] Pass `onOpenModal` to `CommandPalette`. Replace the three `querySelector(...).click()` branches with `onOpenModal("analytics" | "archive" | "settings")`.
-- [ ] In the `actions` list, set `disabled: archive.length === 0` for `open-archive` (get `archive` from `useBoard()`), and add `archive.length` to the memo dependencies.
+- [x] Export `type ActiveModal = "settings" | "analytics" | "archive" | null` from `Header.tsx` (or a small `src/types/ui.ts`).
+- [x] Move `const [activeModal, setActiveModal] = useState<ActiveModal>(null)` from `Header` to `App`. Pass `activeModal` and `onOpenModal`/`onCloseModal` props to `Header`. `Header` keeps rendering the three modals, driven by props.
+- [x] Pass `onOpenModal` to `CommandPalette`. Replace the three `querySelector(...).click()` branches with `onOpenModal("analytics" | "archive" | "settings")`.
+- [x] In the `actions` list, set `disabled: archive.length === 0` for `open-archive` (get `archive` from `useBoard()`), and add `archive.length` to the memo dependencies.
 
 **Tests:**
 
-- [ ] `src/components/__tests__/CommandPalette.test.tsx`: selecting each "Open …" action calls `onOpenModal` with the right key; "Open archive" isn't listed when the archive is empty.
-- [ ] `src/__tests__/modal-exclusivity.test.tsx` still passes; update its render if the props changed.
-- [ ] `tests-e2e/command-palette.spec.ts`: ⌘K → "Open settings" → the Settings modal is visible.
+- [x] `src/components/__tests__/CommandPalette.test.tsx`: selecting each "Open …" action calls `onOpenModal` with the right key; "Open archive" isn't listed when the archive is empty.
+- [x] `src/__tests__/modal-exclusivity.test.tsx` still passes; update its render if the props changed.
+- [x] `tests-e2e/command-palette.spec.ts`: ⌘K → "Open settings" → the Settings modal is visible.
 
 **Acceptance criteria:** No `querySelector(...).click()` remains in `CommandPalette.tsx`, and every listed action does something.
 
@@ -161,14 +161,14 @@
 
 **Steps:**
 
-- [ ] Replace the paragraph with: "Cycle time and throughput measure cards moving from your first column to your last. Archived cards are included."
-- [ ] Change the labels passed to `MetricCard` and `MetricsTable` to sentence case: "Total cards", "Cards in flight", "Avg cycle time", "Avg reverse time", "Throughput", "Card cycle times", "Card reverse times".
-- [ ] Remove `uppercase tracking-wide` from the label element in `MetricCard.tsx` and the `<h3>` in `MetricsTable.tsx`.
+- [x] Replace the paragraph with: "Cycle time and throughput measure cards moving from your first column to your last. Archived cards are included."
+- [x] Change the labels passed to `MetricCard` and `MetricsTable` to sentence case: "Total cards", "Cards in flight", "Avg cycle time", "Avg reverse time", "Throughput", "Card cycle times", "Card reverse times".
+- [x] Remove `uppercase tracking-wide` from the label element in `MetricCard.tsx` and the `<h3>` in `MetricsTable.tsx`.
 
 **Tests:**
 
-- [ ] Update the text assertions in `src/components/analytics/__tests__/AnalyticsModal.test.tsx`, `MetricCard.test.tsx` and `tests-e2e/analytics.spec.ts`.
-- [ ] Add an assertion that the string "resets all data" isn't present.
+- [x] Update the text assertions in `src/components/analytics/__tests__/AnalyticsModal.test.tsx`, `MetricCard.test.tsx` and `tests-e2e/analytics.spec.ts`.
+- [x] Add an assertion that the string "resets all data" isn't present.
 
 **Acceptance criteria:** The disclaimer is one or two lines and accurate; no label uses CSS uppercase.
 
@@ -186,13 +186,13 @@
 
 **Steps:**
 
-- [ ] `useToast()` returns `{ show(options: { message: string; action?: { label: string; onClick: () => void } }): void; dismiss(): void }`.
-- [ ] `ToastProvider` holds at most **one** toast. A new `show` replaces the current one. Auto-dismiss after 6000 ms; hovering or focusing the toast pauses the timer.
-- [ ] `Toast` renders in a portal at the bottom-left (`fixed bottom-4 left-4 z-40`; undo/redo pills are bottom-right) inside a **persistent** container with `role="status"` and `aria-live="polite"`. The container is always mounted so screen readers announce changes. Use `tc.glassOpaque`, `tc.border` and `tc.text`. The action is a text button and there's a close "×" with `aria-label="Dismiss"`.
-- [ ] `useUndoToast()` in `src/board/` combines `useToast` and `useBoard`: `showUndo(message)` shows a toast whose action calls `undo()`. **Guard:** record the `columns` and `archive` references at show time. In an effect, if either changes after the toast was shown, `dismiss()`. Undo must never revert a different action than the one announced.
+- [x] `useToast()` returns `{ show(options: { message: string; action?: { label: string; onClick: () => void } }): void; dismiss(): void }`.
+- [x] `ToastProvider` holds at most **one** toast. A new `show` replaces the current one. Auto-dismiss after 6000 ms; hovering or focusing the toast pauses the timer.
+- [x] `Toast` renders in a portal at the bottom-left (`fixed bottom-4 left-4 z-40`; undo/redo pills are bottom-right) inside a **persistent** container with `role="status"` and `aria-live="polite"`. The container is always mounted so screen readers announce changes. Use `tc.glassOpaque`, `tc.border` and `tc.text`. The action is a text button and there's a close "×" with `aria-label="Dismiss"`.
+- [x] `useUndoToast()` in `src/board/` combines `useToast` and `useBoard`: `showUndo(message)` shows a toast whose action calls `undo()`. **Guard:** record the `columns` and `archive` references at show time. In an effect, if either changes after the toast was shown, `dismiss()`. Undo must never revert a different action than the one announced.
   - Order matters: call `showUndo` **after** the mutation, so the captured references are the post-mutation state.
-- [ ] Mount `ToastProvider` in `src/main.tsx` inside `BoardProvider`, and add it to `renderWithProviders`.
-- [ ] Wire up the call sites:
+- [x] Mount `ToastProvider` in `src/main.tsx` inside `BoardProvider`, and add it to `renderWithProviders`.
+- [x] Wire up the call sites:
   - `src/components/board/Column.tsx` `handleArchive` → "Card archived".
   - `src/components/board/Board.tsx`, `CardDetailModal` `onArchive` → "Card archived".
   - `Column.tsx` column removal (both the direct path and the `ConfirmDialog` path) → "Column removed. Its cards were archived." (or "Column removed" when it was empty).
@@ -200,9 +200,9 @@
 
 **Tests:**
 
-- [ ] `src/components/shared/__tests__/Toast.test.tsx`: it shows a message; the action fires and dismisses; auto-dismisses after 6 s (fake timers); a new toast replaces the old one; the live region exists before any toast is shown.
-- [ ] `src/board/__tests__/useUndoToast.test.tsx`: Undo restores the archived card; a second board mutation after the toast dismisses it.
-- [ ] `tests-e2e/card-archive.spec.ts`: archive a card → "Card archived" is visible → click Undo → the card is back in its column.
+- [x] `src/components/shared/__tests__/Toast.test.tsx`: it shows a message; the action fires and dismisses; auto-dismisses after 6 s (fake timers); a new toast replaces the old one; the live region exists before any toast is shown.
+- [x] `src/board/__tests__/useUndoToast.test.tsx`: Undo restores the archived card; a second board mutation after the toast dismisses it.
+- [x] `tests-e2e/card-archive.spec.ts`: archive a card → "Card archived" is visible → click Undo → the card is back in its column.
 
 **Acceptance criteria:** Every listed action announces itself. Undo from a toast reverts exactly the announced action, or the toast is gone.
 
@@ -218,14 +218,14 @@
 
 **Steps:**
 
-- [ ] Have `useStorageInfo` also return `canRequest = typeof navigator.storage?.persist === "function"` and `request()`, which calls `navigator.storage.persist()` and then re-reads `navigator.storage.persisted()`.
-- [ ] When `persisted === true`, show "Storage: protected".
-- [ ] When `persisted === false && canRequest`, show "Your browser may clear this data when space runs low." with a small "Keep my data" button calling `request()`. If the request is refused, show "Your browser declined. Export a backup to be safe."
-- [ ] When the API is missing, hide the persistence line entirely and keep the usage line.
+- [x] Have `useStorageInfo` also return `canRequest = typeof navigator.storage?.persist === "function"` and `request()`, which calls `navigator.storage.persist()` and then re-reads `navigator.storage.persisted()`.
+- [x] When `persisted === true`, show "Storage: protected".
+- [x] When `persisted === false && canRequest`, show "Your browser may clear this data when space runs low." with a small "Keep my data" button calling `request()`. If the request is refused, show "Your browser declined. Export a backup to be safe."
+- [x] When the API is missing, hide the persistence line entirely and keep the usage line.
 
 **Tests:**
 
-- [ ] `DataSection.test.tsx`: mock `navigator.storage` for granted, not granted then granted on request, not granted then refused, and API missing. Check the copy and that `persist` is called.
+- [x] `DataSection.test.tsx`: mock `navigator.storage` for granted, not granted then granted on request, not granted then refused, and API missing. Check the copy and that `persist` is called.
 
 **Acceptance criteria:** The persistence status always comes with an explanation or an action, and never shows bare jargon.
 
@@ -241,14 +241,14 @@
 
 **Steps:**
 
-- [ ] Add `export function toLocalDateString(d: Date): string`, returning `YYYY-MM-DD` built from `getFullYear()`, `getMonth() + 1` and `getDate()`, zero-padded.
-- [ ] Use it in `daysFromNow`.
-- [ ] Replace the private `formatDate()` in `exportBoard.ts` (same logic, used for the file name) with `toLocalDateString(new Date())`.
+- [x] Add `toLocalDateString(new Date())` to `src/utils/formatDate.ts`, returning a zero-padded `YYYY-MM-DD` from local components.
+- [x] Use it in `daysFromNow` in `src/board/BoardProvider.tsx` and replace the private `formatDate()` in `src/utils/exportBoard.ts` with it.
+- [x] Remove the private `formatDate()` from `exportBoard.ts` (same logic, now shared).
 
 **Tests:**
 
-- [ ] Add cases to the existing `src/utils/__tests__/formatDate.test.ts`: `toLocalDateString(new Date(2026, 11, 19, 23, 30))` is `"2026-12-19"`, and single-digit months and days are zero-padded. Build dates from local components: fake timers don't change the timezone, and a local-time date makes the test pass in every TZ, which is exactly what the UTC bug broke. Optionally run the file once with `TZ=America/New_York npx vitest run src/utils/__tests__/formatDate.test.ts` to confirm.
-- [ ] `src/__tests__/export-board.test.tsx` still passes (the file name format is unchanged).
+- [x] Add cases to `src/utils/__tests__/formatDate.test.ts`: local-time `2026-11-19 23:30` → `"2026-12-19"`; single-digit months/days zero-padded.
+- [x] `src/__tests__/export-board.test.tsx` still passes (file name format unchanged).
 
 **Acceptance criteria:** No `toISOString().slice(0, 10)` remains for user-facing dates in `src/`.
 
@@ -256,7 +256,7 @@
 
 ## Phase completion
 
-- [ ] All eight tasks are ticked.
-- [ ] `npm run static-checks` and `npm run e2e` pass.
-- [ ] Checked by eye at 1280×800 and 390×844: Escape behavior, a toast after archive, the Clear confirmation.
-- [ ] PR opened from `ui-ux/phase-1-trust-fixes` listing the user-visible changes.
+- [x] All eight tasks are ticked.
+- [x] `npm run static-checks` and `npm run e2e` pass (Chromium 160/160; Firefox/WebKit skipped in this environment — browsers not installed).
+- [x] Checked by eye at 1280×800 and 390×844: Escape keeps the card detail modal open while reverting the title edit, a "Card archived / Undo / ×" toast appears bottom-left and Undo restores the card, and the Clear board confirmation dialog shows the consequences with Cancel/Clear buttons.
+- [x] PR opened from `ui-ux/phase-1-trust-fixes` listing the user-visible changes.

@@ -61,8 +61,6 @@ test("can undo adding a card", async ({ page }) => {
 });
 
 test("can undo deleting a card", async ({ page }) => {
-  const undoBtn = page.getByRole("button", { name: "Undo" });
-
   // Add a column and a card
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
@@ -74,9 +72,10 @@ test("can undo deleting a card", async ({ page }) => {
   await column.getByTestId("card-archive-0").click();
   await expect(column.getByTestId("card-0")).not.toBeVisible();
 
-  // Undo — card should reappear
-  await undoBtn.click();
+  // Undo from the toast — card should reappear and the toast should dismiss
+  await page.getByTestId("toast-action").click();
   await expect(column.getByTestId("card-0")).toBeVisible();
+  await expect(page.getByTestId("toast")).not.toBeVisible();
 });
 
 test("keyboard shortcut Ctrl/Cmd+Z triggers undo", async ({ page }) => {

@@ -1,5 +1,26 @@
 import { describe, it, expect } from "vitest";
-import { formatDate, formatDateTime } from "../formatDate";
+import { formatDate, formatDateTime, toLocalDateString } from "../formatDate";
+
+describe("toLocalDateString", () => {
+  it("formats a local date from its components, not UTC", () => {
+    // 2026-12-19 23:30 local — the UTC date would still be the 19th, but this
+    // is exactly the case where a UTC slice breaks in negative offsets
+    expect(toLocalDateString(new Date(2026, 11, 19, 23, 30))).toBe(
+      "2026-12-19",
+    );
+  });
+
+  it("zero-pads single-digit months and days", () => {
+    expect(toLocalDateString(new Date(2026, 0, 5))).toBe("2026-01-05");
+    expect(toLocalDateString(new Date(2026, 11, 9))).toBe("2026-12-09");
+  });
+
+  it("rolls over to the next day when the UTC date differs", () => {
+    // 2027-01-01 00:30 local is 2026-12-31T...Z in positive offsets; building
+    // from local components keeps the intended calendar day
+    expect(toLocalDateString(new Date(2027, 0, 1, 0, 30))).toBe("2027-01-01");
+  });
+});
 
 describe("formatDate", () => {
   it("returns a date string without time", () => {

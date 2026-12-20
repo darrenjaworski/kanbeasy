@@ -3,6 +3,13 @@
 #
 # Docs: https://www.react.doctor/ci
 # Source: https://github.com/millionco/react-doctor
+#
+# Runs the CLI directly instead of the community action: the action expects a
+# report with schemaVersion 1, while react-doctor 0.9.x emits schemaVersion 3,
+# so the action failed its report check before it could gate anything.
+#
+# The version below is pinned by hand. Keep it in step with the
+# `react-doctor` devDependency in package.json when bumping either.
 
 name: React Doctor
 
@@ -11,21 +18,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
-  # `actions/checkout` needs this to read the repo source.
   contents: read
-  # Two uses: (1) reads the PR's changed-file list so the scan only checks
-  # what the PR touched (faster, scoped to the diff), and (2) posts/updates
-  # the sticky React Doctor summary comment on the PR. Downgrade `write` to
-  # `read` to keep the changed-file scan but disable comment posting.
-  pull-requests: write
-  # The sticky-comment step uses GitHub's `issues.createComment` /
-  # `issues.updateComment` endpoints — those are the same APIs that back PR
-  # comments (PRs are issues under the hood). Not exercised on `push`
-  # events, so safe to drop if you only run on `main`.
-  issues: write
 
-# Cancels any in-flight scan for the same PR (or branch, on push) the moment
-# a new commit arrives, so reviewers only ever see the latest run.
+# Cancels any in-flight scan for the same PR the moment a new commit arrives.
 concurrency:
   group: react-doctor-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -36,14 +31,71 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: millionco/react-doctor@v1
-        # Common configuration knobs — uncomment any to override the default.
-        # Full reference: https://www.react.doctor/ci
-        # with:
-        #   non-blocking: true       # Report findings but always exit 0 (won't fail the PR check)
-        #   fail-on: warning         # Gate level: "error" (default) | "warning" | "none"
-        #   comment: false           # Disable the sticky PR summary comment
-        #   annotations: false       # Disable inline GitHub Actions annotations on changed files
-        #   version: "0.2.18"        # Pin to a specific react-doctor version instead of "latest"
-        #   directory: apps/web      # Scan a sub-directory (default: ".")
-        #   project: "web,admin"     # In a monorepo, scan specific workspace project(s)
+      - name: Collect changed files
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v8
+        env:
+          REACT_DOCTOR_CHANGED_FILES: ${{ runner.temp }}/react-doctor-changed-files.txt
+        with:
+          script: |
+            const fs = require("fs");
+            const outputPath = process.env.REACT_DOCTOR_CHANGED_FILES;
+            const pullRequest = context.payload.pull_request;
+            if (!pullRequest || !outputPath) return;
+            let files;
+            try {
+              files = await github.paginate(github.rest.pulls.listFiles, {
+                ...context.repo,
+                pull_number: pullRequest.number,
+                per_page: 100,
+              });
+            } catch (error) {
+              core.warning(
+                `Could not list pull request files (${error.message}). ` +
+                  "Scanning the full project instead.",
+              );
+              return;
+            }
+            const includedStatuses = new Set(["added", "modified", "renamed"]);
+            const changedFiles = files
+              .filter((file) => includedStatuses.has(file.status))
+              .map((file) => file.filename);
+            fs.writeFileSync(outputPath, changedFiles.join("\n") + (changedFiles.length ? "\n" : ""));
+
+      - name: React Doctor
+        run: |
+          set -euo pipefail
+          FILES="${{ runner.temp }}/react-doctor-changed-files.txt"
+          ARGS=(--json --json-compact --fail-on error)
+          if [ -s "$FILES" ]; then
+            ARGS+=(--changed-files-from "$FILES")
+          fi
+          REPORT="$RUNNER_TEMP/react-doctor-report.json"
+          set +e
+          npx --yes react-doctor@0.9.23 . "${ARGS[@]}" > "$REPORT"
+          STATUS=$?
+          set -e
+          node -e '
+            const fs = require("node:fs");
+            const [reportPath, status] = process.argv.slice(1);
+            let report;
+            try {
+              report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
+            } catch {
+              console.error(`React Doctor did not produce a JSON report (exit ${status}).`);
+              process.exit(1);
+            }
+            const diags = report.diagnostics ?? [];
+            const errors = diags.filter((d) => d.severity === "error");
+            const warnings = diags.filter((d) => d.severity === "warning");
+            if (errors.length > 0) {
+              console.error(`React Doctor found ${errors.length} error(s) in changed files:`);
+              for (const e of errors) {
+                console.error(`  ${e.filePath}:${e.line} ${e.rule} — ${e.title}`);
+              }
+              process.exit(1);
+            }
+            console.log(
+              `React Doctor: no errors in changed files (${warnings.length} warning(s), score ${report.summary?.score ?? "n/a"}).`,
+            );
+          ' "$REPORT" "$STATUS"

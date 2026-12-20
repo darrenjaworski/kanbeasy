@@ -5,6 +5,7 @@ import { DesktopBoard } from "./DesktopBoard";
 import { MobileBoard } from "./MobileBoard";
 import { AddColumn } from "./AddColumn";
 import { useBoard } from "../../board/useBoard";
+import { useUndoToast } from "../../board/useUndoToast";
 import { useTheme } from "../../theme/useTheme";
 import { useBoardDragAndDrop } from "../../board/useBoardDragAndDrop";
 import { useIsMobile } from "../../hooks";
@@ -13,6 +14,7 @@ import { findCardWithColumn } from "../../board/dragUtils";
 export function Board() {
   const { columns, addColumn, setColumns, updateCard, moveCard, archiveCard } =
     useBoard();
+  const { showUndo } = useUndoToast();
   const { cardDensity, cardTypes, columnOrderLocked } = useTheme();
   const isMobile = useIsMobile();
 
@@ -98,6 +100,7 @@ export function Board() {
             onArchive={() => {
               archiveCard(detailCard.columnId, detailCard.card.id);
               setDetailCardId(null);
+              showUndo("Card archived");
             }}
             cardTypes={cardTypes}
           />

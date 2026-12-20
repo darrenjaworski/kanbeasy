@@ -21,11 +21,7 @@ export function MetricsTable({
 
   return (
     <div className="mt-4">
-      <h3
-        className={`text-xs font-medium uppercase tracking-wide ${tc.textFaint} mb-2`}
-      >
-        {title}
-      </h3>
+      <h3 className={`text-xs font-medium ${tc.textFaint} mb-2`}>{title}</h3>
       <div className={`rounded-lg border ${tc.border} overflow-hidden`}>
         <table className="w-full text-sm">
           <thead>

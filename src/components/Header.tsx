@@ -16,12 +16,21 @@ import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
 import { tc } from "../theme/classNames";
 
-type ActiveModal = "settings" | "analytics" | "archive" | null;
+export type ActiveModal = "settings" | "analytics" | "archive" | null;
 
-export function Header() {
+type HeaderProps = Readonly<{
+  activeModal: ActiveModal;
+  onOpenModal: (modal: Exclude<ActiveModal, null>) => void;
+  onCloseModal: () => void;
+}>;
+
+export function Header({
+  activeModal,
+  onOpenModal,
+  onCloseModal,
+}: HeaderProps) {
   const { columns, archive } = useBoard();
   const { compactHeader } = useTheme();
-  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const hasCards = columns.some((c) => c.cards.length > 0);
@@ -60,7 +69,7 @@ export function Header() {
                 type="button"
                 className={`${tc.button} rounded-md p-1.5 px-2.5 inline-flex items-center gap-1.5 justify-center disabled:opacity-40 disabled:pointer-events-none`}
                 aria-label="Open analytics"
-                onClick={() => setActiveModal("analytics")}
+                onClick={() => onOpenModal("analytics")}
                 disabled={!hasCards}
               >
                 <AnalyticsIcon className="size-4" />
@@ -72,7 +81,7 @@ export function Header() {
                 type="button"
                 className={`${tc.button} rounded-md p-1.5 px-2.5 inline-flex items-center gap-1.5 justify-center disabled:opacity-40 disabled:pointer-events-none`}
                 aria-label="Open archive"
-                onClick={() => setActiveModal("archive")}
+                onClick={() => onOpenModal("archive")}
                 data-testid="archive-button"
                 disabled={!hasArchive}
               >
@@ -85,7 +94,7 @@ export function Header() {
                 type="button"
                 className={`${tc.button} rounded-md p-1.5 px-2.5 inline-flex items-center gap-1.5 justify-center`}
                 aria-label="Open settings"
-                onClick={() => setActiveModal("settings")}
+                onClick={() => onOpenModal("settings")}
               >
                 <SettingsGearIcon className="size-4" />
                 {!compactHeader && (
@@ -134,7 +143,7 @@ export function Header() {
                   className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1 disabled:opacity-40 disabled:pointer-events-none`}
                   aria-label="Open analytics"
                   onClick={() => {
-                    setActiveModal("analytics");
+                    onOpenModal("analytics");
                     setMenuOpen(false);
                   }}
                   disabled={!hasCards}
@@ -147,7 +156,7 @@ export function Header() {
                   className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1 disabled:opacity-40 disabled:pointer-events-none`}
                   aria-label="Open archive"
                   onClick={() => {
-                    setActiveModal("archive");
+                    onOpenModal("archive");
                     setMenuOpen(false);
                   }}
                   data-testid="archive-button"
@@ -161,7 +170,7 @@ export function Header() {
                   className={`${tc.button} rounded-lg py-2.5 flex flex-col items-center gap-1`}
                   aria-label="Open settings"
                   onClick={() => {
-                    setActiveModal("settings");
+                    onOpenModal("settings");
                     setMenuOpen(false);
                   }}
                 >
@@ -185,16 +194,10 @@ export function Header() {
 
       <AnalyticsModal
         open={activeModal === "analytics"}
-        onClose={() => setActiveModal(null)}
+        onClose={onCloseModal}
       />
-      <ArchiveModal
-        open={activeModal === "archive"}
-        onClose={() => setActiveModal(null)}
-      />
-      <SettingsModal
-        open={activeModal === "settings"}
-        onClose={() => setActiveModal(null)}
-      />
+      <ArchiveModal open={activeModal === "archive"} onClose={onCloseModal} />
+      <SettingsModal open={activeModal === "settings"} onClose={onCloseModal} />
     </>
   );
 }

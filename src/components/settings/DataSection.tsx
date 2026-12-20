@@ -1,9 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "../../theme/useTheme";
 import { useBoard } from "../../board/useBoard";
+import { useUndoToast } from "../../board/useUndoToast";
 import { tc } from "../../theme/classNames";
 import { exportBoard } from "../../utils/exportBoard";
 import { readImportFile } from "../../utils/importBoard";
+import { ConfirmDialog } from "../shared/ConfirmDialog";
+import { useToast } from "../shared/useToast";
+
+type ClearTarget = "board" | "settings" | "all";
+
+const CLEAR_CONFIRM_COPY: Record<
+  ClearTarget,
+  Readonly<{ title: string; message: string }>
+> = {
+  board: {
+    title: "Clear board data?",
+    message: "Removes all columns and cards. You can undo this from the board.",
+  },
+  settings: {
+    title: "Clear settings?",
+    message: "Resets appearance and preferences to their defaults.",
+  },
+  all: {
+    title: "Clear all data?",
+    message:
+      "Removes all columns and cards and resets every setting. Settings can't be restored.",
+  },
+};
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -14,6 +38,21 @@ function formatBytes(bytes: number): string {
 function useStorageInfo() {
   const [usage, setUsage] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [requestDeclined, setRequestDeclined] = useState(false);
+
+  // Capability flags captured once (the Storage API shape doesn't change at runtime).
+  const [capabilities] = useState(() => ({
+    hasPersist: typeof navigator.storage?.persist === "function",
+    hasPersisted: typeof navigator.storage?.persisted === "function",
+  }));
+
+  const request = useCallback(async () => {
+    setRequestDeclined(false);
+    const granted = await navigator.storage.persist().catch(() => false);
+    setPersisted(granted);
+    setRequestDeclined(!granted);
+    return granted;
+  }, []);
 
   useEffect(() => {
     if (navigator.storage?.estimate) {
@@ -23,12 +62,61 @@ function useStorageInfo() {
         }
       });
     }
-    if (navigator.storage?.persisted) {
+    if (capabilities.hasPersisted) {
       void navigator.storage.persisted().then(setPersisted);
     }
-  }, []);
+  }, [capabilities.hasPersisted]);
 
-  return { usage, persisted };
+  return {
+    usage,
+    persisted,
+    requestDeclined,
+    ...capabilities,
+    request,
+  };
+}
+
+function StorageStatus({
+  persisted,
+  canRequest,
+  hasPersisted,
+  requestDeclined,
+  requesting,
+  onRequest,
+}: Readonly<{
+  persisted: boolean | null;
+  canRequest: boolean;
+  hasPersisted: boolean;
+  requestDeclined: boolean;
+  requesting: boolean;
+  onRequest: () => void;
+}>) {
+  if (!hasPersisted || persisted === null) return null;
+
+  return (
+    <p>
+      <span className={tc.textFaint}>Storage:</span>{" "}
+      {persisted ? (
+        "protected"
+      ) : requestDeclined ? (
+        "Your browser declined. Export a backup to be safe."
+      ) : canRequest ? (
+        <>
+          Your browser may clear this data when space runs low.{" "}
+          <button
+            type="button"
+            onClick={onRequest}
+            disabled={requesting}
+            className={`font-medium underline ${tc.focusRing} cursor-pointer disabled:opacity-60`}
+          >
+            {requesting ? "Requesting…" : "Keep my data"}
+          </button>
+        </>
+      ) : (
+        "Your browser may clear this data when space runs low."
+      )}
+    </p>
+  );
 }
 
 export function DataSection() {
@@ -47,15 +135,19 @@ export function DataSection() {
     resetSettings,
   } = useTheme();
   const { setColumns, resetBoard, setNextCardNumber } = useBoard();
+  const { show } = useToast();
+  const { showUndo } = useUndoToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState("");
   const [importStatus, setImportStatus] = useState<
     "idle" | "importing" | "complete"
   >("idle");
+  const [pendingClear, setPendingClear] = useState<ClearTarget | null>(null);
 
   const handleClearBoard = () => {
     resetBoard();
     setNextCardNumber(1);
+    showUndo("Board cleared");
   };
 
   const handleClearSettings = () => {
@@ -66,6 +158,17 @@ export function DataSection() {
     resetBoard();
     setNextCardNumber(1);
     resetSettings();
+  };
+
+  const handleConfirmClear = () => {
+    if (pendingClear === "board") {
+      handleClearBoard();
+    } else if (pendingClear === "settings") {
+      handleClearSettings();
+    } else if (pendingClear === "all") {
+      handleClearAll();
+    }
+    setPendingClear(null);
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,10 +211,28 @@ export function DataSection() {
     setCompactHeader(settings.compactHeader);
 
     setImportStatus("complete");
+    show({ message: "Board imported" });
     setTimeout(() => setImportStatus("idle"), 600);
   };
 
-  const { usage, persisted } = useStorageInfo();
+  const {
+    usage,
+    persisted,
+    hasPersist,
+    hasPersisted,
+    requestDeclined,
+    request,
+  } = useStorageInfo();
+  const [requesting, setRequesting] = useState(false);
+
+  const handleRequestPersistence = async () => {
+    setRequesting(true);
+    try {
+      await request();
+    } finally {
+      setRequesting(false);
+    }
+  };
 
   return (
     <div className="space-y-2">
@@ -122,12 +243,14 @@ export function DataSection() {
               <span className={tc.textFaint}>Storage used:</span> {usage}
             </p>
           )}
-          {persisted !== null && (
-            <p>
-              <span className={tc.textFaint}>Persistent storage:</span>{" "}
-              {persisted ? "Granted" : "Not granted"}
-            </p>
-          )}
+          <StorageStatus
+            persisted={persisted}
+            canRequest={hasPersist}
+            hasPersisted={hasPersisted}
+            requestDeclined={requestDeclined}
+            requesting={requesting}
+            onRequest={() => void handleRequestPersistence()}
+          />
         </div>
       )}
       <button
@@ -186,25 +309,33 @@ export function DataSection() {
       )}
       <button
         type="button"
-        onClick={handleClearBoard}
+        onClick={() => setPendingClear("board")}
         className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
       >
         Clear board data
       </button>
       <button
         type="button"
-        onClick={handleClearSettings}
+        onClick={() => setPendingClear("settings")}
         className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
       >
         Clear settings
       </button>
       <button
         type="button"
-        onClick={handleClearAll}
+        onClick={() => setPendingClear("all")}
         className={`${tc.dangerButton} w-full rounded-md px-3 py-1.5`}
       >
         Clear all data
       </button>
+      <ConfirmDialog
+        open={pendingClear !== null}
+        onClose={() => setPendingClear(null)}
+        onConfirm={handleConfirmClear}
+        title={pendingClear ? CLEAR_CONFIRM_COPY[pendingClear].title : ""}
+        message={pendingClear ? CLEAR_CONFIRM_COPY[pendingClear].message : ""}
+        confirmLabel="Clear"
+      />
     </div>
   );
 }

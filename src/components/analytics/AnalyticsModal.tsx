@@ -43,31 +43,29 @@ export function AnalyticsModal({ open, onClose }: Props) {
   return (
     <Modal open={open} onClose={onClose} icon={AnalyticsIcon} title="Analytics">
       <p className={`text-xs ${tc.textFaint} mb-3`}>
-        Total cards and cards in flight reflect the current board only. Cycle
-        time, throughput, and reverse time include archived cards (marked as
-        &ldquo;archived&rdquo; in the tables below). Permanently deleted cards
-        are excluded from all metrics. Reordering columns resets all data.
+        Cycle time and throughput measure cards moving from your first column to
+        your last. Archived cards are included.
       </p>
 
       {/* Metric cards grid */}
       <div className="grid grid-cols-2 gap-3">
         <MetricCard
-          label="Total Cards"
+          label="Total cards"
           value={String(totalCards)}
           description="Across all columns"
         />
         <MetricCard
-          label="Cards in Flight"
+          label="Cards in flight"
           value={String(cardsInFlight)}
           description="Cards not in the first or last column"
         />
         <MetricCard
-          label="Avg Cycle Time"
+          label="Avg cycle time"
           value={avgCycleTime !== null ? formatDuration(avgCycleTime) : null}
           description="Average time from first to last column"
         />
         <MetricCard
-          label="Avg Reverse Time"
+          label="Avg reverse time"
           value={
             avgReverseTime !== null ? formatDuration(avgReverseTime) : null
           }
@@ -77,11 +75,7 @@ export function AnalyticsModal({ open, onClose }: Props) {
 
       {/* Throughput card */}
       <div className={`mt-3 rounded-lg border ${tc.border} ${tc.glass} p-4`}>
-        <p
-          className={`text-xs font-medium uppercase tracking-wide ${tc.textFaint} mb-2`}
-        >
-          Throughput
-        </p>
+        <p className={`text-xs font-medium ${tc.textFaint} mb-2`}>Throughput</p>
         <div className="flex gap-6">
           <div>
             <p className="text-2xl font-semibold tabular-nums">
@@ -104,8 +98,8 @@ export function AnalyticsModal({ open, onClose }: Props) {
       {/* Cycle time table */}
       {cardCycleTimes.length > 0 && (
         <MetricsTable
-          title="Card Cycle Times"
-          columnLabel="Cycle Time"
+          title="Card cycle times"
+          columnLabel="Cycle time"
           rows={cardCycleTimes.map((ct) => ({
             cardTitle: ct.cardTitle,
             durationMs: ct.cycleTimeMs,
@@ -119,8 +113,8 @@ export function AnalyticsModal({ open, onClose }: Props) {
       {/* Reverse time table */}
       {cardReverseTimes.length > 0 && (
         <MetricsTable
-          title="Card Reverse Times"
-          columnLabel="Reverse Time"
+          title="Card reverse times"
+          columnLabel="Reverse time"
           rows={cardReverseTimes.map((rt) => ({
             cardTitle: rt.cardTitle,
             durationMs: rt.reverseTimeMs,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoardContext } from "./BoardContext";
 import type { BoardContextValue, BoardState } from "./types";
 import {
@@ -12,17 +12,18 @@ import { STORAGE_KEYS } from "../constants/storage";
 import { MAX_UNDO_HISTORY } from "../constants/behavior";
 import { isArchivedCard, isColumn } from "./validation";
 import { migrateColumnsWithNumbering } from "./migration";
+import { toLocalDateString } from "../utils/formatDate";
 import { useUndoableState } from "./useUndoableState";
 import { useBoardMutations } from "./useBoardMutations";
 import { useCardSearch } from "./useCardSearch";
 
 type LoadResult = { state: BoardState; nextCardNumber: number };
 
-/** Return an ISO date string N days from now. */
+/** Return a YYYY-MM-DD date string N days from now, in local time. */
 function daysFromNow(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return toLocalDateString(d);
 }
 
 function createInitialBoard(): LoadResult {
@@ -180,23 +181,34 @@ function loadState(): LoadResult {
 export function BoardProvider({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // Use lazy init to call loadState once and split state + counter
-  const loadResult = useRef<LoadResult | null>(null);
-  if (loadResult.current === null) {
-    loadResult.current = loadState();
-  }
+  // Load once via the useState lazy initializer. On first run loadState also
+  // saves the starter board; that is idempotent (a second StrictMode call reads
+  // back what the first saved), so double invocation in dev is safe.
+  const [initialLoad] = useState(loadState);
 
   const { state, setState, replaceState, undo, redo, canUndo, canRedo } =
-    useUndoableState<BoardState>(() => loadResult.current!.state, {
+    useUndoableState<BoardState>(() => initialLoad.state, {
       maxHistory: MAX_UNDO_HISTORY,
     });
 
-  const nextCardNumberRef = useRef(loadResult.current.nextCardNumber);
+  const nextCardNumberRef = useRef(initialLoad.nextCardNumber);
 
   const saveCounter = useCallback((n: number) => {
     nextCardNumberRef.current = n;
     kvSet(STORAGE_KEYS.NEXT_CARD_NUMBER, n);
   }, []);
+
+  // The counter lives outside undo history, so undoing a clear (or any state
+  // replacement) can bring back cards numbered at or above it. Keep it ahead of
+  // every number on the board or in the archive so new cards never reuse one.
+  useEffect(() => {
+    let max = 0;
+    for (const col of state.columns) {
+      for (const card of col.cards) max = Math.max(max, card.number);
+    }
+    for (const card of state.archive) max = Math.max(max, card.number);
+    if (nextCardNumberRef.current <= max) saveCounter(max + 1);
+  }, [state, saveCounter]);
 
   const initialStateRef = useRef(state);
   const externalStateRef = useRef<BoardState | null>(null);

@@ -7,11 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Features
+
+- Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
+
+### Fixed
+
+- Replaced the misleading Analytics modal disclaimer with a concise description and switched metric labels and table headings to sentence case without CSS uppercase.
+- Command palette now opens Settings, Analytics, and Archive via lifted modal state instead of querying and clicking header buttons, and hides "Open archive" when the archive is empty.
+- Switching the card type preset to "Custom" now preserves existing card types and opens the type editor automatically instead of wiping all types.
+- Persistent storage in Settings → Data now explains the status ("Storage: protected", or why data may be cleared) and offers a "Keep my data" button that calls `navigator.storage.persist()`.
+- Starter card due dates and export file names now use local calendar dates (`toLocalDateString`) instead of UTC slices, so they don't land a day off in negative-offset timezones.
+- Settings → Data clear actions ("Clear board data", "Clear settings", and "Clear all data") now require confirmation via a dialog before wiping data.
+- Pressing Escape while editing a card's title or description now reverts the edit without closing the card detail modal; stacked modals now close only the topmost modal on Escape, and open modals trap keyboard focus and restore it on close.
+- CI: React Doctor now runs the pinned 0.9.23 CLI directly instead of the community action — the action expects a schemaVersion 1 report while 0.9.x emits 3, so it always failed its report check before gating. The check now fails only on error-level findings in changed files.
+- Removed an unused `undoBtn` from the e2e "undo deleting a card" test, which failed lint.
+- Undoing "Clear board" (or "Clear all") no longer leaves the card counter at 1, which made new cards reuse existing numbers. The counter now always stays above every card number on the board and in the archive.
+- An undo toast that goes stale (because the board changed again) now closes only itself, instead of whatever toast is showing; previously it could instantly hide a newer toast such as "Board imported". Toasts now return an id from `show()`, and `dismiss(id)` is scoped to that toast.
+- The "Clear all data" confirmation no longer claims nothing can be undone (⌘Z restores the board); it now says settings can't be restored.
+- Clarified in the React Doctor workflow that its CLI version is pinned by hand and must be kept in step with the `react-doctor` devDependency.
+- Modal titles now get a unique `aria-labelledby` id from `useId()` instead of one derived from the title text, which collided when two modals shared a title and produced ids like `clear-all-data?-title`.
+- Toasts now render above modals. Previously the "Board cleared" and "Board imported" toasts appeared behind the Settings backdrop, where their Undo button couldn't be clicked.
+
+### Tests
+
+- Added an e2e test that clears the board, undoes from the toast and checks that a new card doesn't reuse a restored card's number.
+
 ### Changed
 
 - Updated dependencies to the latest semver-compatible versions (Vite 8.4, ESLint 10.17, Playwright 1.66, Vitest 5.1.2, jsdom 31.3, and others); `npm audit` now reports 0 vulnerabilities.
 - Added a UI/UX design review (`docs/ui-ux-design-review.md`) that consolidates three review passes into an overall assessment, scorecard and phased roadmap, with supporting screenshots in `docs/ui-ux-review-screenshots/`.
 - Added agent-ready implementation plans for the four UI/UX phases (`docs/ui-ux-phase-1-trust-fixes.md` through `docs/ui-ux-phase-4-polish.md`) and a shared `docs/ui-ux-implementation-guide.md` with conventions and the decision record; linked them from the design review.
+- Added Task 2.7 to the Phase 2 plan (`docs/ui-ux-phase-2-subtract.md`): let keyboard users reach a toast's Undo and Dismiss while a modal's focus trap is active, a limitation found while reviewing the Phase 1 undo toasts.
 
 ## [1.53.8] - 2026-11-14
 
