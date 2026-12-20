@@ -183,17 +183,17 @@ _Columns_
 
 **Steps:**
 
-- [ ] On the card root, add an `onClick` that calls `onOpenDetail(card.id)` **unless** the event target is inside the textarea, a button, an input, a link, or the `ActionMenu` popover (check with `(e.target as HTMLElement).closest("textarea, button, input, a, [role='menu']")`).
-- [ ] Make sure a drag doesn't also fire a click. dnd-kit's `distance: 5` activation suppresses clicks after a drag; add a test for it.
-- [ ] Give `CardTypeBadge` an optional `onClick`. When it's provided, render the badge as a `<button>` with `aria-label="Open details for {title}"`. `SortableCardItem` passes `handleOpenDetail`, which gives keyboard users a direct target too.
-- [ ] Show `cursor-pointer` on the card's non-textarea areas.
-- [ ] Mobile behavior is unchanged (the whole card is already a button).
+- [x] On the card root, add an `onClick` that calls `onOpenDetail(card.id)` **unless** the event target is inside the textarea, a button, an input, a link, or the `ActionMenu` popover (check with `(e.target as HTMLElement).closest("textarea, button, input, a, [role='menu']")`).
+- [x] Make sure a drag doesn't also fire a click. dnd-kit's `distance: 5` activation suppresses clicks after a drag; add a test for it.
+- [x] Give `CardTypeBadge` an optional `onClick`. When it's provided, render the badge as a `<button>` with `aria-label="Open details for {title}"`. `SortableCardItem` passes `handleOpenDetail`, which gives keyboard users a direct target too.
+- [x] Show `cursor-pointer` on the card's non-textarea areas.
+- [x] Mobile behavior is unchanged (the whole card is already a button).
 
 **Tests:**
 
-- [ ] `src/components/board/__tests__/SortableCardItem.test.tsx`: clicking the card's footer or padding opens details; clicking the textarea doesn't; clicking the badge button opens details; Enter on the badge opens details.
-- [ ] `src/__tests__/card-drag-visibility.test.tsx` or `card-drag-blur.test.tsx`: a drag doesn't open details.
-- [ ] `tests-e2e/card-detail.spec.ts`: click a card's checklist bar → the details modal opens.
+- [x] `src/components/board/__tests__/SortableCardItem.test.tsx`: clicking the card's footer or padding opens details; clicking the textarea doesn't; clicking the badge button opens details; Enter on the badge opens details.
+- [x] `src/__tests__/card-drag-visibility.test.tsx` or `card-drag-blur.test.tsx`: a drag doesn't open details.
+- [x] `tests-e2e/card-detail.spec.ts`: click a card's checklist bar → the details modal opens.
 
 **Acceptance criteria:** Details open by clicking anywhere on a card except the title text. Inline title editing works exactly as before.
 

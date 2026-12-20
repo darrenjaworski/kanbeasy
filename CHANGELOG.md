@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
 - New and pasted cards are added at the bottom of their column, and the add row sits below the cards. The label stays "+ Add card"; Paste is a small secondary button beside it, with a tooltip showing the copied card title.
 - Card and column actions are visible instead of hover-only. Each card has a drag grip and a "⋯" menu (Open details, Copy card, Archive card). Each column has a grip, title, card count and a "⋯" menu (Rename column, Remove column). The count badge sits inline and no longer slides when controls appear. Touch targets for the menus are at least 44px.
+- On desktop, clicking a card outside its title opens its details. The title still edits in place, and a drag doesn't open details. The card type badge is a button, so keyboard users can open details with Enter.
 
 ### Fixed
 
@@ -72,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added AddColumn unit tests and a 1280px fit check in `columns.spec.ts`.
 - Card-order and copy-paste tests now count cards by their editors and check the bottom placement; `setup.ts` stubs jsdom's `scrollIntoView`.
 - Added `ActionMenu` unit tests (open, arrow keys, Escape, Tab, selection) and e2e helpers `openCardMenu` and `openColumnMenu`. New e2e checks: the menu trigger is 44px on a phone, Rename focuses the title, and the column grip shows its tooltip.
+- Card click tests cover the body, checklist bar and title, a drag that ends over a card, the badge by mouse and keyboard, and mobile opening once.
 
 ### Changed
 

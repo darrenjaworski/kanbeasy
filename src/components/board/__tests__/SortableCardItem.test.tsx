@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { SortableCardItem } from "../SortableCardItem";
@@ -148,5 +148,84 @@ describe("SortableCardItem", () => {
     );
 
     expect(textarea.value).toBe("Test card draft");
+  });
+});
+
+describe("opening a card's details", () => {
+  beforeEach(() => {
+    mockIsMobile = false;
+    mockUseSortable.mockReturnValue(sortableDefaults());
+  });
+
+  it("opens details when the card's padding is clicked", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(screen.getByTestId("card-0"));
+
+    expect(onOpenDetail).toHaveBeenCalledWith("c1");
+  });
+
+  it("does not open details when the title is clicked", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(screen.getByTestId("card-content-0"));
+
+    expect(onOpenDetail).not.toHaveBeenCalled();
+  });
+
+  it("opens details from the type badge button with the mouse", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open details for Test card" }),
+    );
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens details from the type badge with Enter, once", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    screen.getByRole("button", { name: "Open details for Test card" }).focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not open details at the end of a drag", () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+    const card = screen.getByTestId("card-0");
+
+    // Pressed at one spot, released 40px away: a drag, not a click
+    fireEvent.pointerDown(card, { clientX: 10, clientY: 10 });
+    fireEvent.click(card, { clientX: 50, clientY: 10 });
+
+    expect(onOpenDetail).not.toHaveBeenCalled();
+  });
+
+  it("still opens details for a click that barely moves", () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+    const card = screen.getByTestId("card-0");
+
+    fireEvent.pointerDown(card, { clientX: 10, clientY: 10 });
+    fireEvent.click(card, { clientX: 12, clientY: 11 });
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens details once on mobile, from the card's own button", async () => {
+    mockIsMobile = true;
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(screen.getByTestId("card-content-0"));
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
   });
 });

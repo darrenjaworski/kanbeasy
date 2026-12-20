@@ -1,4 +1,4 @@
-import { test, expect, openCardMenu } from "./fixtures";
+import { test, expect, openCardMenu, makeE2eCard } from "./fixtures";
 
 test("open card detail modal via detail button", async ({ page }) => {
   // Set up a column with a card
@@ -262,4 +262,53 @@ test("card detail shows correct column in selector", async ({ page }) => {
     .getByTestId("column-1")
     .getAttribute("data-column-id");
   await expect(columnSelect).toHaveValue(rightColId!);
+});
+
+test.describe("opening details by clicking a card", () => {
+  const now = Date.now();
+  test.use({
+    seed: {
+      board: {
+        columns: [
+          {
+            id: "col-0",
+            title: "To Do",
+            createdAt: now,
+            updatedAt: now,
+            cards: [
+              makeE2eCard("c1", "col-0", {
+                number: 1,
+                title: "Ship it",
+                description: "- [ ] write tests\n- [x] review",
+              }),
+            ],
+          },
+        ],
+      },
+      nextCardNumber: 2,
+    },
+  });
+
+  test("clicking the checklist bar opens the card's details", async ({
+    page,
+  }) => {
+    await page.getByTestId("card-0").getByTestId("checklist-progress").click();
+
+    await expect(page.getByTestId("card-detail-title")).toBeVisible();
+  });
+
+  test("clicking the card body opens the card's details", async ({ page }) => {
+    await page.getByTestId("card-0").click({ position: { x: 8, y: 8 } });
+
+    await expect(page.getByTestId("card-detail-title")).toBeVisible();
+  });
+
+  test("clicking the title edits it without opening details", async ({
+    page,
+  }) => {
+    await page.getByTestId("card-content-0").click();
+
+    await expect(page.getByTestId("card-content-0")).toBeFocused();
+    await expect(page.getByTestId("card-detail-title")).not.toBeVisible();
+  });
 });
