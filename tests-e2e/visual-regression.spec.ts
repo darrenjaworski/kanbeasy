@@ -1,5 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
-import { applySeed, gotoApp, makeE2eCard, type SeedConfig } from "./fixtures";
+import {
+  applySeed,
+  gotoApp,
+  makeE2eCard,
+  type SeedConfig,
+  openCardMenu,
+} from "./fixtures";
 
 // Use a fixed timestamp so card metadata is deterministic across runs
 const FIXED_NOW = new Date("2025-06-15T12:00:00Z").getTime();
@@ -279,7 +285,8 @@ test.describe("Visual regression", () => {
     const column = page.getByTestId("column-1");
     const card = column.getByTestId("card-0");
     await card.hover();
-    await column.getByTestId("card-detail-0").click();
+    await openCardMenu(column, 0);
+    await page.getByTestId("card-detail-0").click();
     await expect(page.getByTestId("card-detail-title")).toBeVisible();
 
     await expect(page).toHaveScreenshot("card-detail-modal.png", {

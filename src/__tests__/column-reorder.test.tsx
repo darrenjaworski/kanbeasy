@@ -9,7 +9,7 @@ describe("column drag handle", () => {
     seedBoard({ columns: [], archive: [] });
   });
 
-  it("renders a drag handle for each column next to the delete button", async () => {
+  it("renders a drag handle for each column next to the actions menu", async () => {
     const user = userEvent.setup();
     renderApp();
 
@@ -27,8 +27,8 @@ describe("column drag handle", () => {
     // They are focusable and visible on focus
     handles[0].focus();
     expect(handles[0]).toHaveFocus();
-    // The delete buttons are also present
-    const deletes = screen.getAllByRole("button", { name: /remove column/i });
-    expect(deletes).toHaveLength(2);
+    // Each column has an actions menu, which holds Remove
+    const menus = screen.getAllByRole("button", { name: /column actions/i });
+    expect(menus).toHaveLength(2);
   });
 });

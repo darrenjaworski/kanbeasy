@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Board exports are now version 11 and no longer include the removed Compact header setting. Exports v1–v10 still import; a `compactHeader` value in a v8–v10 file is ignored.
 - Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
 - New and pasted cards are added at the bottom of their column, and the add row sits below the cards. The label stays "+ Add card"; Paste is a small secondary button beside it, with a tooltip showing the copied card title.
+- Card and column actions are visible instead of hover-only. Each card has a drag grip and a "⋯" menu (Open details, Copy card, Archive card). Each column has a grip, title, card count and a "⋯" menu (Rename column, Remove column). The count badge sits inline and no longer slides when controls appear. Touch targets for the menus are at least 44px.
 
 ### Fixed
 
@@ -70,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added e2e tests for tooltips on modal open, mouse and keyboard focus (`tooltips.spec.ts`), the toast beside the owl, clicking a List view row, and the board keeping its scrollbar at the window bottom (`board-layout.spec.ts`).
 - Added AddColumn unit tests and a 1280px fit check in `columns.spec.ts`.
 - Card-order and copy-paste tests now count cards by their editors and check the bottom placement; `setup.ts` stubs jsdom's `scrollIntoView`.
+- Added `ActionMenu` unit tests (open, arrow keys, Escape, Tab, selection) and e2e helpers `openCardMenu` and `openColumnMenu`. New e2e checks: the menu trigger is 44px on a phone, Rename focuses the title, and the column grip shows its tooltip.
 
 ### Changed
 

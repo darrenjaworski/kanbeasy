@@ -5,14 +5,15 @@ import { useColumnResize } from "./useColumnResize";
 import { useBoard } from "../../board/useBoard";
 import { useClipboard } from "../../board/useClipboard";
 import { useUndoToast } from "../../board/useUndoToast";
-import { DragIndicatorIcon, CloseIcon } from "../icons";
+import { DragIndicatorIcon } from "../icons";
 import { CardList } from "./CardList";
 import { ConfirmDialog } from "../shared/ConfirmDialog";
 import { Tooltip } from "../shared/Tooltip";
 import { tc } from "../../theme/classNames";
 import { useIsMobile } from "../../hooks";
 import { ColumnCardCountBadge } from "./ColumnCardCountBadge";
-import { ColumnTitleEdit } from "./ColumnTitleEdit";
+import { ColumnTitleEdit, type ColumnTitleEditHandle } from "./ColumnTitleEdit";
+import { ActionMenu } from "../shared/ActionMenu";
 import { ColumnResizeHandle } from "./ColumnResizeHandle";
 
 type Props = Readonly<{
@@ -58,6 +59,7 @@ export function Column({
   } = useTheme();
   const isMobile = useIsMobile();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const titleRef = useRef<ColumnTitleEditHandle>(null);
   const [autoFocusCardId, setAutoFocusCardId] = useState<string | null>(null);
 
   // Keep a ref to the latest cards so onCopy can look one up without depending
@@ -122,10 +124,8 @@ export function Column({
       style={!fullWidth && columnResizingEnabled ? { width } : undefined}
       data-testid={`column-${index}`}
     >
-      {/* Combined drag + delete control */}
-      <div
-        className={`absolute right-2 top-2 z-2 inline-flex items-center border ${tc.border} ${tc.glassSubtle} backdrop-blur-sm rounded-full transition-opacity ${isMobile ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"}`}
-      >
+      {/* Header: grip · title · count · menu. Nothing floats over the title. */}
+      <div className="mb-3 flex items-center gap-2">
         {canDrag && (
           <Tooltip
             content="Drag to reorder"
@@ -136,40 +136,52 @@ export function Column({
               ref={dragHandleRef}
               aria-label={`Drag column ${title || "column"}`}
               {...dragHandleProps}
-              className={`${tc.iconButton} h-8 w-8 rounded-l-full hover:cursor-grab active:cursor-grabbing`}
+              className={`${tc.iconButton} h-8 w-6 shrink-0 rounded-sm hover:cursor-grab active:cursor-grabbing ${
+                isMobile
+                  ? ""
+                  : "opacity-40 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+              }`}
               data-testid={`drag-column-button-${index}`}
             >
               <DragIndicatorIcon className="size-5" />
             </button>
           </Tooltip>
         )}
-        {canDrag && <span aria-hidden className={`${tc.separator} h-6 w-px`} />}
-        <Tooltip content="Remove column" disabled={isDragging || overlayMode}>
-          <button
-            type="button"
-            onClick={() =>
-              deleteColumnWarningEnabled && cards.length > 0
-                ? setShowDeleteConfirm(true)
-                : handleRemoveColumn()
-            }
-            aria-label={`Remove column ${title || "column"}`}
-            className={`${tc.iconButton} h-8 w-8 ${canDrag ? "rounded-r-full" : "rounded-full"}`}
-            data-testid={`delete-column-button-${index}`}
-          >
-            <CloseIcon className="size-5" />
-          </button>
-        </Tooltip>
+
+        <ColumnTitleEdit ref={titleRef} id={id} title={title} index={index} />
+
+        <ColumnCardCountBadge
+          cardCount={cards.length}
+          index={index}
+          columnCount={columnCount}
+        />
+
+        <ActionMenu
+          label={`Column actions for ${title || "column"}`}
+          data-testid={`column-menu-${index}`}
+          className={
+            isMobile
+              ? ""
+              : "opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+          }
+          items={[
+            {
+              label: "Rename column",
+              onSelect: () => titleRef.current?.focus(),
+              "data-testid": `rename-column-button-${index}`,
+            },
+            {
+              label: "Remove column",
+              danger: true,
+              onSelect: () =>
+                deleteColumnWarningEnabled && cards.length > 0
+                  ? setShowDeleteConfirm(true)
+                  : handleRemoveColumn(),
+              "data-testid": `delete-column-button-${index}`,
+            },
+          ]}
+        />
       </div>
-
-      <ColumnCardCountBadge
-        cardCount={cards.length}
-        index={index}
-        columnCount={columnCount}
-        isMobile={isMobile}
-        canDrag={canDrag}
-      />
-
-      <ColumnTitleEdit id={id} title={title} index={index} />
 
       <CardList
         cards={cards}

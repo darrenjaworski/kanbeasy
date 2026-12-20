@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { Card, CardUpdates } from "../../board/types";
 import { ROWS_FOR_DENSITY, type CardDensity } from "../../theme/types";
-import { CardControls } from "./CardControls";
+import { CardDragGrip, CardMenu } from "./CardControls";
 import { tc } from "../../theme/classNames";
 import { useInlineEdit, useIsMobile } from "../../hooks";
 import { ChecklistProgress } from "../shared/ChecklistProgress";
@@ -133,25 +133,34 @@ function SortableCardItemImpl({
       data-testid={`card-${index}`}
       data-search-highlight={isSearchMatch || undefined}
     >
-      <CardTypeBadge
-        number={card.number}
-        cardTypeId={card.cardTypeId}
-        cardTypeColor={card.cardTypeColor}
-      />
-
-      {!isDragging && (
-        <CardControls
-          index={index}
-          canDrag={canDrag}
-          cardTitle={card.title}
-          onCopy={handleCopy}
-          onArchive={handleArchive}
-          onOpenDetail={handleOpenDetail}
-          setActivatorNodeRef={setActivatorNodeRef}
-          attributes={attributes}
-          listeners={listeners}
+      {/* Header row: nothing here overlaps the title textarea below it */}
+      <div className="flex items-center gap-1">
+        {!isDragging && canDrag && !isMobile && (
+          <CardDragGrip
+            index={index}
+            cardTitle={card.title}
+            setActivatorNodeRef={setActivatorNodeRef}
+            attributes={attributes}
+            listeners={listeners}
+          />
+        )}
+        <CardTypeBadge
+          number={card.number}
+          cardTypeId={card.cardTypeId}
+          cardTypeColor={card.cardTypeColor}
         />
-      )}
+        <span className="flex-1" />
+        {!isDragging && (
+          <CardMenu
+            index={index}
+            cardTitle={card.title}
+            isMobile={isMobile}
+            onCopy={handleCopy}
+            onArchive={handleArchive}
+            onOpenDetail={handleOpenDetail}
+          />
+        )}
+      </div>
 
       {isMobile ? (
         <button

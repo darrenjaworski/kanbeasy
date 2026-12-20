@@ -124,7 +124,7 @@
 
 _`ActionMenu`_
 
-- [ ] Build on `Popover` (`src/components/shared/Popover.tsx`, Task 2.2):
+- [x] Build on `Popover` (`src/components/shared/Popover.tsx`, Task 2.2):
 
   ```ts
   type ActionMenuItem = Readonly<{
@@ -143,27 +143,27 @@ _`ActionMenu`_
 
   The trigger is an icon button using `MoreIcon` with `aria-haspopup="menu"` and `aria-expanded`. The menu is `role="menu"` with `role="menuitem"` buttons. Up/Down/Home/End move focus; Enter/Space select; Escape closes and returns focus to the trigger. Selecting an item closes the menu. Danger items use `tc.error`.
 
-- [ ] The trigger's hit area is at least 44×44px on touch (`useIsMobile()`); pad the button without growing the visible icon.
+- [x] The trigger's hit area is at least 44×44px on touch (`useIsMobile()`); pad the button without growing the visible icon.
 
 _Cards_
 
-- [ ] Replace the floating pill in `CardControls.tsx` with:
+- [x] Replace the floating pill in `CardControls.tsx` with:
   - A **drag grip** at the card's top-left, beside the type badge: `CardDragIcon`, `opacity-40` that rises to `opacity-100` on `group-hover/card` and `group-focus-within/card`. Hidden on mobile (touch drag uses the long-press sensor). Keep `data-testid="card-drag-{index}"`.
   - An **`ActionMenu`** at the card's top-right, always visible (`opacity-60`, full on hover or focus), with the items: **Open details** (`card-detail-{index}`), **Copy** (`card-copy-{index}`), **Archive** (`card-archive-{index}`, danger). Trigger testid: `card-menu-{index}`.
-- [ ] `SortableCardItem.tsx`: lay out the card's first row as a flex row (grip · badge · spacer · menu) **above** the textarea, so nothing overlaps the title. Delete the `absolute right-2 top-2` positioning.
+- [x] `SortableCardItem.tsx`: lay out the card's first row as a flex row (grip · badge · spacer · menu) **above** the textarea, so nothing overlaps the title. Delete the `absolute right-2 top-2` positioning.
 
 _Columns_
 
-- [ ] In `Column.tsx`, replace the drag/remove pill with a header row: **grip** (when `canDrag`, `drag-column-button-{index}`) · **title** (`ColumnTitleEdit`) · **count badge** · **`ActionMenu`** (`column-menu-{index}`) with items **Rename** (focuses the title input) and **Remove column** (danger, `delete-column-button-{index}`, keeping the existing confirm-when-cards logic).
-- [ ] `ColumnTitleEdit.tsx`: accept a `ref` (or expose a `focus()` method through `forwardRef`/`useImperativeHandle`) so Rename can focus and select the input.
-- [ ] `ColumnCardCountBadge.tsx`: render inline in the header row. Delete the `absolute` positioning and every `right-*`/`group-hover:right-*` class, and drop the `isMobile`/`canDrag`/`showDragHandle` props that only existed for positioning. Keep the heat styling and `data-heat-level`.
+- [x] In `Column.tsx`, replace the drag/remove pill with a header row: **grip** (when `canDrag`, `drag-column-button-{index}`) · **title** (`ColumnTitleEdit`) · **count badge** · **`ActionMenu`** (`column-menu-{index}`) with items **Rename** (focuses the title input) and **Remove column** (danger, `delete-column-button-{index}`, keeping the existing confirm-when-cards logic).
+- [x] `ColumnTitleEdit.tsx`: accept a `ref` (or expose a `focus()` method through `forwardRef`/`useImperativeHandle`) so Rename can focus and select the input.
+- [x] `ColumnCardCountBadge.tsx`: render inline in the header row. Delete the `absolute` positioning and every `right-*`/`group-hover:right-*` class, and drop the `isMobile`/`canDrag`/`showDragHandle` props that only existed for positioning. Keep the heat styling and `data-heat-level`.
 
 **Tests:**
 
-- [ ] `src/components/shared/__tests__/ActionMenu.test.tsx`: opens on click; arrow-key navigation; Escape closes and returns focus; selecting calls `onSelect` and closes; `aria-expanded` toggles.
-- [ ] Update `src/components/board/__tests__/Column.test.tsx`, `SortableCardItem.test.tsx`, `SortableColumnItem.test.tsx`, `badgeHeatColumn.test.tsx`, `src/__tests__/column-card-count.test.tsx`, `column-delete.test.tsx`, `card-delete.test.tsx`, `cursor-on-drag-handle.test.tsx` and `copy-paste-cards.test.tsx`. Actions that used to be direct clicks now open the menu first.
-- [ ] Update `tests-e2e/cards.spec.ts`, `columns.spec.ts`, `card-archive.spec.ts`, `copy-paste.spec.ts`, `card-count-badges.spec.ts`, `badge-heat.spec.ts`, `drag-regression.spec.ts` and `tooltip.spec.ts`. Add a helper in `tests-e2e/fixtures.ts`: `openCardMenu(page, index)` and `openColumnMenu(page, index)`.
-- [ ] `tests-e2e/cards.spec.ts`: at 390×844, `card-menu-0`'s bounding box is at least 44×44.
+- [x] `src/components/shared/__tests__/ActionMenu.test.tsx`: opens on click; arrow-key navigation; Escape closes and returns focus; selecting calls `onSelect` and closes; `aria-expanded` toggles.
+- [x] Update `src/components/board/__tests__/Column.test.tsx`, `SortableCardItem.test.tsx`, `SortableColumnItem.test.tsx`, `badgeHeatColumn.test.tsx`, `src/__tests__/column-card-count.test.tsx`, `column-delete.test.tsx`, `card-delete.test.tsx`, `cursor-on-drag-handle.test.tsx` and `copy-paste-cards.test.tsx`. Actions that used to be direct clicks now open the menu first.
+- [x] Update `tests-e2e/cards.spec.ts`, `columns.spec.ts`, `card-archive.spec.ts`, `copy-paste.spec.ts`, `card-count-badges.spec.ts`, `badge-heat.spec.ts`, `drag-regression.spec.ts` and `tooltip.spec.ts`. Add a helper in `tests-e2e/fixtures.ts`: `openCardMenu(page, index)` and `openColumnMenu(page, index)`.
+- [x] `tests-e2e/cards.spec.ts`: at 390×844, `card-menu-0`'s bounding box is at least 44×44.
 
 **Acceptance criteria:**
 

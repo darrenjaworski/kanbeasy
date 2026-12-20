@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openColumnMenu } from "./fixtures";
 
 test("add a new column to the board", async ({ page }) => {
   // Click the button to add a new column
@@ -26,7 +26,8 @@ test("delete a column from the board", async ({ page }) => {
   await expect(newColumn).toBeVisible();
 
   // Click the delete button on the new column
-  await newColumn.getByTestId("delete-column-button-0").click();
+  await openColumnMenu(newColumn, 0);
+  await page.getByTestId("delete-column-button-0").click();
 
   // Confirm the column is deleted
   await expect(newColumn).not.toBeVisible();
@@ -105,4 +106,17 @@ test.describe("three columns at 1280px", () => {
       .evaluate((el) => el.scrollWidth <= el.clientWidth);
     expect(fits).toBe(true);
   });
+});
+
+test("rename from the column menu focuses and selects the title", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  await openColumnMenu(page, 0);
+  await page.getByTestId("rename-column-button-0").click();
+
+  const title = page.getByTestId("column-title-input-0");
+  await expect(title).toBeFocused();
+  await page.keyboard.type("Backlog");
+  await expect(title).toHaveValue("Backlog");
 });

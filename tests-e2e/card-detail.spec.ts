@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("open card detail modal via detail button", async ({ page }) => {
   // Set up a column with a card
@@ -9,7 +9,8 @@ test("open card detail modal via detail button", async ({ page }) => {
   // Hover card to reveal controls, then click detail button
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Modal should be visible with title field and description placeholder
   await expect(page.getByTestId("card-detail-title")).toBeVisible();
@@ -28,7 +29,8 @@ test("edit title in modal updates card on board", async ({ page }) => {
   // Open modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Edit title in modal
   const titleField = page.getByTestId("card-detail-title");
@@ -54,7 +56,8 @@ test("edit description in modal persists across reopen", async ({ page }) => {
   // Open modal and add description
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Click placeholder to enter edit mode
   await page.getByTestId("card-detail-description-placeholder").click();
@@ -74,7 +77,8 @@ test("edit description in modal persists across reopen", async ({ page }) => {
 
   // Reopen modal and verify description persisted as markdown preview
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
   await expect(
     page.getByTestId("card-detail-description-preview"),
   ).toContainText("My description");
@@ -94,7 +98,8 @@ test("markdown renders in description preview", async ({ page }) => {
   // Open modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Click placeholder to enter edit mode
   await page.getByTestId("card-detail-description-placeholder").click();
@@ -132,7 +137,8 @@ test("move card via column selector keeps modal open", async ({ page }) => {
   // Open modal
   const card = leftColumn.getByTestId("card-0");
   await card.hover();
-  await leftColumn.getByTestId("card-detail-0").click();
+  await openCardMenu(leftColumn, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Get the column selector and change to the second column
   const columnSelect = page.getByTestId("card-detail-column");
@@ -168,7 +174,8 @@ test("close modal with Escape key", async ({ page }) => {
   // Open modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   await expect(page.getByTestId("card-detail-title")).toBeVisible();
 
@@ -188,7 +195,8 @@ test("pressing Escape while editing title reverts edit and keeps modal open", as
 
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   const titleField = page.getByTestId("card-detail-title");
   await titleField.click();
@@ -206,7 +214,8 @@ test("close modal by clicking backdrop", async ({ page }) => {
   // Open modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   await expect(page.getByTestId("card-detail-title")).toBeVisible();
 
@@ -244,7 +253,8 @@ test("card detail shows correct column in selector", async ({ page }) => {
   // Open detail for the right column card
   const card = rightColumn.getByTestId("card-0");
   await card.hover();
-  await rightColumn.getByTestId("card-detail-0").click();
+  await openCardMenu(rightColumn, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // The column selector should show the right column's id
   const columnSelect = page.getByTestId("card-detail-column");

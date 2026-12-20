@@ -31,27 +31,20 @@ test("redo button shows tooltip with keyboard shortcut on hover", async ({
   await expect(tooltip(page, "Redo")).toContainText("⌘⇧Z");
 });
 
-test("card control buttons show tooltips on hover", async ({ page }) => {
-  // Add a column and a card
+test("column drag grip shows a tooltip on hover", async ({ page }) => {
+  // Two columns, so the grip is offered
   await page.getByTestId("add-column-button").click();
-  await page.getByTestId("add-card-button-0").click();
-
-  // Hover the card to reveal controls
-  await page.getByTestId("card-0").hover();
-
-  // Hover the copy button
-  await page.getByTestId("card-copy-0").hover({ force: true });
-  await expect(tooltip(page, "Copy card")).toBeVisible();
-});
-
-test("column delete button shows tooltip on hover", async ({ page }) => {
-  // Add a column
   await page.getByTestId("add-column-button").click();
 
-  // Hover the column to reveal controls
+  // Hover the column to reveal its grip
   await page.getByTestId("column-0").hover();
 
-  // Hover the delete button
-  await page.getByTestId("delete-column-button-0").hover({ force: true });
-  await expect(tooltip(page, "Remove column")).toBeVisible();
+  await page.getByTestId("drag-column-button-0").hover({ force: true });
+  // Each column has its own tooltip, so scope to the one we hovered
+  await expect(
+    page
+      .getByTestId("column-0")
+      .locator('[role="tooltip"]')
+      .filter({ hasText: "Drag to reorder" }),
+  ).toBeVisible();
 });

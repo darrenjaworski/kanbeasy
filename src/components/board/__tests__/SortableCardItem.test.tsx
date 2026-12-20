@@ -56,22 +56,25 @@ describe("SortableCardItem", () => {
     mockIsMobile = false;
   });
 
-  it("renders card controls when not dragging", () => {
+  it("renders a drag grip and an always-visible actions menu when not dragging", async () => {
     mockUseSortable.mockReturnValue(sortableDefaults({ isDragging: false }));
     render(<SortableCardItem {...baseProps} />);
     expect(screen.getByTestId("card-drag-0")).toBeInTheDocument();
+    expect(screen.getByTestId("card-menu-0")).toBeInTheDocument();
+    // The actions live in the menu, not on the card
+    expect(screen.queryByTestId("card-copy-0")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("card-menu-0"));
+    expect(screen.getByTestId("card-detail-0")).toBeInTheDocument();
     expect(screen.getByTestId("card-copy-0")).toBeInTheDocument();
     expect(screen.getByTestId("card-archive-0")).toBeInTheDocument();
-    expect(screen.getByTestId("card-detail-0")).toBeInTheDocument();
   });
 
-  it("hides card controls when dragging to prevent tooltip flash", () => {
+  it("hides the grip and menu when dragging to prevent tooltip flash", () => {
     mockUseSortable.mockReturnValue(sortableDefaults({ isDragging: true }));
     render(<SortableCardItem {...baseProps} />);
     expect(screen.queryByTestId("card-drag-0")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("card-copy-0")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("card-archive-0")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("card-detail-0")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("card-menu-0")).not.toBeInTheDocument();
   });
 
   it("renders textarea on desktop", () => {

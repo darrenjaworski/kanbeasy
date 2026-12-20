@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("undo and redo buttons are visible", async ({ page }) => {
   const undoBtn = page.getByRole("button", { name: "Undo" });
@@ -69,7 +69,8 @@ test("can undo deleting a card", async ({ page }) => {
 
   // Archive the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
   await expect(column.getByTestId("card-0")).not.toBeVisible();
 
   // Undo from the toast — card should reappear and the toast should dismiss

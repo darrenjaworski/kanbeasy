@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("analytics opens from the more menu when there are no cards", async ({
   page,
@@ -25,7 +25,8 @@ test("archive appears in the more menu with a count when cards are archived", as
   await column.getByTestId("add-card-button-0").click();
 
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(

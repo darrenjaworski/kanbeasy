@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { seedBoard } from "../utils/db";
 import { renderApp } from "../test/renderApp";
 import { describe, it, expect, beforeEach } from "vitest";
+import { chooseCardAction } from "../test/menus";
 
 describe("copy and paste cards", () => {
   beforeEach(() => {
@@ -30,11 +31,7 @@ describe("copy and paste cards", () => {
     ).not.toBeInTheDocument();
 
     // Copy the card
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
 
     // Paste button appears
     expect(
@@ -57,11 +54,7 @@ describe("copy and paste cards", () => {
     );
 
     // Copy then paste
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
     await user.click(
       within(column as HTMLElement).getByRole("button", {
         name: /paste card/i,
@@ -91,9 +84,7 @@ describe("copy and paste cards", () => {
     );
 
     // Copy from first column
-    await user.click(
-      within(column1).getByRole("button", { name: /copy card/i }),
-    );
+    await chooseCardAction(user, column1, /copy card/i);
 
     // Paste into second column
     await user.click(
@@ -118,11 +109,7 @@ describe("copy and paste cards", () => {
     );
 
     // Copy once
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
 
     // Paste twice
     await user.click(
@@ -160,11 +147,7 @@ describe("copy and paste cards", () => {
     ).toBeInTheDocument();
 
     // Copy
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
 
     // After copy: the add button keeps its label and a Paste button appears
     expect(

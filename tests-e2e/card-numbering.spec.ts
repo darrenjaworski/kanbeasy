@@ -1,4 +1,4 @@
-import { test, expect, idbKvGet, idbGetBoard } from "./fixtures";
+import { test, expect, idbKvGet, idbGetBoard, openCardMenu } from "./fixtures";
 
 test("new cards display ascending card numbers on board", async ({ page }) => {
   await page.getByTestId("add-column-button").click();
@@ -27,7 +27,8 @@ test("card detail modal header shows #N Card Details", async ({ page }) => {
   // Open card detail modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Modal header should contain "#1 Card Details"
   const dialog = page.getByRole("dialog");
@@ -91,7 +92,8 @@ test("duplicated card gets a fresh number", async ({ page }) => {
 
   // Copy and paste to duplicate
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-copy-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-copy-0").click();
   await column.getByTestId("paste-card-button-0").click();
 
   // Two cards now: the original keeps #1 and the duplicate is added below it as #2
@@ -111,7 +113,8 @@ test("counter increments past deleted cards (no number reuse)", async ({
 
   // Archive it
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
 
   // Counter should still be at 2, not reset to 1

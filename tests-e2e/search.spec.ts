@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("search input is disabled when there are no cards", async ({ page }) => {
   const searchInput = page.getByTestId("search-input");
@@ -110,7 +110,8 @@ test("matches cards by description content", async ({ page }) => {
   // Open first card's detail modal and add a description
   const cardEl = column.getByTestId("card-0");
   await cardEl.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
   await page.getByTestId("card-detail-description-placeholder").click();
   const descInput = page.getByTestId("card-detail-description");
   await descInput.fill("Users cannot authenticate with OAuth provider");
