@@ -253,14 +253,14 @@ _Columns_
 
 **Steps:**
 
-- [x] Run `npm run e2e:snapshot` (or the `/snapshot` skill) in the CI Playwright container image.
+- [x] Run `npm run e2e:snapshot` (or the `/snapshot` skill) in the CI Playwright container image. _Done locally on macOS, Chromium only, because Docker isn't available here. The existing baselines are macOS files too. Regenerate them in the CI image when Docker is available._
 - [x] Review every changed PNG against the intent of Tasks 3.1–3.7 before committing. A diff that isn't explained by this phase is a bug.
 
 ---
 
 ## Phase completion
 
-- [ ] All eight tasks are ticked.
-- [ ] `npm run static-checks` and `npm run e2e` pass (including the new `layout.spec.ts`).
+- [x] All eight tasks are ticked.
+- [x] `npm run static-checks` and `npm run e2e` pass (including the new `layout.spec.ts`).
 - [ ] Checked by eye at 1280×800, 1440×900 and 390×844 in a light and a dark theme: aligned edges, no horizontal scroll with three columns, menus reachable by keyboard, cards open on click.
 - [ ] PR opened from `ui-ux/phase-3-restructure` with before/after screenshots of the board at 1280px and mobile.

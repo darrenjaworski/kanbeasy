@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Card click tests cover the body, checklist bar and title, a drag that ends over a card, the badge by mouse and keyboard, and mobile opening once.
 - Updated view, palette and empty-state tests for the new behaviour, including Go to board switching back to the board.
 - Mobile search unit tests (reveal and focus, Cancel clears and returns focus, menu no longer holds search) and a phone-size e2e case.
+- Regenerated the board view visual baselines for the restructured layout (Chromium). The other snapshots are unchanged.
 
 ### Changed
 
