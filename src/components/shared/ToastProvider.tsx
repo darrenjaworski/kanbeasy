@@ -17,25 +17,35 @@ export function ToastProvider({
   const remainingRef = useRef(AUTO_DISMISS_MS);
   const startedAtRef = useRef(0);
   const toastRef = useRef<ActiveToast | null>(null);
-  toastRef.current = toast;
+  const previousRef = useRef<ActiveToast | null>(null);
+
+  // Keep refs in sync after commit so callbacks (called from event handlers)
+  // always read the current toast without mutating refs during render.
+  useEffect(() => {
+    if (!toast) return;
+    const previous = previousRef.current;
+    previousRef.current = toast;
+    toastRef.current = toast;
+    if (previous && previous.id !== toast.id) previous.onDismiss?.();
+  }, [toast]);
 
   const dismiss = useCallback(() => {
     const current = toastRef.current;
-    if (!current) return;
     toastRef.current = null;
+    previousRef.current = null;
     setToast(null);
     setPaused(false);
-    current.onDismiss?.();
+    current?.onDismiss?.();
   }, []);
 
   const show = useCallback((options: ToastOptions) => {
-    const previous = toastRef.current;
-    const next: ActiveToast = { ...options, id: nextIdRef.current++ };
-    toastRef.current = next;
+    const next: ActiveToast = {
+      ...options,
+      id: nextIdRef.current++,
+    };
     remainingRef.current = AUTO_DISMISS_MS;
     setPaused(false);
     setToast(next);
-    previous?.onDismiss?.();
   }, []);
 
   useEffect(() => {
