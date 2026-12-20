@@ -10,8 +10,10 @@ import { ListView } from "./components/ListView";
 import { CalendarView } from "./components/CalendarView";
 import { useTheme } from "./theme/useTheme";
 import { useCommandPaletteShortcut } from "./hooks";
+import { useUndoToastGuard } from "./board/useUndoToast";
 
 function App() {
+  useUndoToastGuard();
   const { viewMode, keyboardShortcutsEnabled } = useTheme();
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);

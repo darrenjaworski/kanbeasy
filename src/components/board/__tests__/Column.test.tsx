@@ -7,6 +7,7 @@ import { Column } from "../Column";
 import { BoardContext } from "../../../board/BoardContext";
 import { ThemeContext } from "../../../theme/ThemeContext";
 import { ClipboardContext } from "../../../board/ClipboardContext";
+import { ToastProvider } from "../../shared/ToastProvider";
 import type { Card } from "../../../board/types";
 import type { ClipboardContextValue } from "../../../board/ClipboardContext";
 import { makeCard } from "../../../test/builders";
@@ -88,9 +89,11 @@ function renderColumn(opts: RenderColumnOptions = {}) {
   const view = render(
     <BoardContext.Provider value={boardCtx}>
       <ThemeContext.Provider value={themeCtx}>
-        <ClipboardContext.Provider value={clipCtx}>
-          <Column {...defaultProps} {...opts.props} />
-        </ClipboardContext.Provider>
+        <ToastProvider>
+          <ClipboardContext.Provider value={clipCtx}>
+            <Column {...defaultProps} {...opts.props} />
+          </ClipboardContext.Provider>
+        </ToastProvider>
       </ThemeContext.Provider>
     </BoardContext.Provider>,
   );

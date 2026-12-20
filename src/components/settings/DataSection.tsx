@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../../theme/useTheme";
 import { useBoard } from "../../board/useBoard";
+import { useUndoToast } from "../../board/useUndoToast";
 import { tc } from "../../theme/classNames";
 import { exportBoard } from "../../utils/exportBoard";
 import { readImportFile } from "../../utils/importBoard";
 import { ConfirmDialog } from "../shared/ConfirmDialog";
+import { useToast } from "../shared/useToast";
 
 type ClearTarget = "board" | "settings" | "all";
 
@@ -68,6 +70,8 @@ export function DataSection() {
     resetSettings,
   } = useTheme();
   const { setColumns, resetBoard, setNextCardNumber } = useBoard();
+  const { show } = useToast();
+  const { showUndo } = useUndoToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState("");
   const [importStatus, setImportStatus] = useState<
@@ -78,6 +82,7 @@ export function DataSection() {
   const handleClearBoard = () => {
     resetBoard();
     setNextCardNumber(1);
+    showUndo("Board cleared");
   };
 
   const handleClearSettings = () => {
@@ -141,6 +146,7 @@ export function DataSection() {
     setCompactHeader(settings.compactHeader);
 
     setImportStatus("complete");
+    show({ message: "Board imported" });
     setTimeout(() => setImportStatus("idle"), 600);
   };
 

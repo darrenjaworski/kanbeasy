@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Features
+
+- Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
+
 ### Fixed
 
 - Replaced the misleading Analytics modal disclaimer with a concise description and switched metric labels and table headings to sentence case without CSS uppercase.

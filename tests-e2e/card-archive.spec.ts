@@ -159,3 +159,23 @@ test("pressing Escape on delete confirmation keeps archive modal open", async ({
   await expect(page.getByTestId("confirm-delete-button")).not.toBeVisible();
   await expect(page.getByTestId("archive-list")).toBeVisible();
 });
+
+test("archiving a card shows an undo toast that restores the card", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  const column = page.getByTestId("column-0");
+  await column.getByTestId("add-card-button-0").click();
+
+  await column.getByTestId("card-0").hover();
+  await column.getByTestId("card-archive-0").click();
+
+  await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
+  const toast = page.getByTestId("toast");
+  await expect(toast).toBeVisible();
+  await expect(toast).toContainText("Card archived");
+
+  await toast.getByRole("button", { name: "Undo" }).click();
+  await expect(column.getByTestId("card-0")).toBeVisible();
+  await expect(toast).not.toBeVisible();
+});

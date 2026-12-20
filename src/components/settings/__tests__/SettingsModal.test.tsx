@@ -3,9 +3,22 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { SettingsModal } from "../SettingsModal";
 import { ThemeProvider } from "../../../theme/ThemeProvider";
 import { BoardProvider } from "../../../board/BoardProvider";
+import { ToastProvider } from "../../shared/ToastProvider";
 import { vi, describe, it, expect } from "vitest";
 import { STORAGE_KEYS } from "../../../constants/storage";
 import { seedKv, kvGet, getBoard } from "../../../utils/db";
+
+function renderSettingsModal(open: boolean, onClose = vi.fn()) {
+  return render(
+    <BoardProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <SettingsModal open={open} onClose={onClose} />
+        </ToastProvider>
+      </ThemeProvider>
+    </BoardProvider>,
+  );
+}
 
 function expandDataSection() {
   fireEvent.click(screen.getByRole("button", { name: "Data" }));
@@ -13,13 +26,7 @@ function expandDataSection() {
 
 describe("SettingsModal", () => {
   it("renders three separate clear buttons", () => {
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={true} onClose={vi.fn()} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(true);
     expandDataSection();
     expect(
       screen.getByRole("button", { name: "Clear board data" }),
@@ -35,13 +42,7 @@ describe("SettingsModal", () => {
   it("clears board data but preserves settings when 'Clear board data' is clicked", () => {
     seedKv(STORAGE_KEYS.THEME, "dark-slate");
     seedKv(STORAGE_KEYS.CARD_DENSITY, "large");
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={true} onClose={vi.fn()} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(true);
     expandDataSection();
     fireEvent.click(screen.getByRole("button", { name: "Clear board data" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
@@ -52,13 +53,7 @@ describe("SettingsModal", () => {
 
   it("clears settings but preserves board when 'Clear settings' is clicked", () => {
     seedKv(STORAGE_KEYS.CARD_DENSITY, "large");
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={true} onClose={vi.fn()} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(true);
     expandDataSection();
     fireEvent.click(screen.getByRole("button", { name: "Clear settings" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
@@ -70,13 +65,7 @@ describe("SettingsModal", () => {
 
   it("clears all data when 'Clear all data' is clicked", () => {
     seedKv(STORAGE_KEYS.CARD_DENSITY, "large");
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={true} onClose={vi.fn()} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(true);
     expandDataSection();
     fireEvent.click(screen.getByRole("button", { name: "Clear all data" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
@@ -85,39 +74,21 @@ describe("SettingsModal", () => {
   });
 
   it("renders the modal when open", () => {
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={true} onClose={vi.fn()} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(true);
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
   it("calls onClose when the close button is clicked", () => {
     const onCloseMock = vi.fn();
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={true} onClose={onCloseMock} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(true, onCloseMock);
 
     fireEvent.click(screen.getByLabelText("Close settings"));
     expect(onCloseMock).toHaveBeenCalledTimes(1);
   });
 
   it("does not render when isOpen is false", () => {
-    render(
-      <BoardProvider>
-        <ThemeProvider>
-          <SettingsModal open={false} onClose={vi.fn()} />
-        </ThemeProvider>
-      </BoardProvider>,
-    );
+    renderSettingsModal(false);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

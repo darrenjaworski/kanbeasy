@@ -186,13 +186,13 @@
 
 **Steps:**
 
-- [ ] `useToast()` returns `{ show(options: { message: string; action?: { label: string; onClick: () => void } }): void; dismiss(): void }`.
-- [ ] `ToastProvider` holds at most **one** toast. A new `show` replaces the current one. Auto-dismiss after 6000 ms; hovering or focusing the toast pauses the timer.
-- [ ] `Toast` renders in a portal at the bottom-left (`fixed bottom-4 left-4 z-40`; undo/redo pills are bottom-right) inside a **persistent** container with `role="status"` and `aria-live="polite"`. The container is always mounted so screen readers announce changes. Use `tc.glassOpaque`, `tc.border` and `tc.text`. The action is a text button and there's a close "×" with `aria-label="Dismiss"`.
-- [ ] `useUndoToast()` in `src/board/` combines `useToast` and `useBoard`: `showUndo(message)` shows a toast whose action calls `undo()`. **Guard:** record the `columns` and `archive` references at show time. In an effect, if either changes after the toast was shown, `dismiss()`. Undo must never revert a different action than the one announced.
+- [x] `useToast()` returns `{ show(options: { message: string; action?: { label: string; onClick: () => void } }): void; dismiss(): void }`.
+- [x] `ToastProvider` holds at most **one** toast. A new `show` replaces the current one. Auto-dismiss after 6000 ms; hovering or focusing the toast pauses the timer.
+- [x] `Toast` renders in a portal at the bottom-left (`fixed bottom-4 left-4 z-40`; undo/redo pills are bottom-right) inside a **persistent** container with `role="status"` and `aria-live="polite"`. The container is always mounted so screen readers announce changes. Use `tc.glassOpaque`, `tc.border` and `tc.text`. The action is a text button and there's a close "×" with `aria-label="Dismiss"`.
+- [x] `useUndoToast()` in `src/board/` combines `useToast` and `useBoard`: `showUndo(message)` shows a toast whose action calls `undo()`. **Guard:** record the `columns` and `archive` references at show time. In an effect, if either changes after the toast was shown, `dismiss()`. Undo must never revert a different action than the one announced.
   - Order matters: call `showUndo` **after** the mutation, so the captured references are the post-mutation state.
-- [ ] Mount `ToastProvider` in `src/main.tsx` inside `BoardProvider`, and add it to `renderWithProviders`.
-- [ ] Wire up the call sites:
+- [x] Mount `ToastProvider` in `src/main.tsx` inside `BoardProvider`, and add it to `renderWithProviders`.
+- [x] Wire up the call sites:
   - `src/components/board/Column.tsx` `handleArchive` → "Card archived".
   - `src/components/board/Board.tsx`, `CardDetailModal` `onArchive` → "Card archived".
   - `Column.tsx` column removal (both the direct path and the `ConfirmDialog` path) → "Column removed. Its cards were archived." (or "Column removed" when it was empty).
@@ -200,9 +200,9 @@
 
 **Tests:**
 
-- [ ] `src/components/shared/__tests__/Toast.test.tsx`: it shows a message; the action fires and dismisses; auto-dismisses after 6 s (fake timers); a new toast replaces the old one; the live region exists before any toast is shown.
-- [ ] `src/board/__tests__/useUndoToast.test.tsx`: Undo restores the archived card; a second board mutation after the toast dismisses it.
-- [ ] `tests-e2e/card-archive.spec.ts`: archive a card → "Card archived" is visible → click Undo → the card is back in its column.
+- [x] `src/components/shared/__tests__/Toast.test.tsx`: it shows a message; the action fires and dismisses; auto-dismisses after 6 s (fake timers); a new toast replaces the old one; the live region exists before any toast is shown.
+- [x] `src/board/__tests__/useUndoToast.test.tsx`: Undo restores the archived card; a second board mutation after the toast dismisses it.
+- [x] `tests-e2e/card-archive.spec.ts`: archive a card → "Card archived" is visible → click Undo → the card is back in its column.
 
 **Acceptance criteria:** Every listed action announces itself. Undo from a toast reverts exactly the announced action, or the toast is gone.
 

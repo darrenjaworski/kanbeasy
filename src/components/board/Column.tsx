@@ -4,6 +4,7 @@ import { useTheme } from "../../theme/useTheme";
 import { useColumnResize } from "./useColumnResize";
 import { useBoard } from "../../board/useBoard";
 import { useClipboard } from "../../board/useClipboard";
+import { useUndoToast } from "../../board/useUndoToast";
 import { DragIndicatorIcon, CloseIcon } from "../icons";
 import { CardList } from "./CardList";
 import { ConfirmDialog } from "../shared/ConfirmDialog";
@@ -50,6 +51,7 @@ export function Column({
   const { width, onResizeMouseDown, stepWidth } = useColumnResize();
   const { addCard, removeColumn, archiveCard, updateCard } = useBoard();
   const { copiedCard, copyCard, pasteCard } = useClipboard();
+  const { showUndo } = useUndoToast();
   const {
     cardDensity,
     columnResizingEnabled,
@@ -84,9 +86,19 @@ export function Column({
     [copyCard],
   );
   const handleArchive = useCallback(
-    (cardId: string) => archiveCard(id, cardId),
-    [archiveCard, id],
+    (cardId: string) => {
+      archiveCard(id, cardId);
+      showUndo("Card archived");
+    },
+    [archiveCard, id, showUndo],
   );
+  const handleRemoveColumn = useCallback(() => {
+    const hasCards = cardsRef.current.length > 0;
+    removeColumn(id);
+    showUndo(
+      hasCards ? "Column removed. Its cards were archived." : "Column removed",
+    );
+  }, [id, removeColumn, showUndo]);
   const handleUpdate = useCallback(
     (cardId: string, updates: CardUpdates) => updateCard(id, cardId, updates),
     [updateCard, id],
@@ -139,7 +151,7 @@ export function Column({
             onClick={() =>
               deleteColumnWarningEnabled && cards.length > 0
                 ? setShowDeleteConfirm(true)
-                : removeColumn(id)
+                : handleRemoveColumn()
             }
             aria-label={`Remove column ${title || "column"}`}
             className={`${tc.iconButton} h-8 w-8 ${canDrag && showDragHandle ? "rounded-r-full" : "rounded-full"}`}
@@ -218,7 +230,7 @@ export function Column({
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={() => {
           setShowDeleteConfirm(false);
-          removeColumn(id);
+          handleRemoveColumn();
         }}
         title="Remove column?"
         confirmLabel="Remove"
