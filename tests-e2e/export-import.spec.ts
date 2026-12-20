@@ -41,7 +41,7 @@ test("can export board data as JSON", async ({ page }) => {
   expect(content).toHaveProperty("settings");
 });
 
-test("can import board data from JSON file", async ({ page }) => {
+test("can import board data from JSON file", async ({ page }, testInfo) => {
   // Prepare a v2 import file with proper structure
   const now = Date.now();
   const importData = {
@@ -75,7 +75,7 @@ test("can import board data from JSON file", async ({ page }) => {
     },
   };
 
-  const tmpDir = path.join(__dirname, "..", "node_modules", ".tmp-e2e");
+  const tmpDir = testInfo.outputDir;
   fs.mkdirSync(tmpDir, { recursive: true });
   const tmpFile = path.join(tmpDir, "import-test.json");
   fs.writeFileSync(tmpFile, JSON.stringify(importData));
@@ -111,8 +111,8 @@ test("can import board data from JSON file", async ({ page }) => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
-test("shows error for invalid import file", async ({ page }) => {
-  const tmpDir = path.join(__dirname, "..", "node_modules", ".tmp-e2e");
+test("shows error for invalid import file", async ({ page }, testInfo) => {
+  const tmpDir = testInfo.outputDir;
   fs.mkdirSync(tmpDir, { recursive: true });
   const tmpFile = path.join(tmpDir, "bad-import.json");
   fs.writeFileSync(tmpFile, "not valid json {{{");

@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Added an e2e test that clears the board, undoes from the toast and checks that a new card doesn't reuse a restored card's number.
 - E2E specs open Analytics and Archive through the More menu, and visual baselines are refreshed for the Phase 2 header, List view, Settings and welcome changes.
+- Export/import e2e tests write their fixture files into each test's own output directory, so parallel browser projects no longer delete each other's files.
 
 ### Changed
 
