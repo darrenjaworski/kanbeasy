@@ -293,22 +293,22 @@ _Export / import (v11)_
 
 **Steps:**
 
-- [ ] Mark the toast region as a region the focus trap allows: add `data-focus-trap-allow` to the `toast-region` element in `Toast.tsx`.
-- [ ] In `useFocusTrap`, build the Tab cycle from the container's focusable elements **followed by** the focusable elements inside any `[data-focus-trap-allow]` region in the document. When a toast is visible:
-  - Tab from the dialog's last element moves to the toast's first button (Undo).
-  - Tab from the toast's last button (Dismiss) wraps back to the dialog's first element.
-  - Shift+Tab does the reverse.
-  - Treat focus inside an allowed region as "inside" the trap, so the trap doesn't pull focus back.
-  - When no toast is visible, the cycle is unchanged.
-- [ ] Attach the trap's `keydown` listener to `document` (still only while active), not to the container, so Tab presses made while focus is in the toast are handled. Keep the topmost-modal rule: only the topmost trap handles Tab (reuse the modal stack in `Modal.tsx`, or keep a matching stack in the hook).
-- [ ] Return focus when the toast closes while focused (Undo, Dismiss or timeout). In `ToastProvider`/`Toast`, remember the element that had focus just before focus entered the toast. On dismiss, if focus is inside the toast, move it back to that element, or to the topmost dialog when that element is gone. Otherwise focus falls to `<body>` and leaves the trap.
-- [ ] Keep the existing pause-on-focus behavior: focusing a toast button pauses auto-dismiss (`onFocus`/`onBlur` in `Toast.tsx` already do this; confirm it still fires).
-- [ ] Don't move focus into the toast automatically when it appears. It's a polite status message, and stealing focus would interrupt the user. The live region already announces it.
+- [x] Mark the toast region as a region the focus trap allows: add `data-focus-trap-allow` to the `toast-region` element in `Toast.tsx`.
+- [x] In `useFocusTrap`, build the Tab cycle from the container's focusable elements **followed by** the focusable elements inside any `[data-focus-trap-allow]` region in the document. When a toast is visible:
+  - [x] Tab from the dialog's last element moves to the toast's first button (Undo).
+  - [x] Tab from the toast's last button (Dismiss) wraps back to the dialog's first element.
+  - [x] Shift+Tab does the reverse.
+  - [x] Treat focus inside an allowed region as "inside" the trap, so the trap doesn't pull focus back.
+  - [x] When no toast is visible, the cycle is unchanged.
+- [x] Attach the trap's `keydown` listener to `document` (still only while active), not to the container, so Tab presses made while focus is in the toast are handled. Keep the topmost-modal rule: only the topmost trap handles Tab (reuse the modal stack in `Modal.tsx`, or keep a matching stack in the hook).
+- [x] Return focus when the toast closes while focused (Undo, Dismiss or timeout). In `ToastProvider`/`Toast`, remember the element that had focus just before focus entered the toast. On dismiss, if focus is inside the toast, move it back to that element, or to the topmost dialog when that element is gone. Otherwise focus falls to `<body>` and leaves the trap.
+- [x] Keep the existing pause-on-focus behavior: focusing a toast button pauses auto-dismiss (`onFocus`/`onBlur` in `Toast.tsx` already do this; confirm it still fires).
+- [x] Don't move focus into the toast automatically when it appears. It's a polite status message, and stealing focus would interrupt the user. The live region already announces it.
 
 **Tests:**
 
-- [ ] `src/hooks/__tests__/useFocusTrap.test.tsx` (or extend `src/components/shared/__tests__/Modal.test.tsx`): with a modal open and a toast shown, Tab from the last dialog element focuses the toast's Undo; Tab from Dismiss returns to the first dialog element; Shift+Tab reverses; with no toast, the cycle is unchanged.
-- [ ] `src/components/shared/__tests__/Toast.test.tsx`: when a focused toast is dismissed, focus returns to the element that had it before; with a stacked `ConfirmDialog`, only the topmost trap includes the toast.
+- [x] `src/hooks/__tests__/useFocusTrap.test.tsx` (or extend `src/components/shared/__tests__/Modal.test.tsx`): with a modal open and a toast shown, Tab from the last dialog element focuses the toast's Undo; Tab from Dismiss returns to the first dialog element; Shift+Tab reverses; with no toast, the cycle is unchanged.
+- [x] `src/components/shared/__tests__/Toast.test.tsx`: when a focused toast is dismissed, focus returns to the element that had it before; with a stacked `ConfirmDialog`, only the topmost trap includes the toast.
 - [ ] `tests-e2e/settings.spec.ts`: extend "undoing clear board keeps new card numbers unique" (added in Phase 1) with a keyboard-only variant. Clear the board from Settings, press Tab until the toast's Undo is focused, press Enter, and assert the columns are restored and focus is back inside Settings.
 
 **Acceptance criteria:**

@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings now opens with Appearance expanded, shows three theme tiles plus a "More themes (N)" reveal instead of the full grid, and tooltips the density buttons. Data actions are grouped under a "Danger zone" heading with compact buttons.
 - New boards and new installs start with no card types (the "None" preset); the starter cards render as #1–#4 with no type prefix. Existing users keep their stored preset, and importing older files still resolves to the "None" preset with no types.
 - The welcome modal now shows three quick tips instead of two essay paragraphs, with a desktop-only ⌘K tip and a "Get started" button.
+- Toast Undo/Dismiss are now reachable by keyboard while a modal is open: the focus trap includes the toast's focusable elements and returns focus to the previously focused element when the toast closes.
 
 ## [1.53.8] - 2026-11-14
 

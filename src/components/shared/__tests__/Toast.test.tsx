@@ -132,6 +132,32 @@ describe("Toast", () => {
     expect(screen.getByText("Second toast")).toBeInTheDocument();
   });
 
+  it("returns focus to the previously focused element when a focused toast is dismissed", () => {
+    function Harness() {
+      return (
+        <ToastProvider>
+          <button type="button">Before</button>
+          <ToastTrigger
+            message="Board cleared"
+            action={{ label: "Undo", onClick: vi.fn() }}
+          />
+        </ToastProvider>
+      );
+    }
+
+    render(<Harness />);
+    const before = screen.getByRole("button", { name: "Before" });
+    fireEvent.click(screen.getByRole("button", { name: "Show Board cleared" }));
+    const action = screen.getByTestId("toast-action");
+
+    before.focus();
+    // Simulate Tab moving from the dialog into the toast's action
+    fireEvent.focus(action, { relatedTarget: before });
+
+    fireEvent.click(action);
+    expect(before).toHaveFocus();
+  });
+
   it("ignores a dismiss scoped to a toast that was already replaced", () => {
     render(
       <ToastProvider>
