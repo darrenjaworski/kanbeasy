@@ -205,9 +205,9 @@ describe("CardDetailModal", () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it("reverts description on Escape and returns to preview", async () => {
+  it("reverts description on Escape and returns to preview without closing modal", async () => {
     const user = userEvent.setup();
-    const { onUpdate } = renderModal();
+    const { onUpdate, onClose } = renderModal();
 
     const descInput = await enterDescriptionEditMode(user);
     await user.clear(descInput);
@@ -215,11 +215,27 @@ describe("CardDetailModal", () => {
     await user.keyboard("{Escape}");
 
     expect(onUpdate).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
     // Should return to preview mode with original text
     expect(
       screen.getByTestId("card-detail-description-preview"),
     ).toBeInTheDocument();
     expect(screen.getByText("Test description")).toBeInTheDocument();
+  });
+
+  it("reverts title on Escape without closing modal", async () => {
+    const user = userEvent.setup();
+    const { onUpdate, onClose } = renderModal();
+
+    const titleInput = screen.getByTestId("card-detail-title");
+    await user.click(titleInput);
+    await user.clear(titleInput);
+    await user.type(titleInput, "Temporary title");
+    await user.keyboard("{Escape}");
+
+    expect(onUpdate).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId("card-detail-title")).toHaveValue("Test Card");
   });
 
   it("calls onClose when close button is clicked", async () => {

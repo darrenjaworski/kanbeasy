@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Pressing Escape while editing a card's title or description now reverts the edit without closing the card detail modal; stacked modals now close only the topmost modal on Escape, and open modals trap keyboard focus and restore it on close.
+
 ### Changed
 
 - Updated dependencies to the latest semver-compatible versions (Vite 8.4, ESLint 10.17, Playwright 1.66, Vitest 5.1.2, jsdom 31.3, and others); `npm audit` now reports 0 vulnerabilities.

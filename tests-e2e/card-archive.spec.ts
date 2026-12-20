@@ -138,3 +138,24 @@ test("undo archive restores card to board", async ({ page }) => {
   // Card should reappear
   await expect(column.getByTestId("card-0")).toBeVisible();
 });
+
+test("pressing Escape on delete confirmation keeps archive modal open", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  const column = page.getByTestId("column-0");
+  await column.getByTestId("add-card-button-0").click();
+
+  await column.getByTestId("card-0").hover();
+  await column.getByTestId("card-archive-0").click();
+
+  await page.getByTestId("archive-button").click();
+  await page.getByTestId("archive-select-all").check();
+  await page.getByTestId("archive-bulk-delete").click();
+
+  await expect(page.getByTestId("confirm-delete-button")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await expect(page.getByTestId("confirm-delete-button")).not.toBeVisible();
+  await expect(page.getByTestId("archive-list")).toBeVisible();
+});

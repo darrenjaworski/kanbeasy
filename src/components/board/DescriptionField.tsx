@@ -81,6 +81,7 @@ export function DescriptionField({ description, onSave }: Props) {
         e.preventDefault();
         handleAddItem();
       } else if (e.key === "Escape") {
+        e.preventDefault();
         e.stopPropagation();
         setAddingItem(false);
         setNewItemText("");
@@ -92,6 +93,8 @@ export function DescriptionField({ description, onSave }: Props) {
   const handleDescriptionKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         descEscaping.current = true;
         captureDescHeight();
         setTempDescription(description);

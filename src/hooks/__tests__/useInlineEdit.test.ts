@@ -7,6 +7,7 @@ function makeEvent(overrides: Record<string, unknown> = {}) {
     key: "",
     shiftKey: false,
     preventDefault: vi.fn(),
+    stopPropagation: vi.fn(),
     currentTarget: { blur: vi.fn(), value: "" },
     ...overrides,
   } as unknown as React.KeyboardEvent<HTMLInputElement> &
@@ -49,6 +50,8 @@ describe("useInlineEdit", () => {
       const e = makeEvent({ key: "Escape" });
       result.current.onKeyDown(e);
 
+      expect(e.preventDefault).toHaveBeenCalled();
+      expect(e.stopPropagation).toHaveBeenCalled();
       expect(onRevert).toHaveBeenCalled();
       expect((e.currentTarget as HTMLInputElement).blur).toHaveBeenCalled();
     });

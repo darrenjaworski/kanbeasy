@@ -42,29 +42,29 @@
 
 **Steps:**
 
-- [ ] In `Modal.tsx`, add a module-level stack (`const openModals: symbol[] = []`). Each open `Modal` pushes a unique token when it opens and removes it on close or unmount.
-- [ ] In the Escape handler: return early if `e.defaultPrevented`; return early unless this modal's token is the last element of the stack; otherwise call `onClose()`.
-- [ ] Create `useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean)`:
+- [x] In `Modal.tsx`, add a module-level stack (`const openModals: symbol[] = []`). Each open `Modal` pushes a unique token when it opens and removes it on close or unmount.
+- [x] In the Escape handler: return early if `e.defaultPrevented`; return early unless this modal's token is the last element of the stack; otherwise call `onClose()`.
+- [x] Create `useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean)`:
   - On activate, remember `document.activeElement`, then focus the first focusable descendant (`button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])`, skipping disabled and hidden elements), or the container if there are none.
   - On Tab from the last focusable element, move to the first; on Shift+Tab from the first, move to the last.
   - On deactivate, restore focus to the remembered element if it is still in the document.
-- [ ] Export it from `src/hooks/index.ts`. Use it in `Modal` on a ref attached to the `<dialog>`.
-- [ ] Don't steal focus from an element that is autofocused inside the modal. If `document.activeElement` is already inside the container after mount, leave it alone. (`CardDetailModal` focuses and selects its title; the command palette focuses its input.)
-- [ ] In `useInlineEdit` `onKeyDown`, add `e.preventDefault(); e.stopPropagation();` to the Escape branch.
-- [ ] In `DescriptionField` `handleDescriptionKeyDown`, add the same two calls to the Escape branch.
-- [ ] Update the `Modal` JSDoc to describe the stack and the trap accurately.
+- [x] Export it from `src/hooks/index.ts`. Use it in `Modal` on a ref attached to the `<dialog>`.
+- [x] Don't steal focus from an element that is autofocused inside the modal. If `document.activeElement` is already inside the container after mount, leave it alone. (`CardDetailModal` focuses and selects its title; the command palette focuses its input.)
+- [x] In `useInlineEdit` `onKeyDown`, add `e.preventDefault(); e.stopPropagation();` to the Escape branch.
+- [x] In `DescriptionField` `handleDescriptionKeyDown`, add the same two calls to the Escape branch.
+- [x] Update the `Modal` JSDoc to describe the stack and the trap accurately.
 
 **Tests:**
 
-- [ ] Create `src/components/shared/__tests__/Modal.test.tsx`:
+- [x] Create `src/components/shared/__tests__/Modal.test.tsx`:
   - Escape calls `onClose`.
   - With two modals open, Escape closes only the top one.
   - An Escape `keydown` whose React handler called `preventDefault` doesn't close the modal.
   - Tab from the last focusable element wraps to the first; Shift+Tab wraps the other way.
   - Closing restores focus to the element that opened the modal.
-- [ ] `src/components/board/__tests__/CardDetailModal.test.tsx`: type in the title, press Escape → the title reverts and the modal is still rendered. Same for the description textarea.
-- [ ] `tests-e2e/card-detail.spec.ts`: open details, focus the title, press Escape → `card-detail-title` is still visible.
-- [ ] `tests-e2e/card-archive.spec.ts`: open Archive, select a card, click Delete, press Escape → the confirm dialog closes and the Archive modal stays open.
+- [x] `src/components/board/__tests__/CardDetailModal.test.tsx`: type in the title, press Escape → the title reverts and the modal is still rendered. Same for the description textarea.
+- [x] `tests-e2e/card-detail.spec.ts`: open details, focus the title, press Escape → `card-detail-title` is still visible.
+- [x] `tests-e2e/card-archive.spec.ts`: open Archive, select a card, click Delete, press Escape → the confirm dialog closes and the Archive modal stays open.
 
 **Acceptance criteria:**
 
