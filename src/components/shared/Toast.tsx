@@ -16,7 +16,7 @@ export function Toast({ toast, onDismiss, onPauseChange }: ToastProps) {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="fixed bottom-4 left-4 z-40 pointer-events-none"
+      className="fixed bottom-4 left-4 z-[60] pointer-events-none"
       data-testid="toast-region"
     >
       {toast && (

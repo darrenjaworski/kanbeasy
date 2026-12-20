@@ -1,4 +1,4 @@
-import { test, expect, idbKvGet } from "./fixtures";
+import { test, expect, idbKvGet, idbGetBoard } from "./fixtures";
 
 test("can select a dark theme", async ({ page }) => {
   await page.getByRole("button", { name: /open settings/i }).click();
@@ -149,4 +149,42 @@ test("clear board asks for confirmation before emptying the board", async ({
   await dlg.getByRole("button", { name: /clear board data/i }).click();
   await page.getByTestId("confirm-delete-button").click();
   await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
+});
+
+test("undoing clear board keeps new card numbers unique", async ({ page }) => {
+  await page.getByTestId("add-column-button").click();
+  const col0 = page.getByTestId("column-0");
+  await col0.getByTestId("add-card-button-0").click();
+  await col0.getByTestId("add-card-button-0").click();
+  await expect(col0.locator('[data-testid^="card-"]')).not.toHaveCount(0);
+
+  // Clear the board, then undo from the toast
+  await page.getByRole("button", { name: /open settings/i }).click();
+  const dlg = page.getByRole("dialog", { name: /settings/i });
+  await dlg.getByRole("button", { name: /data/i }).click();
+  await dlg.getByRole("button", { name: /clear board data/i }).click();
+  await page.getByTestId("confirm-delete-button").click();
+  await expect(page.locator('[data-testid^="column-"]')).toHaveCount(0);
+
+  const toast = page.getByTestId("toast");
+  await expect(toast).toContainText("Board cleared");
+  await toast.getByRole("button", { name: "Undo" }).click();
+  await page.keyboard.press("Escape"); // close Settings
+  await expect(dlg).not.toBeVisible();
+  await expect(page.getByTestId("column-0")).toBeVisible();
+
+  // A card added after the undo must not reuse a restored card's number
+  await page.getByTestId("column-0").getByTestId("add-card-button-0").click();
+
+  await expect
+    .poll(async () => {
+      const board = (await idbGetBoard(page)) as {
+        columns: { cards: { number: number }[] }[];
+      } | null;
+      const numbers = (board?.columns ?? []).flatMap((c) =>
+        c.cards.map((card) => card.number),
+      );
+      return { count: numbers.length, unique: new Set(numbers).size };
+    })
+    .toEqual({ count: 3, unique: 3 });
 });
