@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useBoard } from "../board/useBoard";
 import { useTheme } from "../theme/useTheme";
 import { useIsMobile } from "../hooks";
@@ -7,7 +7,16 @@ import { FilterIcon } from "./icons";
 import { Popover } from "./shared/Popover";
 import { commandPaletteShortcut } from "../utils/shortcutLabel";
 
-export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
+type SearchInputProps = Readonly<{
+  fullWidth?: boolean;
+  /** Focus the field on mount (used when the mobile search row opens) */
+  focusOnMount?: boolean;
+}>;
+
+export function SearchInput({
+  fullWidth = false,
+  focusOnMount = false,
+}: SearchInputProps) {
   const {
     columns,
     searchQuery,
@@ -21,6 +30,11 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
   const { cardTypes } = useTheme();
   const [filterOpen, setFilterOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount]);
 
   const isMobile = useIsMobile();
   const placeholder = isMobile
@@ -60,6 +74,7 @@ export function SearchInput({ fullWidth = false }: { fullWidth?: boolean }) {
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
         disabled={!hasCards}
+        ref={inputRef}
         className={`w-full rounded-md border ${tc.border} ${tc.glass} pl-2.5 pr-6 ${matchCountPadding} py-1.5 text-xs ${tc.placeholder} focus:outline-hidden focus:ring-2 focus:ring-accent disabled:opacity-40`}
         aria-label="Search cards"
         data-testid="search-input"

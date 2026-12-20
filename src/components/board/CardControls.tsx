@@ -1,89 +1,83 @@
-import { ArchiveIcon, CardDragIcon, CopyIcon, CardDetailsIcon } from "../icons";
+import { CardDragIcon } from "../icons";
 import type { HTMLAttributes } from "react";
 import { asDOMAttributes } from "../../utils/dnd";
 import { Tooltip } from "../shared/Tooltip";
+import { ActionMenu } from "../shared/ActionMenu";
 import { tc } from "../../theme/classNames";
-import { useIsMobile } from "../../hooks";
 
-interface CardControlsProps {
-  readonly canDrag: boolean;
-  readonly cardTitle: string;
-  readonly onCopy: () => void;
-  readonly onArchive: () => void;
-  readonly onOpenDetail: () => void;
-  readonly setActivatorNodeRef: (node: HTMLElement | null) => void;
-  readonly attributes: HTMLAttributes<HTMLButtonElement>;
-  readonly listeners?: Record<string, unknown>;
-  readonly index: number;
-}
-
-export function CardControls({
-  canDrag,
+/** Drag handle shown at the card's top-left. Hover and focus reveal it on desktop. */
+export function CardDragGrip({
   cardTitle,
-  onCopy,
-  onArchive,
-  onOpenDetail,
+  index,
   setActivatorNodeRef,
   attributes,
   listeners,
-  index,
-}: CardControlsProps) {
-  const isMobile = useIsMobile();
-  const showGrip = canDrag && !isMobile;
+}: Readonly<{
+  cardTitle: string;
+  index: number;
+  setActivatorNodeRef: (node: HTMLElement | null) => void;
+  attributes: HTMLAttributes<HTMLButtonElement>;
+  listeners?: Record<string, unknown>;
+}>) {
   return (
-    <div
-      className={`absolute right-2 top-2 z-1 inline-flex items-center border ${tc.border} ${tc.glassSubtle} backdrop-blur-sm rounded-full transition-opacity ${isMobile ? "opacity-100" : "opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100"}`}
-    >
-      {showGrip && (
-        <Tooltip content="Drag to reorder">
-          <button
-            type="button"
-            ref={setActivatorNodeRef}
-            {...asDOMAttributes<HTMLButtonElement>(attributes, listeners)}
-            aria-label={`Drag card ${cardTitle || "Untitled"}`}
-            className={`${tc.iconButton} h-6 w-6 rounded-l-full hover:cursor-grab active:cursor-grabbing`}
-            data-testid={`card-drag-${index}`}
-          >
-            <CardDragIcon className="size-4" />
-          </button>
-        </Tooltip>
-      )}
-      {showGrip && <span aria-hidden className={`${tc.separator} h-6 w-px`} />}
-      <Tooltip content="Copy card">
-        <button
-          type="button"
-          onClick={onCopy}
-          aria-label={`Copy card ${cardTitle || "Untitled"}`}
-          className={`${tc.iconButton} h-6 w-6${showGrip ? "" : " rounded-l-full"}`}
-          data-testid={`card-copy-${index}`}
-        >
-          <CopyIcon className="size-4" />
-        </button>
-      </Tooltip>
-      <span aria-hidden className={`${tc.separator} h-6 w-px`} />
-      <Tooltip content="Card details">
-        <button
-          type="button"
-          onClick={onOpenDetail}
-          aria-label={`More details for ${cardTitle || "Untitled"}`}
-          className={`${tc.iconButton} h-6 w-6`}
-          data-testid={`card-detail-${index}`}
-        >
-          <CardDetailsIcon className="size-4" />
-        </button>
-      </Tooltip>
-      <span aria-hidden className={`${tc.separator} h-6 w-px`} />
-      <Tooltip content="Archive card">
-        <button
-          type="button"
-          onClick={onArchive}
-          aria-label={`Archive card ${cardTitle || "Untitled"}`}
-          className={`${tc.iconButton} h-6 w-6 rounded-r-full`}
-          data-testid={`card-archive-${index}`}
-        >
-          <ArchiveIcon className="size-4" />
-        </button>
-      </Tooltip>
-    </div>
+    <Tooltip content="Drag to reorder">
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...asDOMAttributes<HTMLButtonElement>(attributes, listeners)}
+        aria-label={`Drag card ${cardTitle || "Untitled"}`}
+        className={`${tc.iconButton} h-6 w-5 rounded-sm opacity-40 transition-opacity group-hover/card:opacity-100 group-focus-within/card:opacity-100 hover:cursor-grab active:cursor-grabbing`}
+        data-testid={`card-drag-${index}`}
+      >
+        <CardDragIcon className="size-4" />
+      </button>
+    </Tooltip>
+  );
+}
+
+/** Always-visible "⋯" menu at the card's top-right, holding the card's actions. */
+export function CardMenu({
+  cardTitle,
+  index,
+  isMobile,
+  onOpenDetail,
+  onCopy,
+  onArchive,
+}: Readonly<{
+  cardTitle: string;
+  index: number;
+  isMobile: boolean;
+  onOpenDetail: () => void;
+  onCopy: () => void;
+  onArchive: () => void;
+}>) {
+  return (
+    <ActionMenu
+      label={`Card actions for ${cardTitle || "Untitled"}`}
+      data-testid={`card-menu-${index}`}
+      className={
+        isMobile
+          ? ""
+          : "opacity-60 transition-opacity group-hover/card:opacity-100 group-focus-within/card:opacity-100"
+      }
+      items={[
+        {
+          label: "Open details",
+          onSelect: onOpenDetail,
+          "data-testid": `card-detail-${index}`,
+        },
+        {
+          label: "Copy card",
+          onSelect: onCopy,
+          "data-testid": `card-copy-${index}`,
+        },
+        {
+          label: "Archive card",
+          onSelect: onArchive,
+          danger: true,
+          "data-testid": `card-archive-${index}`,
+        },
+      ]}
+    />
   );
 }

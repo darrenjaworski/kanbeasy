@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { SettingsModal } from "./settings/SettingsModal";
 import { AnalyticsModal } from "./analytics/AnalyticsModal";
@@ -9,12 +9,13 @@ import {
   ArchiveIcon,
   MenuIcon,
   CloseIcon,
+  SearchIcon,
 } from "./icons";
 import { SearchInput } from "./SearchInput";
 import { ViewToggle } from "./ViewToggle";
 import { HeaderMenu } from "./HeaderMenu";
 import { useBoard } from "../board/useBoard";
-import { tc } from "../theme/classNames";
+import { layout, tc } from "../theme/classNames";
 
 export type ActiveModal = "settings" | "analytics" | "archive" | null;
 
@@ -29,8 +30,31 @@ export function Header({
   onOpenModal,
   onCloseModal,
 }: HeaderProps) {
-  const { archive } = useBoard();
+  const { archive, setSearchQuery } = useBoard();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  // Set by Cancel so focus can go back to the search button once it remounts
+  const restoreSearchFocus = useRef(false);
+
+  useEffect(() => {
+    if (!mobileSearchOpen && restoreSearchFocus.current) {
+      restoreSearchFocus.current = false;
+      searchButtonRef.current?.focus();
+    }
+  }, [mobileSearchOpen]);
+
+  const openMobileSearch = () => {
+    setMenuOpen(false);
+    setMobileSearchOpen(true);
+  };
+
+  // Cancel clears the query and collapses the row, so no filter outlives it
+  const closeMobileSearch = () => {
+    restoreSearchFocus.current = true;
+    setSearchQuery("");
+    setMobileSearchOpen(false);
+  };
 
   const hasArchive = archive.length > 0;
 
@@ -46,9 +70,12 @@ export function Header({
         <header
           className={`border-b ${tc.borderSubtle} bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/60`}
         >
-          <div className="mx-auto max-w-6xl px-4 py-3 flex items-center gap-3">
+          <div className={`${layout.page} py-3 flex items-center gap-3`}>
             <h1
-              className="text-lg font-semibold tracking-tight shrink-0"
+              className={`text-lg font-semibold tracking-tight shrink-0 ${
+                // On mobile, the title makes room for the search row
+                mobileSearchOpen ? "hidden sm:block" : ""
+              }`}
               aria-level={1}
               data-testid="header-title"
             >
@@ -78,21 +105,48 @@ export function Header({
               </button>
             </div>
 
-            {/* Mobile: hamburger toggle */}
-            <button
-              type="button"
-              className={`sm:hidden ml-auto ${tc.button} rounded-md p-1.5 inline-flex items-center justify-center`}
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
-            >
-              {menuOpen ? (
-                <CloseIcon className="size-4" />
-              ) : (
-                <MenuIcon className="size-4" />
-              )}
-            </button>
+            {/* Mobile: search and menu. While searching, the field takes this space. */}
+            {mobileSearchOpen ? (
+              <div
+                className="sm:hidden flex flex-1 min-w-0 items-center gap-2"
+                data-testid="mobile-search-row"
+              >
+                <SearchInput fullWidth focusOnMount />
+                <button
+                  type="button"
+                  className={`${tc.button} shrink-0 h-11 rounded-md px-3 text-sm`}
+                  onClick={closeMobileSearch}
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="sm:hidden ml-auto flex items-center gap-1">
+                <button
+                  ref={searchButtonRef}
+                  type="button"
+                  className={`${tc.button} size-11 rounded-md inline-flex items-center justify-center`}
+                  aria-label="Search cards"
+                  onClick={openMobileSearch}
+                >
+                  <SearchIcon className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  className={`${tc.button} size-11 rounded-md inline-flex items-center justify-center`}
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-menu"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                >
+                  {menuOpen ? (
+                    <CloseIcon className="size-4" />
+                  ) : (
+                    <MenuIcon className="size-4" />
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
@@ -110,7 +164,6 @@ export function Header({
             <div className="absolute inset-0 bg-surface/80 backdrop-blur-2xl" />
             {/* Content above the blur layer */}
             <div className="relative z-10 px-4 pt-3 pb-4 flex flex-col gap-3">
-              <SearchInput fullWidth />
               <ViewToggle mobile />
               <div
                 className={`grid gap-2 pt-1 ${hasArchive ? "grid-cols-3" : "grid-cols-2"}`}

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - List view is sortable by #, Title, Due date, Column and Created, with `aria-sort` state and ▲/▼ indicators; every row is a keyboard-operable button.
 - The List view's redundant Type column is gone (the # badge already shows the type), and the card table has a single border.
 - Added a polite live-region toast system with guarded Undo actions for archiving cards, removing columns, clearing the board, and importing board data.
+- Board columns: the Add column control is a slim strip after the last column, so three columns fit at 1280px. An empty board still shows a large "Add your first column" box.
+- On mobile, a search button sits in the top bar beside the menu button, so search takes one tap. It opens a full-width search field with Cancel, which clears the query and closes the row. Search is no longer inside the mobile menu.
 
 ### Removed
 
@@ -21,8 +23,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The header and every view (board, List, Calendar) now share one page container: the same left and right edges at desktop widths, with no max-width. Switching views no longer makes the content jump.
 - Board exports are now version 11 and no longer include the removed Compact header setting. Exports v1–v10 still import; a `compactHeader` value in a v8–v10 file is ignored.
 - Removed the five settings keys from `localStorage` on load so they don't linger on returning users' devices.
+- New and pasted cards are added at the bottom of their column, and the add row sits below the cards. The label stays "+ Add card"; Paste is a small secondary button beside it, with a tooltip showing the copied card title.
+- Card and column actions are visible instead of hover-only. Each card has a drag grip and a "⋯" menu (Open details, Copy card, Archive card). Each column has a grip, title, card count and a "⋯" menu (Rename column, Remove column). The count badge sits inline and no longer slides when controls appear. Touch targets for the menus are at least 44px.
+- On desktop, clicking a card outside its title opens its details. The title still edits in place, and a drag doesn't open details. The card type badge is a button, so keyboard users can open details with Enter.
+- List and Calendar views are always available, so the toggles are never disabled. Their empty states say what to do and offer a "Go to board" button. The command palette no longer hides the List, Calendar and Analytics commands when there are no cards or due dates.
+- The mobile search button is named "Search cards", the same as the search field, instead of "Open search".
 
 ### Fixed
 
@@ -53,8 +61,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts no longer cover the owl buddy; with the owl on, the toast starts to its right.
 - Clicking anywhere on a List view row opens the card's details again. The title stays a keyboard-reachable button.
 - On desktop, the board fills the window under the header and scrolls inside itself, so its horizontal scrollbar sits at the bottom of the window instead of under the tallest column. List, Calendar and mobile keep normal page scrolling.
+- The card click area is now a real button, so it no longer needs a plain element with a click handler. Clicking the card body still opens details, and keyboard users still use the type badge.
+- Column titles follow changes made elsewhere without an extra effect render (React Doctor).
 
 ### Tests
+
+- Added `layout` tokens in `src/theme/classNames.ts`, and an e2e spec (`layout.spec.ts`) that checks the edges in every view.
 
 - Added an e2e test that clears the board, undoes from the toast and checks that a new card doesn't reuse a restored card's number.
 - E2E specs open Analytics and Archive through the More menu, and visual baselines are refreshed for the Phase 2 header, List view, Settings and welcome changes.
@@ -63,6 +75,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `Popover` unit tests (portal, outside press, Escape inside a modal, focus return, viewport clamping, listener cleanup), More menu tests for reopening, a shrinking archive, Tab and toggling, and a keyboard e2e for opening Analytics from the More menu.
 - Added List view tests for numeric # sorting, moving the sort between headers and the mobile Sort select; importer tests for v11 files with the "none" or "custom" preset and no usable types; and tests for the platform shortcut label and the search placeholder.
 - Added e2e tests for tooltips on modal open, mouse and keyboard focus (`tooltips.spec.ts`), the toast beside the owl, clicking a List view row, and the board keeping its scrollbar at the window bottom (`board-layout.spec.ts`).
+- Added AddColumn unit tests and a 1280px fit check in `columns.spec.ts`.
+- Card-order and copy-paste tests now count cards by their editors and check the bottom placement; `setup.ts` stubs jsdom's `scrollIntoView`.
+- Added `ActionMenu` unit tests (open, arrow keys, Escape, Tab, selection) and e2e helpers `openCardMenu` and `openColumnMenu`. New e2e checks: the menu trigger is 44px on a phone, Rename focuses the title, and the column grip shows its tooltip.
+- Card click tests cover the body, checklist bar and title, a drag that ends over a card, the badge by mouse and keyboard, and mobile opening once.
+- Updated view, palette and empty-state tests for the new behaviour, including Go to board switching back to the board.
+- Mobile search unit tests (reveal and focus, Cancel clears and returns focus, menu no longer holds search) and a phone-size e2e case.
+- Regenerated the board view visual baselines for the restructured layout (Chromium). The other snapshots are unchanged.
 
 ### Changed
 

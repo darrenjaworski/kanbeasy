@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("column shows card count badge", async ({ page }) => {
   // Create a column with two cards
@@ -41,7 +41,8 @@ test("badge updates when a card is removed", async ({ page }) => {
   // Remove one card
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   // Should now show 1
   await expect(column.getByLabel(/1 card$/i)).toHaveText("1");

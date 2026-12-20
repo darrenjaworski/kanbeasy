@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { seedBoard } from "../utils/db";
 import { renderApp } from "../test/renderApp";
 import { describe, it, expect, beforeEach } from "vitest";
+import { chooseCardAction } from "../test/menus";
 
 describe("copy and paste cards", () => {
   beforeEach(() => {
@@ -30,11 +31,7 @@ describe("copy and paste cards", () => {
     ).not.toBeInTheDocument();
 
     // Copy the card
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
 
     // Paste button appears
     expect(
@@ -57,11 +54,7 @@ describe("copy and paste cards", () => {
     );
 
     // Copy then paste
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
     await user.click(
       within(column as HTMLElement).getByRole("button", {
         name: /paste card/i,
@@ -70,7 +63,7 @@ describe("copy and paste cards", () => {
 
     // Two cards now exist
     expect(
-      within(column as HTMLElement).getAllByText(/new card/i),
+      within(column as HTMLElement).getAllByTestId(/^card-content-/),
     ).toHaveLength(2);
   });
 
@@ -91,9 +84,7 @@ describe("copy and paste cards", () => {
     );
 
     // Copy from first column
-    await user.click(
-      within(column1).getByRole("button", { name: /copy card/i }),
-    );
+    await chooseCardAction(user, column1, /copy card/i);
 
     // Paste into second column
     await user.click(
@@ -101,8 +92,8 @@ describe("copy and paste cards", () => {
     );
 
     // Card exists in both columns
-    expect(within(column1).getAllByText(/new card/i)).toHaveLength(1);
-    expect(within(column2).getAllByText(/new card/i)).toHaveLength(1);
+    expect(within(column1).getAllByTestId(/^card-content-/)).toHaveLength(1);
+    expect(within(column2).getAllByTestId(/^card-content-/)).toHaveLength(1);
   });
 
   it("can paste multiple times from one copy", async () => {
@@ -118,11 +109,7 @@ describe("copy and paste cards", () => {
     );
 
     // Copy once
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
 
     // Paste twice
     await user.click(
@@ -138,11 +125,11 @@ describe("copy and paste cards", () => {
 
     // Three cards (1 original + 2 pastes)
     expect(
-      within(column as HTMLElement).getAllByText(/new card/i),
+      within(column as HTMLElement).getAllByTestId(/^card-content-/),
     ).toHaveLength(3);
   });
 
-  it("changes add card button text when a card is copied", async () => {
+  it("keeps the add card label and shows Paste when a card is copied", async () => {
     const user = userEvent.setup();
     renderApp();
 
@@ -160,15 +147,16 @@ describe("copy and paste cards", () => {
     ).toBeInTheDocument();
 
     // Copy
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /copy card/i,
-      }),
-    );
+    await chooseCardAction(user, column as HTMLElement, /copy card/i);
 
-    // After copy: button says "New"
+    // After copy: the add button keeps its label and a Paste button appears
     expect(
-      within(column as HTMLElement).getByText(/\+ new/i),
+      within(column as HTMLElement).getByRole("button", { name: /add card/i }),
+    ).toHaveTextContent("+ Add card");
+    expect(
+      within(column as HTMLElement).getByRole("button", {
+        name: /paste card/i,
+      }),
     ).toBeInTheDocument();
   });
 });

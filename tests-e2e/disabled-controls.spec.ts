@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("analytics opens from the more menu when there are no cards", async ({
   page,
@@ -25,7 +25,8 @@ test("archive appears in the more menu with a count when cards are archived", as
   await column.getByTestId("add-card-button-0").click();
 
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(
@@ -46,12 +47,32 @@ test("search input is enabled when a card exists", async ({ page }) => {
   await expect(page.getByTestId("search-input")).toBeEnabled();
 });
 
-test("list view toggle is disabled when there are no cards", async ({
+test("list and calendar views are always available, even with no cards", async ({
   page,
 }) => {
-  // Need at least one column for the view toggle to appear, but no cards
   await page.getByTestId("add-column-button").click();
-  await expect(page.getByRole("radio", { name: /list view/i })).toBeDisabled();
+
+  await expect(page.getByRole("radio", { name: /list view/i })).toBeEnabled();
+  await expect(
+    page.getByRole("radio", { name: /calendar view/i }),
+  ).toBeEnabled();
+});
+
+test("an empty list view offers a way back to the board", async ({ page }) => {
+  await page.getByTestId("add-column-button").click();
+  await page.getByRole("radio", { name: /list view/i }).click();
+
+  await expect(page.getByText(/no cards yet/i)).toBeVisible();
+  await page.getByRole("button", { name: "Go to board" }).click();
+
+  await expect(page.getByRole("radio", { name: /board view/i })).toBeChecked();
+});
+
+test("an empty calendar says how to put cards on it", async ({ page }) => {
+  await page.getByTestId("add-column-button").click();
+  await page.getByRole("radio", { name: /calendar view/i }).click();
+
+  await expect(page.getByText(/no cards have due dates yet/i)).toBeVisible();
 });
 
 test("list view toggle is enabled when cards exist", async ({ page }) => {

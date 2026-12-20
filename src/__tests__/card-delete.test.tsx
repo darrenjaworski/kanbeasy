@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderApp } from "../test/renderApp";
 import { describe, it, expect } from "vitest";
+import { chooseCardAction } from "../test/menus";
 
 describe("card delete", () => {
   it("archives a card from a column using the card's archive button", async () => {
@@ -30,10 +31,7 @@ describe("card delete", () => {
     )[0];
     // eslint-disable-next-line testing-library/no-node-access -- closest("div") navigates to card wrapper which has no accessible role
     const firstCard = firstCardText.closest("div");
-    const archiveBtn = within(firstCard as HTMLElement).getByRole("button", {
-      name: /archive card/i,
-    });
-    await user.click(archiveBtn);
+    await chooseCardAction(user, firstCard as HTMLElement, /archive card/i);
 
     // Only one card remains
     expect(

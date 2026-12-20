@@ -1,3 +1,4 @@
+import { chooseColumnAction } from "../../../test/menus";
 import "@testing-library/jest-dom";
 import * as React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
@@ -168,8 +169,7 @@ describe("Column", () => {
 
   it("calls removeColumn directly when column has no cards", async () => {
     const { boardCtx } = renderColumn({ props: { cards: [] } });
-    const deleteBtn = screen.getByRole("button", { name: /Remove column/ });
-    await userEvent.click(deleteBtn);
+    await chooseColumnAction(userEvent, document.body, /Remove column/);
     expect(boardCtx.removeColumn).toHaveBeenCalledWith("col-1");
   });
 
@@ -182,8 +182,7 @@ describe("Column", () => {
       props: { cards },
       theme: { deleteColumnWarningEnabled: true },
     });
-    const deleteBtn = screen.getByRole("button", { name: /Remove column/ });
-    await userEvent.click(deleteBtn);
+    await chooseColumnAction(userEvent, document.body, /Remove column/);
     expect(screen.getByText("Remove column?")).toBeInTheDocument();
     expect(screen.getByText(/This column has 2 cards/)).toBeInTheDocument();
   });
@@ -194,8 +193,7 @@ describe("Column", () => {
       props: { cards },
       theme: { deleteColumnWarningEnabled: false },
     });
-    const deleteBtn = screen.getByRole("button", { name: /Remove column/ });
-    await userEvent.click(deleteBtn);
+    await chooseColumnAction(userEvent, document.body, /Remove column/);
     expect(boardCtx.removeColumn).toHaveBeenCalledWith("col-1");
     expect(screen.queryByText("Remove column?")).not.toBeInTheDocument();
   });
@@ -205,9 +203,7 @@ describe("Column", () => {
   it("calls removeColumn when confirm is clicked", async () => {
     const cards = [makeCard({ id: "c1", title: "One" })];
     const { boardCtx } = renderColumn({ props: { cards } });
-    await userEvent.click(
-      screen.getByRole("button", { name: /Remove column/ }),
-    );
+    await chooseColumnAction(userEvent, document.body, /Remove column/);
     await userEvent.click(screen.getByTestId("confirm-delete-button"));
     expect(boardCtx.removeColumn).toHaveBeenCalledWith("col-1");
   });
@@ -215,9 +211,7 @@ describe("Column", () => {
   it("does not call removeColumn when cancel is clicked", async () => {
     const cards = [makeCard({ id: "c1", title: "One" })];
     const { boardCtx } = renderColumn({ props: { cards } });
-    await userEvent.click(
-      screen.getByRole("button", { name: /Remove column/ }),
-    );
+    await chooseColumnAction(userEvent, document.body, /Remove column/);
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(boardCtx.removeColumn).not.toHaveBeenCalled();
   });
@@ -225,9 +219,7 @@ describe("Column", () => {
   it("shows singular message for 1 card", async () => {
     const cards = [makeCard({ id: "c1", title: "One" })];
     renderColumn({ props: { cards } });
-    await userEvent.click(
-      screen.getByRole("button", { name: /Remove column/ }),
-    );
+    await chooseColumnAction(userEvent, document.body, /Remove column/);
     expect(screen.getByText(/This column has 1 card\./)).toBeInTheDocument();
   });
 
@@ -284,7 +276,7 @@ describe("Column", () => {
     expect(clipCtx.pasteCard).toHaveBeenCalledWith("col-1");
   });
 
-  it("changes add button text to '+ New' when a card is copied", () => {
+  it("keeps the add button label and shows a Paste button when a card is copied", () => {
     renderColumn({
       clipboard: {
         copiedCard: {
@@ -296,7 +288,10 @@ describe("Column", () => {
     });
     expect(
       screen.getByRole("button", { name: /Add card to/ }),
-    ).toHaveTextContent("+ New");
+    ).toHaveTextContent("+ Add card");
+    expect(
+      screen.getByRole("button", { name: /Paste card/ }),
+    ).toBeInTheDocument();
   });
 
   // --- Inline title editing ---

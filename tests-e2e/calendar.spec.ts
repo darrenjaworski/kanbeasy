@@ -134,12 +134,12 @@ test.describe("Calendar view — empty board", () => {
     },
   });
 
-  test("calendar view toggle is disabled when board has no cards", async ({
+  test("calendar view toggle is enabled when board has no cards", async ({
     page,
   }) => {
     await expect(
       page.getByRole("radio", { name: /calendar view/i }),
-    ).toBeDisabled();
+    ).toBeEnabled();
   });
 });
 
@@ -168,6 +168,6 @@ test.describe("Calendar view — no due dates", () => {
   });
 
   test("shows empty state when no cards have due dates", async ({ page }) => {
-    await expect(page.getByText(/no cards with due dates/i)).toBeVisible();
+    await expect(page.getByText(/no cards have due dates yet/i)).toBeVisible();
   });
 });

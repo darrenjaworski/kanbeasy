@@ -1,4 +1,4 @@
-import { test, expect, idbKvGet, idbGetBoard } from "./fixtures";
+import { test, expect, idbKvGet, idbGetBoard, openCardMenu } from "./fixtures";
 
 test("new cards display ascending card numbers on board", async ({ page }) => {
   await page.getByTestId("add-column-button").click();
@@ -9,16 +9,14 @@ test("new cards display ascending card numbers on board", async ({ page }) => {
   await column.getByTestId("add-card-button-0").click();
   await column.getByTestId("add-card-button-0").click();
 
-  // Cards are prepended, so newest is at index 0
-  // Card added first = #1, second = #2, third = #3
-  // Index 0 = #3 (newest), index 1 = #2, index 2 = #1 (oldest)
+  // New cards go to the bottom, so the order matches the numbers
   const card0 = column.getByTestId("card-0");
   const card1 = column.getByTestId("card-1");
   const card2 = column.getByTestId("card-2");
 
-  await expect(card0).toContainText("#3");
+  await expect(card0).toContainText("#1");
   await expect(card1).toContainText("#2");
-  await expect(card2).toContainText("#1");
+  await expect(card2).toContainText("#3");
 });
 
 test("card detail modal header shows #N Card Details", async ({ page }) => {
@@ -29,7 +27,8 @@ test("card detail modal header shows #N Card Details", async ({ page }) => {
   // Open card detail modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Modal header should contain "#1 Card Details"
   const dialog = page.getByRole("dialog");
@@ -52,11 +51,11 @@ test("card numbers display in list view", async ({ page }) => {
   const rows = page.locator("tbody tr");
   await expect(rows).toHaveCount(2);
 
-  // Cards are shown in column order (newest first since prepended)
+  // Cards are shown in column order: new cards are at the bottom
   const firstRowNumber = rows.nth(0).locator("td").first();
   const secondRowNumber = rows.nth(1).locator("td").first();
-  await expect(firstRowNumber).toHaveText("#2");
-  await expect(secondRowNumber).toHaveText("#1");
+  await expect(firstRowNumber).toHaveText("#1");
+  await expect(secondRowNumber).toHaveText("#2");
 });
 
 test("card numbers persist to storage", async ({ page }) => {
@@ -66,8 +65,8 @@ test("card numbers persist to storage", async ({ page }) => {
   await column.getByTestId("add-card-button-0").click();
 
   // Verify numbers on screen
-  await expect(column.getByTestId("card-0")).toContainText("#2");
-  await expect(column.getByTestId("card-1")).toContainText("#1");
+  await expect(column.getByTestId("card-0")).toContainText("#1");
+  await expect(column.getByTestId("card-1")).toContainText("#2");
 
   // Verify numbers are persisted in IndexedDB
   await expect
@@ -77,7 +76,7 @@ test("card numbers persist to storage", async ({ page }) => {
       };
       return board?.columns?.[0]?.cards?.map((c) => c.number);
     })
-    .toEqual([2, 1]);
+    .toEqual([1, 2]);
 
   // Verify the counter is also persisted
   await expect.poll(() => idbKvGet(page, "kanbeasy:nextCardNumber")).toBe(3);
@@ -93,12 +92,13 @@ test("duplicated card gets a fresh number", async ({ page }) => {
 
   // Copy and paste to duplicate
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-copy-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-copy-0").click();
   await column.getByTestId("paste-card-button-0").click();
 
-  // Two cards now — the duplicate (index 0) should have #2, original (index 1) keeps #1
-  await expect(column.getByTestId("card-0")).toContainText("#2");
-  await expect(column.getByTestId("card-1")).toContainText("#1");
+  // Two cards now: the original keeps #1 and the duplicate is added below it as #2
+  await expect(column.getByTestId("card-0")).toContainText("#1");
+  await expect(column.getByTestId("card-1")).toContainText("#2");
 });
 
 test("counter increments past deleted cards (no number reuse)", async ({
@@ -113,7 +113,8 @@ test("counter increments past deleted cards (no number reuse)", async ({
 
   // Archive it
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
 
   // Counter should still be at 2, not reset to 1

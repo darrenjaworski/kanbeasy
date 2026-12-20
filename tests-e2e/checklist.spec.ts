@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   // Create a column and a card
@@ -9,7 +9,8 @@ test.beforeEach(async ({ page }) => {
   // Open card detail modal
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
   await expect(page.getByTestId("card-detail-title")).toBeVisible();
 });
 
@@ -130,7 +131,8 @@ test("checklist persists after closing and reopening modal", async ({
   const column = page.getByTestId("column-0");
   const card = column.getByTestId("card-0");
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Checkbox should still be checked
   const reopenedPreview = page.getByTestId("card-detail-description-preview");

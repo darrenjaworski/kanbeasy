@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { seedBoard } from "../utils/db";
 import { renderApp } from "../test/renderApp";
 import { describe, it, expect, beforeEach } from "vitest";
+import { chooseCardAction } from "../test/menus";
 
 describe("column card count badge", () => {
   beforeEach(() => {
@@ -50,10 +51,7 @@ describe("column card count badge", () => {
     await user.click(addCardBtn);
     expect(within(column as HTMLElement).getByText("2")).toBeInTheDocument();
 
-    const archiveBtn = within(column as HTMLElement).getAllByRole("button", {
-      name: /archive card/i,
-    })[0];
-    await user.click(archiveBtn);
+    await chooseCardAction(user, column as HTMLElement, /archive card/i);
 
     expect(within(column as HTMLElement).getByText("1")).toBeInTheDocument();
   });

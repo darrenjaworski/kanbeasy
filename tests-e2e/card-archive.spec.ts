@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 /** Open Archive through the header "⋯" menu (the standalone Archive button is gone). */
@@ -18,7 +18,8 @@ test("archive card via controls, verify removed from board", async ({
 
   // Archive the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   // Card should be removed from the board
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
@@ -35,7 +36,8 @@ test("open archive modal and verify archived card is listed", async ({
 
   // Archive the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   // Open archive modal
   await openArchive(page);
@@ -53,7 +55,8 @@ test("restore card from archive via bulk action", async ({ page }) => {
 
   // Archive the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
 
   // Open archive modal, select the card, and restore
@@ -81,7 +84,8 @@ test("permanently delete card from archive via bulk action", async ({
 
   // Archive the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   // Open archive modal, select the card, and delete
   await openArchive(page);
@@ -106,9 +110,11 @@ test("select-all checkbox selects and deselects all cards", async ({
 
   // Archive both cards
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   // Open archive modal
   await openArchive(page);
@@ -135,7 +141,8 @@ test("undo archive restores card to board", async ({ page }) => {
 
   // Archive the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
 
   // Undo with keyboard shortcut
@@ -154,7 +161,8 @@ test("pressing Escape on delete confirmation keeps archive modal open", async ({
   await column.getByTestId("add-card-button-0").click();
 
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   await openArchive(page);
   await page.getByTestId("archive-select-all").check();
@@ -175,7 +183,8 @@ test("archiving a card shows an undo toast that restores the card", async ({
   await column.getByTestId("add-card-button-0").click();
 
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-archive-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(0);
   const toast = page.getByTestId("toast");

@@ -193,7 +193,7 @@ describe("useBoardMutations", () => {
   /* -------------------- addCard -------------------- */
 
   describe("addCard", () => {
-    it("adds a card to the top of the target column", () => {
+    it("adds a card to the bottom of the target column", () => {
       const { result, applyLatest } = setup(5);
       const existingCard = makeCard({ id: "existing" });
       const col = makeColumn({ id: "col-1", cards: [existingCard] });
@@ -204,9 +204,9 @@ describe("useBoardMutations", () => {
 
       const next = applyLatest({ columns: [col], archive: [] });
       expect(next.columns[0].cards).toHaveLength(2);
-      expect(next.columns[0].cards[0].title).toBe("My Task");
-      expect(next.columns[0].cards[0].number).toBe(5);
-      expect(next.columns[0].cards[1].id).toBe("existing");
+      expect(next.columns[0].cards[0].id).toBe("existing");
+      expect(next.columns[0].cards[1].title).toBe("My Task");
+      expect(next.columns[0].cards[1].number).toBe(5);
     });
 
     it("initializes column history with the target column", () => {
@@ -500,6 +500,25 @@ describe("useBoardMutations", () => {
       expect(dup.cardTypeId).toBe("feat");
       expect(dup.number).toBe(10);
       expect(saveCounter).toHaveBeenCalledWith(11);
+    });
+
+    it("places the duplicate at the bottom of the column", () => {
+      const { result, applyLatest } = setup(7);
+      const existing = makeCard({ id: "existing" });
+      const col = makeColumn({ id: "col-1", cards: [existing] });
+
+      act(() => {
+        result.current.duplicateCard("col-1", {
+          title: "Copy",
+          description: "",
+          cardTypeId: null,
+        });
+      });
+
+      const cards = applyLatest({ columns: [col], archive: [] }).columns[0]
+        .cards;
+      expect(cards.map((c) => c.id)).toEqual(["existing", cards[1].id]);
+      expect(cards[1].title).toBe("Copy");
     });
 
     it("initializes columnHistory for the target column", () => {

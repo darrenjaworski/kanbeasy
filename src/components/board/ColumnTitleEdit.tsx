@@ -1,22 +1,42 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { useBoard } from "../../board/useBoard";
 import { useInlineEdit } from "../../hooks";
 import { tc } from "../../theme/classNames";
+
+/** Lets the column menu's Rename action focus and select the title. */
+export type ColumnTitleEditHandle = Readonly<{ focus: () => void }>;
 
 type Props = Readonly<{
   id: string;
   title: string;
   index?: number;
+  ref?: Ref<ColumnTitleEditHandle>;
 }>;
 
-export function ColumnTitleEdit({ id, title, index }: Props) {
+export function ColumnTitleEdit({ id, title, index, ref }: Props) {
   const { updateColumn } = useBoard();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [tempTitle, setTempTitle] = useState(title);
 
-  useEffect(() => {
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    },
+  }));
+  const [tempTitle, setTempTitle] = useState(title);
+  // Follow the stored title when it changes elsewhere. Adjusting state during
+  // render avoids the extra render an effect would cause.
+  const [syncedTitle, setSyncedTitle] = useState(title);
+  if (syncedTitle !== title) {
+    setSyncedTitle(title);
     setTempTitle(title);
-  }, [title]);
+  }
 
   const revertTitle = useCallback(() => setTempTitle(title), [title]);
   const saveTitle = useCallback(
@@ -31,7 +51,7 @@ export function ColumnTitleEdit({ id, title, index }: Props) {
   });
 
   return (
-    <div className="mb-3 mr-8">
+    <div className="min-w-0 flex-1">
       <input
         ref={inputRef}
         type="text"

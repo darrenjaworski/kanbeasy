@@ -10,7 +10,7 @@ import {
 } from "react";
 import type { Card, CardUpdates } from "../../board/types";
 import { ROWS_FOR_DENSITY, type CardDensity } from "../../theme/types";
-import { CardControls } from "./CardControls";
+import { CardDragGrip, CardMenu } from "./CardControls";
 import { tc } from "../../theme/classNames";
 import { useInlineEdit, useIsMobile } from "../../hooks";
 import { ChecklistProgress } from "../shared/ChecklistProgress";
@@ -106,6 +106,8 @@ function SortableCardItemImpl({
 
   useEffect(() => {
     if (autoFocus && textareaRef.current) {
+      // New cards are added at the bottom of a column; bring them into view first
+      textareaRef.current.scrollIntoView({ block: "nearest" });
       textareaRef.current.focus();
       textareaRef.current.select();
       onAutoFocused?.();
@@ -131,25 +133,53 @@ function SortableCardItemImpl({
       data-testid={`card-${index}`}
       data-search-highlight={isSearchMatch || undefined}
     >
-      <CardTypeBadge
-        number={card.number}
-        cardTypeId={card.cardTypeId}
-        cardTypeColor={card.cardTypeColor}
-      />
-
-      {!isDragging && (
-        <CardControls
-          index={index}
-          canDrag={canDrag}
-          cardTitle={card.title}
-          onCopy={handleCopy}
-          onArchive={handleArchive}
-          onOpenDetail={handleOpenDetail}
-          setActivatorNodeRef={setActivatorNodeRef}
-          attributes={attributes}
-          listeners={listeners}
+      {/*
+       * Desktop: a click anywhere on the card that isn't the title or a control
+       * opens details. This cover sits under the header row and title, and the
+       * type badge is the keyboard route, so the cover is out of the tab order.
+       * A drag that ends over the card doesn't reach it: the click lands on
+       * the card, not here.
+       */}
+      {!isMobile && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={handleOpenDetail}
+          className="absolute inset-0 cursor-pointer rounded-md"
+          data-testid={`card-open-area-${index}`}
         />
       )}
+      {/* Header row: nothing here overlaps the title textarea below it */}
+      <div className="relative z-10 flex items-center gap-1">
+        {!isDragging && canDrag && !isMobile && (
+          <CardDragGrip
+            index={index}
+            cardTitle={card.title}
+            setActivatorNodeRef={setActivatorNodeRef}
+            attributes={attributes}
+            listeners={listeners}
+          />
+        )}
+        <CardTypeBadge
+          number={card.number}
+          cardTypeId={card.cardTypeId}
+          cardTypeColor={card.cardTypeColor}
+          onClick={handleOpenDetail}
+          buttonLabel={`Open details for ${card.title || "Untitled"}`}
+        />
+        <span className="flex-1" />
+        {!isDragging && (
+          <CardMenu
+            index={index}
+            cardTitle={card.title}
+            isMobile={isMobile}
+            onCopy={handleCopy}
+            onArchive={handleArchive}
+            onOpenDetail={handleOpenDetail}
+          />
+        )}
+      </div>
 
       {isMobile ? (
         <button
@@ -166,7 +196,7 @@ function SortableCardItemImpl({
           id={`${columnId}-${card.id}-content`}
           aria-label="Card content"
           defaultValue={cardValue}
-          className={`${tc.input} mt-1 w-full resize-none hover:resize-y focus:resize-y rounded-xs`}
+          className={`${tc.input} relative z-10 mt-1 w-full resize-none hover:resize-y focus:resize-y rounded-xs`}
           rows={rowsForDensity}
           style={density === "dynamic" ? { fieldSizing: "content" } : undefined}
           onKeyDown={cardKeyDown}

@@ -242,7 +242,7 @@ describe("ListView sorting", () => {
     ]);
     renderApp();
 
-    const search = screen.getByLabelText("Search cards");
+    const search = screen.getByRole("searchbox", { name: "Search cards" });
     await userEvent.setup().type(search, "zeb");
 
     const highlighted = screen

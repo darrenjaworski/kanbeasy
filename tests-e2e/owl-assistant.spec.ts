@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openColumnMenu } from "./fixtures";
 
 test("owl assistant is hidden by default", async ({ page }) => {
   await expect(
@@ -82,6 +82,7 @@ test("a toast sits beside the owl instead of covering it", async ({ page }) => {
   // Removing a column shows an undo toast in the bottom-left corner
   await page.getByTestId("add-column-button").click();
   await page.getByTestId("column-0").hover();
+  await openColumnMenu(page, 0);
   await page.getByTestId("delete-column-button-0").click();
   const toast = page.getByTestId("toast");
   await expect(toast).toBeVisible();

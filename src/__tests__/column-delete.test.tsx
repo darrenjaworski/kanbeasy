@@ -4,6 +4,7 @@ import { STORAGE_KEYS } from "../constants/storage";
 import { seedBoard, seedKv, getBoard } from "../utils/db";
 import { renderApp } from "../test/renderApp";
 import { describe, it, expect, beforeEach } from "vitest";
+import { chooseColumnAction } from "../test/menus";
 
 describe("column delete", () => {
   beforeEach(() => {
@@ -18,10 +19,7 @@ describe("column delete", () => {
     const column = screen.getByRole("region", { name: /new column/i });
     expect(column).toBeInTheDocument();
 
-    const deleteBtn = within(column as HTMLElement).getByRole("button", {
-      name: /remove column/i,
-    });
-    await user.click(deleteBtn);
+    await chooseColumnAction(user, column as HTMLElement, /remove column/i);
 
     expect(
       screen.queryByRole("region", { name: /new column/i }),
@@ -40,11 +38,7 @@ describe("column delete", () => {
       within(column as HTMLElement).getByRole("button", { name: /add card/i }),
     );
 
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /remove column/i,
-      }),
-    );
+    await chooseColumnAction(user, column as HTMLElement, /remove column/i);
 
     expect(screen.getByText("Remove column?")).toBeInTheDocument();
     expect(screen.getByText(/this column has 1 card/i)).toBeInTheDocument();
@@ -66,11 +60,8 @@ describe("column delete", () => {
     await user.click(
       within(column as HTMLElement).getByRole("button", { name: /add card/i }),
     );
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /remove column/i,
-      }),
-    );
+
+    await chooseColumnAction(user, column as HTMLElement, /remove column/i);
 
     await user.click(screen.getByRole("button", { name: /cancel/i }));
 
@@ -90,11 +81,8 @@ describe("column delete", () => {
     await user.click(
       within(column as HTMLElement).getByRole("button", { name: /add card/i }),
     );
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /remove column/i,
-      }),
-    );
+
+    await chooseColumnAction(user, column as HTMLElement, /remove column/i);
 
     await user.click(screen.getByTestId("confirm-delete-button"));
 
@@ -123,11 +111,7 @@ describe("column delete", () => {
     await user.click(addCardBtn);
     await user.click(addCardBtn);
 
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /remove column/i,
-      }),
-    );
+    await chooseColumnAction(user, column as HTMLElement, /remove column/i);
 
     expect(screen.getByText(/this column has 2 cards/i)).toBeInTheDocument();
   });
@@ -144,11 +128,7 @@ describe("column delete", () => {
       within(column as HTMLElement).getByRole("button", { name: /add card/i }),
     );
 
-    await user.click(
-      within(column as HTMLElement).getByRole("button", {
-        name: /remove column/i,
-      }),
-    );
+    await chooseColumnAction(user, column as HTMLElement, /remove column/i);
 
     expect(screen.queryByText("Remove column?")).not.toBeInTheDocument();
     expect(

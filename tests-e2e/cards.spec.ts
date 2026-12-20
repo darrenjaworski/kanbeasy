@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
 test("add a card to a column", async ({ page }) => {
   // Add a column
@@ -119,8 +119,8 @@ test("can delete a card from a column", async ({ page }) => {
   // Reveal controls for the first card and click archive
   const firstCard = column.getByTestId("card-0");
   await firstCard.hover();
-  const removeBtn = column.getByTestId("card-archive-0");
-  await removeBtn.click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-archive-0").click();
 
   // Verify only one card remains in the column (count textareas by testid)
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(1);
@@ -198,4 +198,18 @@ test("can drag and drop a card from one column to another", async ({
     nodes.map((n) => (n as HTMLTextAreaElement).value),
   );
   expect(new Set(values)).toEqual(new Set(["Left Card", "Right Card"]));
+});
+
+test.describe("card menu on a phone-sized screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("the menu trigger is at least 44×44px", async ({ page }) => {
+    await page.getByTestId("add-column-button").click();
+    const column = page.getByTestId("column-0");
+    await column.getByTestId("add-card-button-0").click();
+
+    const box = await column.getByTestId("card-menu-0").boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+  });
 });

@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { STORAGE_KEYS } from "../src/constants/storage";
 
 export { expect };
@@ -211,4 +211,27 @@ export function seedBoard(
       ),
     })),
   };
+}
+
+/**
+ * Opens card `index`'s "Card actions" menu inside `scope` (the page by default).
+ * Its items are portalled to the page, so pick them with `page.getByTestId`:
+ * `card-detail-N`, `card-copy-N`, `card-archive-N`.
+ */
+export async function openCardMenu(
+  scope: Page | Locator,
+  index: number,
+): Promise<void> {
+  await scope.getByTestId(`card-menu-${index}`).click();
+}
+
+/**
+ * Opens column `index`'s "Column actions" menu inside `scope` (the page by
+ * default). Items: `rename-column-button-N`, `delete-column-button-N`.
+ */
+export async function openColumnMenu(
+  scope: Page | Locator,
+  index: number,
+): Promise<void> {
+  await scope.getByTestId(`column-menu-${index}`).click();
 }

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import { SortableCardItem } from "../SortableCardItem";
@@ -56,22 +56,25 @@ describe("SortableCardItem", () => {
     mockIsMobile = false;
   });
 
-  it("renders card controls when not dragging", () => {
+  it("renders a drag grip and an always-visible actions menu when not dragging", async () => {
     mockUseSortable.mockReturnValue(sortableDefaults({ isDragging: false }));
     render(<SortableCardItem {...baseProps} />);
     expect(screen.getByTestId("card-drag-0")).toBeInTheDocument();
+    expect(screen.getByTestId("card-menu-0")).toBeInTheDocument();
+    // The actions live in the menu, not on the card
+    expect(screen.queryByTestId("card-copy-0")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByTestId("card-menu-0"));
+    expect(screen.getByTestId("card-detail-0")).toBeInTheDocument();
     expect(screen.getByTestId("card-copy-0")).toBeInTheDocument();
     expect(screen.getByTestId("card-archive-0")).toBeInTheDocument();
-    expect(screen.getByTestId("card-detail-0")).toBeInTheDocument();
   });
 
-  it("hides card controls when dragging to prevent tooltip flash", () => {
+  it("hides the grip and menu when dragging to prevent tooltip flash", () => {
     mockUseSortable.mockReturnValue(sortableDefaults({ isDragging: true }));
     render(<SortableCardItem {...baseProps} />);
     expect(screen.queryByTestId("card-drag-0")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("card-copy-0")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("card-archive-0")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("card-detail-0")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("card-menu-0")).not.toBeInTheDocument();
   });
 
   it("renders textarea on desktop", () => {
@@ -145,5 +148,71 @@ describe("SortableCardItem", () => {
     );
 
     expect(textarea.value).toBe("Test card draft");
+  });
+});
+
+describe("opening a card's details", () => {
+  beforeEach(() => {
+    mockIsMobile = false;
+    mockUseSortable.mockReturnValue(sortableDefaults());
+  });
+
+  it("opens details when the card's open area is clicked", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(screen.getByTestId("card-open-area-0"));
+
+    expect(onOpenDetail).toHaveBeenCalledWith("c1");
+  });
+
+  it("does not open details when the title is clicked", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(screen.getByTestId("card-content-0"));
+
+    expect(onOpenDetail).not.toHaveBeenCalled();
+  });
+
+  it("opens details from the type badge button with the mouse", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open details for Test card" }),
+    );
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens details from the type badge with Enter, once", async () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    screen.getByRole("button", { name: "Open details for Test card" }).focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not open details when the card itself is clicked, as after a drag", () => {
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    // A drag that ends over the card produces a click on the card, not on the cover
+    fireEvent.click(screen.getByTestId("card-0"));
+
+    expect(onOpenDetail).not.toHaveBeenCalled();
+  });
+
+  it("opens details once on mobile, from the card's own button", async () => {
+    mockIsMobile = true;
+    const onOpenDetail = vi.fn();
+    render(<SortableCardItem {...baseProps} onOpenDetail={onOpenDetail} />);
+
+    await userEvent.click(screen.getByTestId("card-content-0"));
+
+    expect(onOpenDetail).toHaveBeenCalledTimes(1);
   });
 });

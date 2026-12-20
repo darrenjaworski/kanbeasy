@@ -1,15 +1,21 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu } from "./fixtures";
 
-test("copy button is accessible on card hover", async ({ page }) => {
+test("card actions menu is always visible and offers copy", async ({
+  page,
+}) => {
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
   await column.getByTestId("add-card-button-0").click();
 
-  // Hover over the card to reveal controls
-  await column.getByTestId("card-0").hover();
-  const copyBtn = column.getByTestId("card-copy-0");
-  await expect(copyBtn).toBeVisible();
-  await expect(copyBtn).toHaveAttribute("aria-label", /copy card/i);
+  // The menu trigger is shown without hovering
+  const trigger = column.getByTestId("card-menu-0");
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toHaveAccessibleName(/card actions for/i);
+
+  await openCardMenu(column, 0);
+  await expect(
+    page.getByRole("menuitem", { name: /copy card/i }),
+  ).toBeVisible();
 });
 
 test("paste button appears after copying a card", async ({ page }) => {
@@ -22,7 +28,8 @@ test("paste button appears after copying a card", async ({ page }) => {
 
   // Hover and copy
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-copy-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-copy-0").click();
 
   // Paste button now visible
   await expect(column.getByTestId("paste-card-button-0")).toBeVisible();
@@ -41,7 +48,8 @@ test("paste duplicates a card in the same column", async ({ page }) => {
 
   // Copy and paste
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-copy-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-copy-0").click();
   await column.getByTestId("paste-card-button-0").click();
 
   // Two cards exist
@@ -70,7 +78,8 @@ test("paste works across columns", async ({ page }) => {
 
   // Copy from first column
   await col0.getByTestId("card-0").hover();
-  await col0.getByTestId("card-copy-0").click();
+  await openCardMenu(col0, 0);
+  await page.getByTestId("card-copy-0").click();
 
   // Paste into second column
   await col1.getByTestId("paste-card-button-1").click();
@@ -93,7 +102,8 @@ test("can paste multiple times from a single copy", async ({ page }) => {
 
   // Copy the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-copy-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-copy-0").click();
 
   // Paste three times
   await column.getByTestId("paste-card-button-0").click();
@@ -104,7 +114,9 @@ test("can paste multiple times from a single copy", async ({ page }) => {
   await expect(column.locator('[data-testid^="card-content-"]')).toHaveCount(4);
 });
 
-test("add card button changes text when card is copied", async ({ page }) => {
+test("add card label stays and Paste appears when card is copied", async ({
+  page,
+}) => {
   await page.getByTestId("add-column-button").click();
   const column = page.getByTestId("column-0");
   await column.getByTestId("add-card-button-0").click();
@@ -116,8 +128,12 @@ test("add card button changes text when card is copied", async ({ page }) => {
 
   // Copy the card
   await column.getByTestId("card-0").hover();
-  await column.getByTestId("card-copy-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-copy-0").click();
 
-  // Button text changes to "+ New"
-  await expect(column.getByTestId("add-card-button-0")).toHaveText("+ New");
+  // The add button keeps its label; a Paste button appears beside it
+  await expect(column.getByTestId("add-card-button-0")).toHaveText(
+    "+ Add card",
+  );
+  await expect(column.getByTestId("paste-card-button-0")).toBeVisible();
 });

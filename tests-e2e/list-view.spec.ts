@@ -170,11 +170,9 @@ test.describe("List view — empty board", () => {
     },
   });
 
-  test("list view toggle is disabled when board has no cards", async ({
+  test("list view toggle is enabled when board has no cards", async ({
     page,
   }) => {
-    await expect(
-      page.getByRole("radio", { name: /list view/i }),
-    ).toBeDisabled();
+    await expect(page.getByRole("radio", { name: /list view/i })).toBeEnabled();
   });
 });

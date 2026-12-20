@@ -1,4 +1,4 @@
-import { test, expect, idbKvGet } from "./fixtures";
+import { test, expect, idbKvGet, openCardMenu } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 test.use({
@@ -191,7 +191,8 @@ test("card detail modal shows the default card type on new card", async ({
 
   // Hover card to reveal controls, then click detail button
   await card.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
 
   // Verify the type selector shows "fix"
   const detailType = page.getByTestId("card-detail-type");

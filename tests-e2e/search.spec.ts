@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openCardMenu, makeE2eCard } from "./fixtures";
 
 test("search input is disabled when there are no cards", async ({ page }) => {
   const searchInput = page.getByTestId("search-input");
@@ -110,7 +110,8 @@ test("matches cards by description content", async ({ page }) => {
   // Open first card's detail modal and add a description
   const cardEl = column.getByTestId("card-0");
   await cardEl.hover();
-  await column.getByTestId("card-detail-0").click();
+  await openCardMenu(column, 0);
+  await page.getByTestId("card-detail-0").click();
   await page.getByTestId("card-detail-description-placeholder").click();
   const descInput = page.getByTestId("card-detail-description");
   await descInput.fill("Users cannot authenticate with OAuth provider");
@@ -156,4 +157,46 @@ test("clears results when search is emptied", async ({ page }) => {
   // Card should no longer be highlighted
   const cardEl = column.getByTestId("card-0");
   await expect(cardEl).not.toHaveAttribute("data-search-highlight");
+});
+
+test.describe("search on a phone", () => {
+  const now = Date.now();
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    seed: {
+      board: {
+        columns: [
+          {
+            id: "col-0",
+            title: "To Do",
+            createdAt: now,
+            updatedAt: now,
+            cards: [
+              makeE2eCard("c1", "col-0", {
+                number: 1,
+                title: "Plan the launch",
+              }),
+            ],
+          },
+        ],
+      },
+      nextCardNumber: 2,
+    },
+  });
+
+  test("search is one tap from the top bar and Cancel clears it", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Search cards" }).click();
+    const row = page.getByTestId("mobile-search-row");
+    await row.getByRole("searchbox").fill("launch");
+
+    await expect(page.locator("[data-search-highlight]")).toHaveCount(1);
+
+    await row.getByRole("button", { name: "Cancel" }).click();
+
+    await expect(page.getByTestId("header-title")).toBeVisible();
+    await expect(page.locator("[data-search-highlight]")).toHaveCount(0);
+  });
 });

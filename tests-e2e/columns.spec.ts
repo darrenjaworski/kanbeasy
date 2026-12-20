@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, openColumnMenu } from "./fixtures";
 
 test("add a new column to the board", async ({ page }) => {
   // Click the button to add a new column
@@ -26,7 +26,8 @@ test("delete a column from the board", async ({ page }) => {
   await expect(newColumn).toBeVisible();
 
   // Click the delete button on the new column
-  await newColumn.getByTestId("delete-column-button-0").click();
+  await openColumnMenu(newColumn, 0);
+  await page.getByTestId("delete-column-button-0").click();
 
   // Confirm the column is deleted
   await expect(newColumn).not.toBeVisible();
@@ -79,4 +80,43 @@ test("reorder columns by dragging", async ({ page }) => {
   await expect(page.getByTestId("column-title-input-1")).toHaveValue(
     "test header",
   );
+});
+
+test.describe("three columns at 1280px", () => {
+  const now = Date.now();
+  test.use({
+    seed: {
+      board: {
+        columns: ["To Do", "In Progress", "Done"].map((title, i) => ({
+          id: `col-${i}`,
+          title,
+          createdAt: now,
+          updatedAt: now,
+          cards: [],
+        })),
+      },
+    },
+  });
+
+  test("fit without horizontal scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(page.getByTestId("column-2")).toBeVisible();
+    const fits = await page
+      .getByTestId("board-scroller")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth);
+    expect(fits).toBe(true);
+  });
+});
+
+test("rename from the column menu focuses and selects the title", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  await openColumnMenu(page, 0);
+  await page.getByTestId("rename-column-button-0").click();
+
+  const title = page.getByTestId("column-title-input-0");
+  await expect(title).toBeFocused();
+  await page.keyboard.type("Backlog");
+  await expect(title).toHaveValue("Backlog");
 });

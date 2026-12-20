@@ -253,21 +253,19 @@ describe("CommandPalette", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("disables list view when no cards exist", () => {
+  it("keeps list view available when no cards exist", () => {
     const col = makeColumn({ id: "col-1", cards: [] });
     renderPalette(true, vi.fn(), { columns: [col] });
-    expect(screen.queryByTestId("command-view-list")).not.toBeInTheDocument();
+    expect(screen.getByTestId("command-view-list")).toBeInTheDocument();
   });
 
-  it("disables calendar view when no due dates exist", () => {
+  it("keeps calendar view available when no due dates exist", () => {
     const col = makeColumn({
       id: "col-1",
       cards: [makeCard({ id: "c1" })],
     });
     renderPalette(true, vi.fn(), { columns: [col] });
-    expect(
-      screen.queryByTestId("command-view-calendar"),
-    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("command-view-calendar")).toBeInTheDocument();
   });
 
   it("enables calendar view when due dates exist", () => {
