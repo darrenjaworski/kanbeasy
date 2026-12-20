@@ -198,3 +198,46 @@ test("undoing clear board keeps new card numbers unique", async ({ page }) => {
     })
     .toEqual({ count: 3, unique: 3 });
 });
+
+test("keyboard users can Tab from Settings to the toast's Undo", async ({
+  page,
+}) => {
+  await page.getByTestId("add-column-button").click();
+  await expect(page.getByTestId("column-0")).toBeVisible();
+
+  await page.getByRole("button", { name: /open settings/i }).click();
+  const dlg = page.getByRole("dialog", { name: /settings/i });
+  await dlg.getByRole("button", { name: /data/i }).click();
+  await dlg.getByRole("button", { name: /clear board data/i }).click();
+  await page.getByTestId("confirm-delete-button").click();
+  await expect(page.getByTestId("column-0")).toHaveCount(0);
+  await expect(dlg).toBeVisible();
+
+  const undo = page.getByTestId("toast").getByRole("button", { name: "Undo" });
+  await expect(undo).toBeVisible();
+
+  // Shift+Tab from the dialog's first control wraps to the end of the cycle,
+  // which is the toast. Focus must never leave the dialog for the page.
+  await dlg.getByRole("button", { name: /close/i }).first().focus();
+  await page.keyboard.press("Shift+Tab");
+  const dismiss = page
+    .getByTestId("toast")
+    .getByRole("button", { name: /dismiss/i });
+  await expect(dismiss).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(undo).toBeFocused();
+
+  // Back into the dialog's last control, then forward to the toast again.
+  // The toast region sits before the modal in the DOM, so this only works
+  // if the trap moves focus itself rather than leaving it to the browser.
+  await page.keyboard.press("Shift+Tab");
+  await expect
+    .poll(() => dlg.evaluate((el) => el.contains(document.activeElement)))
+    .toBe(true);
+  await page.keyboard.press("Tab");
+  await expect(undo).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("column-0")).toBeVisible();
+  await expect(dlg).toBeVisible();
+});

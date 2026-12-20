@@ -47,12 +47,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Toasts now render above modals. Previously the "Board cleared" and "Board imported" toasts appeared behind the Settings backdrop, where their Undo button couldn't be clicked.
 - Columns can be reordered by dragging their handle again. Removing hold-to-drag had also removed the drag listeners, so column drag silently stopped working.
 - Card titles that change while the card is open in another view are synced into the card's text field without a render-time ref write, which React Doctor flagged as an error in CI.
+- Tab from the last control in a modal now reaches an open toast's Undo. The toast region sits before modals in the DOM, so the trap relied on the browser's next-in-document order and focus left the page instead. The trap now moves focus itself on every Tab, and with stacked dialogs only the topmost one responds.
 
 ### Tests
 
 - Added an e2e test that clears the board, undoes from the toast and checks that a new card doesn't reuse a restored card's number.
 - E2E specs open Analytics and Archive through the More menu, and visual baselines are refreshed for the Phase 2 header, List view, Settings and welcome changes.
 - Export/import e2e tests write their fixture files into each test's own output directory, so parallel browser projects no longer delete each other's files.
+- Added an e2e test that moves between Settings and the toast with Tab and Shift+Tab and presses Enter on Undo, plus focus-trap unit tests for a toast that precedes the dialog in the DOM and for stacked dialogs.
 
 ### Changed
 

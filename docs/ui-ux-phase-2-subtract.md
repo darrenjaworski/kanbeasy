@@ -308,10 +308,10 @@ _Export / import (v11)_
 **Tests:**
 
 - [x] `src/hooks/__tests__/useFocusTrap.test.tsx` (or extend `src/components/shared/__tests__/Modal.test.tsx`): with a modal open and a toast shown, Tab from the last dialog element focuses the toast's Undo; Tab from Dismiss returns to the first dialog element; Shift+Tab reverses; with no toast, the cycle is unchanged.
-- [x] `src/components/shared/__tests__/Toast.test.tsx`: when a focused toast is dismissed, focus returns to the element that had it before; with a stacked `ConfirmDialog`, only the topmost trap includes the toast.
-- [ ] `tests-e2e/settings.spec.ts`: extend "undoing clear board keeps new card numbers unique" (added in Phase 1) with a keyboard-only variant. Clear the board from Settings, press Tab until the toast's Undo is focused, press Enter, and assert the columns are restored and focus is back inside Settings.
+- [x] `src/components/shared/__tests__/Toast.test.tsx`: when a focused toast is dismissed, focus returns to the element that had it before. The stacked-dialog case (only the topmost trap handles Tab while focus is in the toast) is covered in `useFocusTrap.test.tsx`.
+- [x] `tests-e2e/settings.spec.ts`: "keyboard users can Tab from Settings to the toast's Undo". It clears the board from Settings, moves between the dialog and the toast with Tab and Shift+Tab, presses Enter on Undo, and asserts the columns are restored with Settings still open.
 
-> The e2e keyboard variant was not added: in that flow the Settings dialog closes before focus can reach the toast, so the Tab cycle never starts. The cycle itself is covered by `useFocusTrap.test.tsx` and `Toast.test.tsx`, and the existing mouse-based undo e2e covers the action.
+> The toast region mounts at startup, so modals portalled later sit **after** it in the DOM. The trap therefore moves focus itself on every Tab rather than relying on the browser's next-in-document order, and only the topmost trap responds. `useFocusTrap.test.tsx` covers both the DOM-order and stacked-dialog cases.
 
 **Acceptance criteria:**
 

@@ -11,40 +11,43 @@ const FOCUSABLE_SELECTOR = [
 
 const ALLOWED_REGION_SELECTOR = "[data-focus-trap-allow]";
 
+/** Active traps, innermost last. Only the topmost one handles Tab. */
+const trapStack: HTMLElement[] = [];
+
 function isVisible(el: HTMLElement): boolean {
   if (el.hidden || el.closest("[hidden]")) return false;
   const style = window.getComputedStyle(el);
   return style.display !== "none" && style.visibility !== "hidden";
 }
 
-function getFocusableElements(container: HTMLElement): HTMLElement[] {
+function getFocusableElements(container: Element): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
   ).filter((el) => !el.hasAttribute("disabled") && isVisible(el));
 }
 
-function getAllowedFocusables(): HTMLElement[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>(ALLOWED_REGION_SELECTOR),
-  ).flatMap((region) => getFocusableElements(region));
-}
-
-function isInAnotherDialog(el: HTMLElement | null, self: HTMLElement): boolean {
-  if (!el) return false;
-  return Array.from(
-    document.querySelectorAll<HTMLElement>('[role="dialog"]'),
-  ).some((dialog) => dialog !== self && dialog.contains(el));
+/**
+ * The Tab cycle for a trap: the container's focusables, then those inside any
+ * `data-focus-trap-allow` region (e.g. a toast rendered above the modal).
+ */
+function getTabCycle(container: HTMLElement): HTMLElement[] {
+  const allowed = Array.from(
+    document.querySelectorAll(ALLOWED_REGION_SELECTOR),
+  ).flatMap(getFocusableElements);
+  return [...getFocusableElements(container), ...allowed];
 }
 
 /**
  * Traps keyboard Tab navigation inside `containerRef` while `active` is true,
  * and restores focus to the previously focused element on deactivation.
  *
- * Focusable regions marked with `data-focus-trap-allow` (e.g. toasts rendered
- * above a modal) are included in the cycle so keyboard users can reach them.
- * The listener lives on `document` so Tab presses made inside an allowed
- * region are handled, but only the dialog containing focus participates —
- * nested modals keep their own trap.
+ * Leaves focus untouched on activation if an element inside the container
+ * already holds focus (e.g. an autofocused input).
+ *
+ * Focusables inside `data-focus-trap-allow` regions join the end of the cycle
+ * so keyboard users can reach them. The trap moves focus itself on every Tab,
+ * so the cycle doesn't depend on where those regions sit in the DOM. With
+ * nested traps only the topmost one responds.
  */
 export function useFocusTrap(
   containerRef: RefObject<HTMLElement | null>,
@@ -72,65 +75,34 @@ export function useFocusTrap(
       }
     }
 
+    trapStack.push(container);
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || trapStack.at(-1) !== container) return;
 
-      const activeEl = document.activeElement;
-      if (
-        activeEl instanceof HTMLElement &&
-        isInAnotherDialog(activeEl, container)
-      ) {
-        return;
-      }
-
-      const dialogFocusable = getFocusableElements(container);
-      const toastFocusable = getAllowedFocusables();
-      const focusable = [...dialogFocusable, ...toastFocusable];
-
-      if (focusable.length === 0) {
-        e.preventDefault();
+      e.preventDefault();
+      const cycle = getTabCycle(container);
+      if (cycle.length === 0) {
         container.focus();
         return;
       }
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const toastFirst = toastFocusable[0];
-      const toastLast = toastFocusable[toastFocusable.length - 1];
-      const inToast = toastFocusable.some(
-        (el) => el === activeEl || el.contains(activeEl),
-      );
-      const inDialog = activeEl instanceof Node && container.contains(activeEl);
-
-      if (e.shiftKey) {
-        if (inToast && activeEl === toastFirst) {
-          e.preventDefault();
-          dialogFocusable[dialogFocusable.length - 1]?.focus();
-        } else if (!inToast && activeEl === first) {
-          e.preventDefault();
-          (toastLast ?? last).focus();
-        } else if (!inDialog) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else if (inToast) {
-        if (activeEl === toastLast) {
-          e.preventDefault();
-          first.focus();
-        }
-      } else if (activeEl === last) {
-        e.preventDefault();
-        (toastFirst ?? first).focus();
-      } else if (!inDialog) {
-        e.preventDefault();
-        first.focus();
-      }
+      const current = cycle.indexOf(document.activeElement as HTMLElement);
+      const step = e.shiftKey ? -1 : 1;
+      const next =
+        current === -1
+          ? e.shiftKey
+            ? cycle.length - 1
+            : 0
+          : (current + step + cycle.length) % cycle.length;
+      cycle[next].focus();
     };
 
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      trapStack.splice(trapStack.indexOf(container), 1);
       if (previouslyFocused?.isConnected) {
         previouslyFocused.focus();
       }
