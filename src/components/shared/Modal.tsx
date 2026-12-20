@@ -1,5 +1,5 @@
 import { createPortal } from "react-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import { tc } from "../../theme/classNames";
@@ -43,9 +43,9 @@ export function Modal({
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
-  const titleId = title
-    ? `${title.toLowerCase().replace(/\s+/g, "-")}-title`
-    : undefined;
+  // useId guarantees a unique, valid id even when two modals share a title.
+  const generatedTitleId = useId();
+  const titleId = title ? generatedTitleId : undefined;
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -101,7 +101,7 @@ export function Modal({
             <ModalHeader
               icon={icon}
               title={title}
-              titleId={titleId!}
+              titleId={generatedTitleId}
               onClose={onClose}
             />
           </div>

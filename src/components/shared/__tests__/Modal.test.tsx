@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 import { useEffect, useRef, useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect, vi } from "vitest";
 import { Modal } from "../Modal";
@@ -158,5 +158,30 @@ describe("Modal", () => {
     );
 
     expect(screen.getByLabelText("Search input")).toHaveFocus();
+  });
+
+  it("gives each modal a unique accessible label id, even with the same title", () => {
+    render(
+      <>
+        <Modal open onClose={() => {}} title="Clear all data?">
+          <p>One</p>
+        </Modal>
+        <Modal open onClose={() => {}} title="Clear all data?">
+          <p>Two</p>
+        </Modal>
+      </>,
+    );
+
+    const dialogs = screen.getAllByRole("dialog", { name: "Clear all data?" });
+    expect(dialogs).toHaveLength(2);
+    const ids = dialogs.map((d) => d.getAttribute("aria-labelledby"));
+    expect(ids[0]).toBeTruthy();
+    expect(ids[0]).not.toBe(ids[1]);
+    for (const [i, dialog] of dialogs.entries()) {
+      const heading = within(dialog).getByRole("heading", {
+        name: "Clear all data?",
+      });
+      expect(heading).toHaveAttribute("id", ids[i]);
+    }
   });
 });
