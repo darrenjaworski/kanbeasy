@@ -328,5 +328,7 @@ _Export / import (v11)_
 
 - [x] All seven tasks are ticked.
 - [x] `npm run static-checks` and `npm run e2e` pass (chromium: 134 passed; firefox/webkit skipped — browsers not installed here).
-- [ ] Checked by eye as a **fresh profile** (clear site data) and as a returning user (import a v10 export with Development types): first-run board, header, Settings, List view.
+- [x] Checked by eye as a **fresh profile** (clear site data) and as a returning user (import a v10 export with Development types): first-run board, header, Settings, List view.
+  - Checked in Chromium at 1280×800 and 390×844 on the merged code. Fresh board, List view (no Type column, single border, sort select on mobile), Settings (Appearance expanded, trimmed themes, Data section) and the v10 import (card shows its `feat-1` label, "Board imported" toast) all render correctly.
+  - Found and not fixed: (1) on the desktop board the dashed "Add Column" tile runs off the right edge at 1280px; (2) desktop List view headers give no visual sort cue until one is active; (3) the "Board imported" toast icon overlaps the first letter of its text.
 - [x] PR opened from `ui-ux/phase-2-subtract`. The description lists the removed settings and the export v11 change (#22).
